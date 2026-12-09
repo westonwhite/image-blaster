@@ -20,15 +20,18 @@ describe('localWorld', () => {
 
   it('builds a complete viewer entry from a local file', () => {
     const url = 'blob:http://localhost:4173/abc'
-    const entry = makeLocalWorldEntry(splatFile('snow-street.spz'), url, 0)
+    const bytes = new Uint8Array([1, 2, 3])
+    const entry = makeLocalWorldEntry(splatFile('snow-street.spz'), url, bytes, 0)
 
     expect(entry.slug).toBe('local-0')
     expect(entry.project.display_name).toBe('snow-street')
     expect(entry.world?.assets.splats.spz_urls.full_res).toBe(url)
+    expect(entry.localFile).toEqual({ bytes, fileType: 'spz', fileName: 'snow-street.spz' })
     expect(entry.world?.assets.splats.semantics_metadata).toEqual({
       metric_scale_factor: 1,
       ground_plane_offset: 0,
-      flip_y: true,
+      // Plain .spz files are Y-up already; only Marble worlds need the flip.
+      flip_y: false,
     })
     expect(entry.world?.assets.mesh.collider_mesh_url).toBe('')
     expect(entry.worldVersions).toHaveLength(1)
@@ -38,7 +41,7 @@ describe('localWorld', () => {
   })
 
   it('numbers local slugs by index', () => {
-    const entry = makeLocalWorldEntry(splatFile('a.spz'), 'blob:x', 3)
+    const entry = makeLocalWorldEntry(splatFile('a.spz'), 'blob:x', new Uint8Array(), 3)
     expect(entry.slug).toBe('local-3')
   })
 })

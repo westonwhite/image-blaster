@@ -64,13 +64,14 @@ export function App() {
 
   const displayWorlds = useMemo(() => [...worlds, ...localWorlds], [worlds, localWorlds])
 
-  // Open .spz/.ply files picked on this device. The files are turned into
-  // blob: URLs and rendered locally; nothing is uploaded anywhere.
-  const openLocalFiles = useCallback((files: File[]) => {
+  // Open .spz/.ply files picked on this device. The files are read into
+  // memory and rendered locally; nothing is uploaded anywhere.
+  const openLocalFiles = useCallback(async (files: File[]) => {
     const entries: WorldEntry[] = []
     for (const file of files) {
       if (!isSplatFile(file)) continue
-      entries.push(makeLocalWorldEntry(file, URL.createObjectURL(file), localIndexRef.current++))
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      entries.push(makeLocalWorldEntry(file, URL.createObjectURL(file), bytes, localIndexRef.current++))
     }
     if (!entries.length) return
     setLocalWorlds((current) => [...current, ...entries])
@@ -205,6 +206,7 @@ function LoadedApp({
       <WorldViewer
         world={activeWorld}
         slug={entry.slug}
+        localSplatFile={entry.localFile}
         sourceImageUrl={entry.sourceImageUrl}
         hoveredWorldPreview={hoveredWorldPreview}
         objectAssets={renderableObjectAssets}

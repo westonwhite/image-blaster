@@ -9,6 +9,9 @@ import { CHARACTER_SPAWN } from './spawn'
 
 export interface FlyControllerHandle {
   reset: () => void
+  /** Move the camera to look at the given bounding box (used for bare .spz
+   * files, which have no scene file saying where the camera should start). */
+  frameBox: (box: THREE.Box3) => void
 }
 
 interface FlyControllerProps {
@@ -72,9 +75,32 @@ export const FlyController = forwardRef<FlyControllerHandle, FlyControllerProps>
 
   useCameraGestures({ domElement: gl.domElement, onDollyPixels: applyDolly, onTumblePixels: applyTumble })
 
+  const frameBox = useCallback((box: THREE.Box3) => {
+    // Never trust a bad box: an empty or infinite one would NaN the camera
+    // and blank the whole scene. Callers validate first; this is the backstop.
+    if (box.isEmpty()) return
+    const { min, max } = box
+    if (![min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) return
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
+    const radius = Math.max(size.x, size.y, size.z) / 2
+    const distance = Math.max(radius * 2.4, 3)
+    const pos = new THREE.Vector3(center.x, center.y + size.y * 0.15, center.z + distance)
+    const dir = new THREE.Vector3().subVectors(center, pos).normalize()
+    camera.position.copy(pos)
+    cameraFocusTarget.current = null
+    keys.current.clear()
+    rawYaw.current = Math.atan2(-dir.x, -dir.z)
+    rawPitch.current = Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1))
+    smoothYaw.current = rawYaw.current
+    smoothPitch.current = rawPitch.current
+    camera.quaternion.setFromEuler(_euler.set(rawPitch.current, rawYaw.current, 0))
+  }, [camera])
+
   useImperativeHandle(ref, () => ({
     reset,
-  }), [reset])
+    frameBox,
+  }), [reset, frameBox])
 
   useEffect(() => {
     if (preserveCameraOnMount) preserveCamera()

@@ -106,10 +106,19 @@ export interface WorldHoverPreview {
   alt: string
 }
 
+export interface LocalSplatFile {
+  /** Raw file bytes, handed to Spark so it never has to fetch a blob: URL. */
+  bytes: Uint8Array
+  fileType: 'spz' | 'ply'
+  fileName: string
+}
+
 export interface WorldEntry {
   slug: string
   project: WorldProject
   world?: World
+  /** Set for splat files opened on this device; the viewer loads them from bytes. */
+  localFile?: LocalSplatFile
   worldVersions: WorldVersion[]
   objectAssets: WorldObjectAsset[]
   allObjectAssets: WorldObjectAsset[]

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect } from 'react'
 import { extend, useThree, useFrame } from '@react-three/fiber'
-import { SplatMesh, SparkRenderer } from '@sparkjsdev/spark'
+import { SplatMesh, SparkRenderer, SplatFileType } from '@sparkjsdev/spark'
 import * as THREE from 'three'
 import { useDebugStore } from '../../store/debug'
 import { ViewerQuality } from '../../types/world'
@@ -28,19 +28,36 @@ const ignoreRaycast: THREE.Object3D['raycast'] = () => {}
 
 interface Props {
   url: string
+  /** Raw splat bytes for files opened on this device; when present these are
+   * loaded instead of `url`, with an explicit file type, so the loader never
+   * has to fetch a blob: URL or guess the format from a missing extension. */
+  fileBytes?: Uint8Array
+  fileType?: 'spz' | 'ply'
+  fileName?: string
   visible?: boolean
   groundPlaneOffset?: number
   flipY?: boolean
   metricScaleFactor?: number
+  /** Called with the loaded mesh and its splat count. */
+  onSplatLoaded?: (mesh: SplatMesh, numSplats: number) => void
+  /** Called when the load fails. Spark has no onError option; the failure
+   * surfaces as a rejection of the mesh's `initialized` promise, which used
+   * to go nowhere and left the viewer showing an empty grey scene. */
+  onSplatError?: (error: Error) => void
 }
 
 
 export function SplatRenderer({
   url,
+  fileBytes,
+  fileType,
+  fileName,
   visible = true,
   groundPlaneOffset = 0,
   flipY,
   metricScaleFactor = 1,
+  onSplatLoaded,
+  onSplatError,
 }: Props) {
     const renderer = useThree((state) => state.gl)
     const viewerQuality = useDebugStore((s) => s.viewerQuality)
@@ -48,6 +65,14 @@ export function SplatRenderer({
     const sparkRef = useRef<SparkRenderer>(null)
     const encodeLinear = viewerQuality === ViewerQuality.High
     const initialEncodeLinear = useRef(encodeLinear)
+
+    // Hold the callbacks in refs so their identity never reconstructs the mesh.
+    const onLoadedRef = useRef(onSplatLoaded)
+    const onErrorRef = useRef(onSplatError)
+    useEffect(() => {
+      onLoadedRef.current = onSplatLoaded
+      onErrorRef.current = onSplatError
+    })
 
     // Patch the SparkRenderer's vertex shader once to add our custom CoC curve
     // and inject `sharpRange` / `falloffRate` uniforms.
@@ -97,11 +122,39 @@ export function SplatRenderer({
 
     const sparkArgs = useMemo(() => ({ renderer, enableLod: true, encodeLinear: initialEncodeLinear.current }), [renderer])
     const splatArgs = useMemo(
-      () => ({
-        url,
-      }),
-      [url],
+      () => {
+        const onLoad = (mesh: SplatMesh) => {
+          onLoadedRef.current?.(mesh, mesh.numSplats)
+        }
+        // Bytes first: explicit type, no fetch, no extension guessing.
+        if (fileBytes) {
+          return {
+            fileBytes,
+            fileType: fileType === 'ply' ? SplatFileType.PLY : SplatFileType.SPZ,
+            fileName,
+            onLoad,
+          }
+        }
+        return { url, onLoad }
+      },
+      [url, fileBytes, fileType, fileName],
     )
+
+    // Surface load failures instead of leaving an empty scene. `initialized`
+    // rejects when the worker-side decode fails; without this the rejection
+    // was unhandled and invisible.
+    useEffect(() => {
+      const mesh = splatRef.current
+      if (!mesh) return
+      let cancelled = false
+      mesh.initialized.catch((error: unknown) => {
+        if (cancelled) return
+        onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)))
+      })
+      return () => {
+        cancelled = true
+      }
+    }, [splatArgs])
 
     return (
       <SparkRendererEl ref={sparkRef} args={[sparkArgs]} visible={visible}>

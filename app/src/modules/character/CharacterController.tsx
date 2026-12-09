@@ -14,6 +14,9 @@ import {
 
 export interface CharacterControllerHandle {
   reset: () => void
+  /** Move the character to look at the given bounding box (used for bare .spz
+   * files, which have no scene file saying where the camera should start). */
+  frameBox: (box: THREE.Box3) => void
 }
 
 const SPEED = 4
@@ -48,20 +51,48 @@ export const CharacterController = forwardRef<CharacterControllerHandle>(
   const touchMove = useRef<{ id: number; x: number; y: number } | null>(null)
   const [joystickPos, setJoystickPos] = useState({ x: 0, y: 0 })
 
+  const reset = useCallback(() => {
+    if (!bodyRef.current) return
+    bodyRef.current.setTranslation(CHARACTER_BODY_SPAWN, true)
+    bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    bodyRef.current.setAngvel({ x: 0, y: 0, z: 0 }, true)
+    rawYaw.current = DEFAULT_YAW
+    rawPitch.current = 0
+    smoothYaw.current = DEFAULT_YAW
+    smoothPitch.current = 0
+    keys.current.clear()
+    camera.quaternion.setFromEuler(_euler.set(0, DEFAULT_YAW, 0))
+  }, [camera])
+
+  const frameBox = useCallback((box: THREE.Box3) => {
+    if (!bodyRef.current) return
+    // Never trust a bad box: an empty or infinite one would NaN the camera
+    // and blank the whole scene. Callers validate first; this is the backstop.
+    if (box.isEmpty()) return
+    const { min, max } = box
+    if (![min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) return
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
+    const radius = Math.max(size.x, size.y, size.z) / 2
+    const distance = Math.max(radius * 2.4, 3)
+    // Stand on the scene's floor (box.min.y), in front of the scene (+z).
+    const groundY = box.min.y + CHARACTER_BODY_SPAWN.y
+    bodyRef.current.setTranslation({ x: center.x, y: groundY, z: center.z + distance }, true)
+    bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    bodyRef.current.setAngvel({ x: 0, y: 0, z: 0 }, true)
+    const dir = new THREE.Vector3(0, center.y - groundY, -distance).normalize()
+    rawYaw.current = Math.atan2(-dir.x, -dir.z)
+    rawPitch.current = Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1))
+    smoothYaw.current = rawYaw.current
+    smoothPitch.current = rawPitch.current
+    keys.current.clear()
+    camera.quaternion.setFromEuler(_euler.set(rawPitch.current, rawYaw.current, 0))
+  }, [camera])
+
   useImperativeHandle(ref, () => ({
-    reset: () => {
-      if (!bodyRef.current) return
-      bodyRef.current.setTranslation(CHARACTER_BODY_SPAWN, true)
-      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
-      bodyRef.current.setAngvel({ x: 0, y: 0, z: 0 }, true)
-      rawYaw.current = DEFAULT_YAW
-      rawPitch.current = 0
-      smoothYaw.current = DEFAULT_YAW
-      smoothPitch.current = 0
-      keys.current.clear()
-      camera.quaternion.setFromEuler(_euler.set(0, DEFAULT_YAW, 0))
-    },
-  }))
+    reset,
+    frameBox,
+  }), [reset, frameBox])
 
   const applyDolly = useCallback((deltaY: number) => {
     const body = bodyRef.current

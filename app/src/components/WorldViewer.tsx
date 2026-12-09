@@ -1,8 +1,10 @@
-import { Component, Suspense, useRef, useEffect, useState, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useRef, useEffect, useState, type ReactNode } from 'react'
+import * as THREE from 'three'
 import { Tooltip } from '@radix-ui/themes'
 import { ArrowsClockwiseIcon, CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
+import type { SplatMesh } from '@sparkjsdev/spark'
 import { SplatRenderer } from '../modules/splat/SplatRenderer'
 import { EnvironmentMap } from '../modules/environment/EnvironmentMap'
 import { WorldCollider } from '../modules/collider/WorldCollider'
@@ -19,7 +21,7 @@ import { DEFAULT_SHADOW_CATCHER_COLOR, DEFAULT_SHADOW_CATCHER_OPACITY, shadowCat
 import { getSplatUrl, isLocalWorldAssetUrl } from '../utils/worldLoader'
 import { assetUrl } from '../utils/assetUrl'
 import { useDebugStore } from '../store/debug'
-import { WorldRenderMode, ObjectRenderMode, ViewerQuality, type Vec3Tuple, type World, type WorldHoverPreview, type WorldObjectAsset, type WorldSceneProject } from '../types/world'
+import { WorldRenderMode, ObjectRenderMode, ViewerQuality, type LocalSplatFile, type Vec3Tuple, type World, type WorldHoverPreview, type WorldObjectAsset, type WorldSceneProject } from '../types/world'
 import { AppButton } from './AppButton'
 import { chrome } from './AppChrome'
 
@@ -106,6 +108,8 @@ function DefaultEnvironment({ intensity }: { intensity: number }) {
 interface Props {
   world?: World
   slug: string
+  /** Splat file opened on this device; loaded from bytes, never from a URL. */
+  localSplatFile?: LocalSplatFile
   sourceImageUrl?: string
   hoveredWorldPreview?: WorldHoverPreview | null
   objectAssets: WorldObjectAsset[]
@@ -126,6 +130,7 @@ interface Props {
 export function WorldViewer({
   world: desiredWorld,
   slug: desiredSlug,
+  localSplatFile,
   sourceImageUrl,
   hoveredWorldPreview,
   objectAssets: desiredObjectAssets,
@@ -143,6 +148,20 @@ export function WorldViewer({
   refreshingWorlds = false,
 }: Props) {
   const charRef = useRef<CharHandle>(null)
+  const splatMeshRef = useRef<SplatMesh | null>(null)
+  const frameRetryRef = useRef<number | null>(null)
+  const clearFrameRetry = useCallback(() => {
+    if (frameRetryRef.current !== null) {
+      window.clearInterval(frameRetryRef.current)
+      frameRetryRef.current = null
+    }
+  }, [])
+  useEffect(() => () => clearFrameRetry(), [clearFrameRetry])
+  const [splatStatus, setSplatStatus] = useState<{
+    phase: 'idle' | 'loading' | 'ready' | 'error'
+    message?: string
+    numSplats?: number
+  }>({ phase: 'idle' })
   const worldRenderMode = useDebugStore((s) => s.worldRenderMode)
   const objectRenderMode = useDebugStore((s) => s.objectRenderMode)
   const viewerQuality = useDebugStore((s) => s.viewerQuality)
@@ -169,6 +188,79 @@ export function WorldViewer({
   }, [controllerResetToken])
 
   const splatUrl = desiredWorld ? getSplatUrl(desiredWorld) : ''
+  const hasSplat = Boolean(splatUrl || localSplatFile)
+  const splatKey = `${desiredSlug}:${localSplatFile?.fileName ?? splatUrl}`
+
+  // Reset the load status whenever the world (or its file) changes, so a
+  // failed or finished load from the previous world never leaks across.
+  useEffect(() => {
+    clearFrameRetry()
+    splatMeshRef.current = null
+    setSplatStatus(hasSplat ? { phase: 'loading' } : { phase: 'idle' })
+  }, [splatKey, hasSplat, clearFrameRetry])
+
+  // Spark's getBoundingBox() is poisoned by non-finite splat centers: a
+  // single NaN center (snow-street.spz's last splat is one) turns the whole
+  // box NaN, which used to park the camera at NaN and blank the scene.
+  // Compute the bounds ourselves from the splat centers, skipping any that
+  // are not finite. Samples every 16th splat, which frames the scene well
+  // without decoding all ~1M splats' full attributes.
+  const computeSplatBounds = useCallback((mesh: SplatMesh): THREE.Box3 | null => {
+    const min = new THREE.Vector3(Infinity, Infinity, Infinity)
+    const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity)
+    let finiteCount = 0
+    try {
+      mesh.forEachSplat((index, center) => {
+        if (index % 16 !== 0) return
+        if (!Number.isFinite(center.x) || !Number.isFinite(center.y) || !Number.isFinite(center.z)) return
+        finiteCount += 1
+        min.min(center)
+        max.max(center)
+      })
+    } catch {
+      return null
+    }
+    if (finiteCount === 0) return null
+    return new THREE.Box3(min, max)
+  }, [])
+
+  // Frame the camera on a splat mesh's bounding box. Returns false when the
+  // box is not usable yet (empty, infinite, or degenerate) so the caller can
+  // retry instead of moving the camera to NaN.
+  const tryFrameSplat = useCallback((mesh: SplatMesh): boolean => {
+    const box = computeSplatBounds(mesh)
+    if (!box) return false
+    charRef.current?.frameBox(box)
+    return true
+  }, [computeSplatBounds])
+
+  const handleSplatLoaded = useCallback((mesh: SplatMesh, numSplats: number) => {
+    setSplatStatus({ phase: 'ready', numSplats })
+    // A bare .spz has no scene file, so its coordinate frame is unknown:
+    // move the camera to actually look at it instead of hoping the spawn
+    // point happens to be inside the scene.
+    if (!localSplatFile) return
+    splatMeshRef.current = mesh
+    if (tryFrameSplat(mesh)) return
+    // The bounds may not be computable right after load (no finite centers
+    // readable yet). Retry briefly; a still-invalid box leaves the spawn
+    // view rather than parking the camera at NaN and blanking the scene.
+    clearFrameRetry()
+    let attempts = 0
+    frameRetryRef.current = window.setInterval(() => {
+      attempts += 1
+      if (splatMeshRef.current && tryFrameSplat(splatMeshRef.current)) {
+        clearFrameRetry()
+      } else if (attempts >= 20) {
+        console.warn('[ib] could not frame local splat: bounding box never became valid')
+        clearFrameRetry()
+      }
+    }, 500)
+  }, [localSplatFile, tryFrameSplat, clearFrameRetry])
+
+  const handleSplatError = useCallback((error: Error) => {
+    setSplatStatus({ phase: 'error', message: error.message || 'Unknown load error' })
+  }, [])
   const { ground_plane_offset, flip_y, metric_scale_factor } = desiredWorld?.assets.splats.semantics_metadata ?? DEFAULT_WORLD_SEMANTICS
   const flipY = flip_y ?? true
   const baseMetricScaleFactor = metric_scale_factor ?? 1
@@ -273,14 +365,19 @@ export function WorldViewer({
               groundColliderEnabled={activeGroundPlaneColliderEnabled}
             />
           </Physics>
-          {splatUrl && (
-            <OptionalAssetBoundary label={splatUrl} resetKey={splatUrl}>
+          {hasSplat && (
+            <OptionalAssetBoundary label={splatUrl || localSplatFile?.fileName || 'splat'} resetKey={splatKey}>
               <SplatRenderer
                 url={splatUrl}
+                fileBytes={localSplatFile?.bytes}
+                fileType={localSplatFile?.fileType}
+                fileName={localSplatFile?.fileName}
                 visible={showSplat}
                 groundPlaneOffset={activeGroundPlaneOffset}
                 flipY={flipY}
                 metricScaleFactor={activeMetricScaleFactor}
+                onSplatLoaded={handleSplatLoaded}
+                onSplatError={handleSplatError}
               />
             </OptionalAssetBoundary>
           )}
@@ -312,6 +409,32 @@ export function WorldViewer({
           {isHighQuality && <PostProcessing />}
         </Suspense>
       </Canvas>
+      {uiVisible && splatStatus.phase === 'loading' && (
+        <div className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center px-6">
+          <div className="bg-black/25 rounded px-2 py-1">
+            <span className="truncate text-center font-mono text-sm text-white/75 animate-pulse">
+              Loading {localSplatFile?.fileName ?? 'world'}…
+            </span>
+          </div>
+        </div>
+      )}
+      {uiVisible && splatStatus.phase === 'error' && (
+        <div className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center px-6">
+          <div className="max-w-md rounded bg-black/60 px-3 py-2">
+            <p className="text-center font-mono text-sm text-red-300">
+              Couldn’t open {localSplatFile?.fileName ?? 'this world'}: {splatStatus.message}
+            </p>
+            <p className="mt-1 text-center text-xs text-white/60">Try another .spz or .ply file.</p>
+          </div>
+        </div>
+      )}
+      {uiVisible && !editing && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-16 z-10 hidden justify-center sm:flex">
+          <p className="rounded bg-black/40 px-2 py-1 font-mono text-[11px] text-white/60">
+            Right-drag to look · Scroll to zoom · W A S D to fly · Two fingers on touch
+          </p>
+        </div>
+      )}
       {uiVisible && (
         <SourceImageControls
           activeSourceImageUrl={activePreviewImageUrl}

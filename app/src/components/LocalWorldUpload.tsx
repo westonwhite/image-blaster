@@ -14,7 +14,12 @@ export function LocalWorldUpload({ onFiles }: Props) {
   const handleFiles = (list: FileList | File[]) => {
     const files = [...list].filter((file) => /\.spz$/i.test(file.name) || /\.ply$/i.test(file.name))
     if (!files.length) {
-      setError('That file is not a .spz or .ply splat. Open a Gaussian splat file to view it.')
+      const triedPhoto = [...list].some((file) => /\.(jpe?g|png|heic|webp|gif)$/i.test(file.name))
+      setError(
+        triedPhoto
+          ? 'That is a regular photo, and this viewer can’t open photos. It opens 3D world files (.spz/.ply) — a photo has to be turned into a world file first (see below).'
+          : 'That file is not a .spz or .ply splat. Open a Gaussian splat file to view it.',
+      )
       return
     }
     setError('')
@@ -31,11 +36,15 @@ export function LocalWorldUpload({ onFiles }: Props) {
     <div className="min-h-screen w-full overflow-y-auto bg-black text-white">
       <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center px-6 py-12 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">image-blaster</p>
-        <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">Turn a photo into a 3D world you can walk through</h1>
+        <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">Open a 3D world file and walk through it</h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
           Open a Gaussian splat (.spz) file and explore it in 3D right here in your browser.
-          Drag to orbit, scroll to zoom, walk or fly with WASD. Your file stays on your device,
-          nothing is uploaded.
+          Right-drag to look around, scroll to zoom, walk or fly with WASD. Your file stays on
+          your device, nothing is uploaded.
+        </p>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
+          A regular photo can’t be opened here. It first has to be turned into a .spz world
+          file — see how below.
         </p>
 
         <div
