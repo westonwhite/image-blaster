@@ -74,7 +74,10 @@ export const CharacterController = forwardRef<CharacterControllerHandle>(
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     const radius = Math.max(size.x, size.y, size.z) / 2
-    const distance = Math.max(radius * 2.4, 3)
+    // 1.6x radius still fits the whole box vertically (75deg fov shows
+    // ~1.53x the distance in height) but fills far more of the frame than
+    // 2.4x did, so a bare .spz reads as a scene instead of a distant blob.
+    const distance = Math.max(radius * 1.6, 3)
     // Stand on the scene's floor (box.min.y), in front of the scene (+z).
     const groundY = box.min.y + CHARACTER_BODY_SPAWN.y
     bodyRef.current.setTranslation({ x: center.x, y: groundY, z: center.z + distance }, true)

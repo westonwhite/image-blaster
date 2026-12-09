@@ -84,7 +84,10 @@ export const FlyController = forwardRef<FlyControllerHandle, FlyControllerProps>
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     const radius = Math.max(size.x, size.y, size.z) / 2
-    const distance = Math.max(radius * 2.4, 3)
+    // 1.6x radius still fits the whole box vertically (75deg fov shows
+    // ~1.53x the distance in height) but fills far more of the frame than
+    // 2.4x did, so a bare .spz reads as a scene instead of a distant blob.
+    const distance = Math.max(radius * 1.6, 3)
     const pos = new THREE.Vector3(center.x, center.y + size.y * 0.15, center.z + distance)
     const dir = new THREE.Vector3().subVectors(center, pos).normalize()
     camera.position.copy(pos)

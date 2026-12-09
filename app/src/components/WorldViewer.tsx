@@ -2,10 +2,12 @@ import { Component, Suspense, useCallback, useRef, useEffect, useState, type Rea
 import * as THREE from 'three'
 import { Tooltip } from '@radix-ui/themes'
 import { ArrowsClockwiseIcon, CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import type { SplatMesh } from '@sparkjsdev/spark'
 import { SplatRenderer } from '../modules/splat/SplatRenderer'
+import { SplatDiagnostics } from './SplatDiagnostics'
+import { captureWindowError, diagnostics, updateDiagnostics } from '../utils/diagnostics'
 import { EnvironmentMap } from '../modules/environment/EnvironmentMap'
 import { WorldCollider } from '../modules/collider/WorldCollider'
 import { GroundPlane } from '../modules/collider/GroundPlane'
@@ -105,6 +107,52 @@ function DefaultEnvironment({ intensity }: { intensity: number }) {
   )
 }
 
+// In-Canvas probe: reports GL capabilities, camera position, and per-frame
+// draw calls into the shared diagnostics snapshot (see utils/diagnostics).
+// The device browser that reproduces the grey-screen bug cannot show a
+// console, so this is how the next device check learns whether the splat
+// even loads, what GPU it runs on, and whether anything is drawn at all.
+function DiagnosticsProbe() {
+  const gl = useThree((s) => s.gl)
+  const camera = useThree((s) => s.camera)
+
+  useEffect(() => {
+    try {
+      const ctx = gl.getContext() as WebGL2RenderingContext
+      const dbg = ctx.getExtension('WEBGL_debug_renderer_info')
+      const p = camera.position
+      updateDiagnostics({
+        glRenderer: dbg
+          ? String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+          : String(ctx.getParameter(ctx.RENDERER)),
+        glVersion: String(ctx.getParameter(ctx.VERSION)),
+        maxTextureSize: ctx.getParameter(ctx.MAX_TEXTURE_SIZE) as number,
+        maxArrayLayers: ctx.getParameter(ctx.MAX_ARRAY_TEXTURE_LAYERS) as number,
+        colorBufferFloat: Boolean(ctx.getExtension('EXT_color_buffer_float')),
+        colorBufferHalfFloat: Boolean(ctx.getExtension('EXT_color_buffer_half_float')),
+        camera: [p.x, p.y, p.z],
+      })
+    } catch {
+      // Diagnostics must never break the viewer.
+    }
+  }, [gl, camera])
+
+  // Sample every frame: under a slow software renderer only a few frames
+  // may render between polls, and a throttled sample can go stale on a
+  // pre-load frame (e.g. showing 12 tris from the empty environment).
+  // The cost is one small object write per frame.
+  useFrame(() => {
+    const p = camera.position
+    updateDiagnostics({
+      camera: [p.x, p.y, p.z],
+      renderCalls: gl.info.render.calls,
+      renderTriangles: gl.info.render.triangles,
+    })
+  })
+
+  return null
+}
+
 interface Props {
   world?: World
   slug: string
@@ -197,7 +245,56 @@ export function WorldViewer({
     clearFrameRetry()
     splatMeshRef.current = null
     setSplatStatus(hasSplat ? { phase: 'loading' } : { phase: 'idle' })
-  }, [splatKey, hasSplat, clearFrameRetry])
+    updateDiagnostics({
+      phase: hasSplat ? 'loading' : 'idle',
+      message: undefined,
+      numSplats: undefined,
+      fileName: localSplatFile?.fileName,
+      framed: false,
+      frameAttempts: 0,
+      frameError: undefined,
+      boxMin: null,
+      boxMax: null,
+      boxSize: null,
+      cameraAtFrame: null,
+      splatVisible: null,
+      splatInScene: null,
+    })
+  }, [splatKey, hasSplat, clearFrameRetry, localSplatFile?.fileName])
+
+  // Expose the diagnostics snapshot for headless checks, and capture the
+  // first window / console error so a silent shader or worker failure shows
+  // up on screen instead of vanishing.
+  useEffect(() => {
+    ;(window as unknown as { __ibDebug?: unknown }).__ibDebug = {
+      snapshot: () => ({ ...diagnostics }),
+    }
+    const onError = (event: ErrorEvent) => {
+      captureWindowError(`${event.message} @ ${event.filename}:${event.lineno}`)
+    }
+    window.addEventListener('error', onError)
+    const origConsoleError = console.error
+    console.error = (...args: unknown[]) => {
+      try {
+        const text = args
+          .map((a) => (a instanceof Error ? a.message : String(a)))
+          .join(' ')
+          .slice(0, 300)
+        captureWindowError(text)
+      } catch {
+        // Diagnostics must never break the viewer.
+      }
+      origConsoleError(...args)
+    }
+    return () => {
+      window.removeEventListener('error', onError)
+      console.error = origConsoleError
+    }
+  }, [])
+
+  useEffect(() => {
+    updateDiagnostics({ quality: viewerQuality })
+  }, [viewerQuality])
 
   // Spark's getBoundingBox() is poisoned by non-finite splat centers: a
   // single NaN center (snow-street.spz's last splat is one) turns the whole
@@ -224,24 +321,47 @@ export function WorldViewer({
     return new THREE.Box3(min, max)
   }, [])
 
-  // Frame the camera on a splat mesh's bounding box. Returns false when the
-  // box is not usable yet (empty, infinite, or degenerate) so the caller can
-  // retry instead of moving the camera to NaN.
-  const tryFrameSplat = useCallback((mesh: SplatMesh): boolean => {
+  // Frame the camera on a splat mesh's bounding box. Returns the box when it
+  // is usable, null when it is not yet (empty, infinite, or degenerate) so
+  // the caller can retry instead of moving the camera to NaN.
+  const tryFrameSplat = useCallback((mesh: SplatMesh): THREE.Box3 | null => {
     const box = computeSplatBounds(mesh)
-    if (!box) return false
+    if (!box) return null
     charRef.current?.frameBox(box)
-    return true
+    return box
   }, [computeSplatBounds])
+
+  const recordFramedBox = useCallback((box: THREE.Box3, attempts: number) => {
+    const size = box.getSize(new THREE.Vector3())
+    updateDiagnostics({
+      framed: true,
+      frameAttempts: attempts,
+      boxMin: [box.min.x, box.min.y, box.min.z],
+      boxMax: [box.max.x, box.max.y, box.max.z],
+      boxSize: [size.x, size.y, size.z],
+      cameraAtFrame: diagnostics.camera,
+    })
+  }, [])
 
   const handleSplatLoaded = useCallback((mesh: SplatMesh, numSplats: number) => {
     setSplatStatus({ phase: 'ready', numSplats })
+    updateDiagnostics({
+      phase: 'ready',
+      numSplats,
+      fileName: localSplatFile?.fileName,
+      splatVisible: mesh.visible,
+      splatInScene: mesh.parent !== null,
+    })
     // A bare .spz has no scene file, so its coordinate frame is unknown:
     // move the camera to actually look at it instead of hoping the spawn
     // point happens to be inside the scene.
     if (!localSplatFile) return
     splatMeshRef.current = mesh
-    if (tryFrameSplat(mesh)) return
+    const box = tryFrameSplat(mesh)
+    if (box) {
+      recordFramedBox(box, 1)
+      return
+    }
     // The bounds may not be computable right after load (no finite centers
     // readable yet). Retry briefly; a still-invalid box leaves the spawn
     // view rather than parking the camera at NaN and blanking the scene.
@@ -249,17 +369,26 @@ export function WorldViewer({
     let attempts = 0
     frameRetryRef.current = window.setInterval(() => {
       attempts += 1
-      if (splatMeshRef.current && tryFrameSplat(splatMeshRef.current)) {
+      const retryBox = splatMeshRef.current ? tryFrameSplat(splatMeshRef.current) : null
+      if (retryBox) {
+        recordFramedBox(retryBox, attempts + 1)
         clearFrameRetry()
       } else if (attempts >= 20) {
+        updateDiagnostics({
+          frameAttempts: attempts + 1,
+          frameError: 'bounding box never became valid',
+        })
         console.warn('[ib] could not frame local splat: bounding box never became valid')
         clearFrameRetry()
+      } else {
+        updateDiagnostics({ frameAttempts: attempts + 1 })
       }
     }, 500)
-  }, [localSplatFile, tryFrameSplat, clearFrameRetry])
+  }, [localSplatFile, tryFrameSplat, recordFramedBox, clearFrameRetry])
 
   const handleSplatError = useCallback((error: Error) => {
     setSplatStatus({ phase: 'error', message: error.message || 'Unknown load error' })
+    updateDiagnostics({ phase: 'error', message: error.message || 'Unknown load error' })
   }, [])
   const { ground_plane_offset, flip_y, metric_scale_factor } = desiredWorld?.assets.splats.semantics_metadata ?? DEFAULT_WORLD_SEMANTICS
   const flipY = flip_y ?? true
@@ -406,9 +535,11 @@ export function WorldViewer({
           {!panoUrl && <DefaultEnvironment intensity={activeEnvironmentIntensity} />}
           {butterfliesEnabled && <ButterflyScene />}
           <OriginHelper />
+          <DiagnosticsProbe />
           {isHighQuality && <PostProcessing />}
         </Suspense>
       </Canvas>
+      {uiVisible && localSplatFile && <SplatDiagnostics />}
       {uiVisible && splatStatus.phase === 'loading' && (
         <div className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center px-6">
           <div className="bg-black/25 rounded px-2 py-1">

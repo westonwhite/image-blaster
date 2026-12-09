@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
+import { assetUrl } from '../utils/assetUrl'
 
 interface Props {
   onFiles: (files: File[]) => void
@@ -10,6 +11,26 @@ export function LocalWorldUpload({ onFiles }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
+  const [loadingSample, setLoadingSample] = useState(false)
+
+  // Control for the viewer itself: a tiny (780-splat) rainbow sphere that
+  // any working renderer shows unmissably. If this renders on a device but a
+  // 1M-splat .spz does not, the failure is file/size specific; if this does
+  // not render either, the renderer is broken on that device.
+  const trySampleWorld = async () => {
+    setLoadingSample(true)
+    setError('')
+    try {
+      const response = await fetch(assetUrl('/sample-world.ply'))
+      if (!response.ok) throw new Error(`sample download failed (${response.status})`)
+      const bytes = await response.arrayBuffer()
+      onFiles([new File([bytes], 'sample-world.ply', { type: 'application/octet-stream' })])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load the sample world.')
+    } finally {
+      setLoadingSample(false)
+    }
+  }
 
   const handleFiles = (list: FileList | File[]) => {
     const files = [...list].filter((file) => /\.spz$/i.test(file.name) || /\.ply$/i.test(file.name))
@@ -81,6 +102,15 @@ export function LocalWorldUpload({ onFiles }: Props) {
           }}
         />
         {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+
+        <button
+          type="button"
+          onClick={trySampleWorld}
+          disabled={loadingSample}
+          className="mt-4 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/10 disabled:opacity-50"
+        >
+          {loadingSample ? 'Loading sample…' : 'No .spz handy? Try a sample world'}
+        </button>
 
         <div className="mt-12 w-full rounded-2xl border border-white/10 bg-white/5 p-6 text-left">
           <h2 className="text-lg font-semibold">How to make a 3D world from a photo</h2>
