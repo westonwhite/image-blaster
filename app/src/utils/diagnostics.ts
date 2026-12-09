@@ -42,7 +42,41 @@ export interface DiagnosticsSnapshot {
   instanceCount: number | null
   orderingReady: boolean | null
   sortBusy: boolean | null
+  // Visibility / render-mode state. A persisted non-Lit object render mode
+  // hides the SparkRenderer mesh itself (visible={showSplat}), which stops
+  // its onBeforeRender from ever running — so the sort never starts, the
+  // mesh never draws, and instanceCount stays Infinity, all with no error.
+  // The old HUD line read the child SplatMesh (visible + parented) and still
+  // said "in scene · visible", so it could not tell this apart from a stuck
+  // sort. These fields read the SparkRenderer mesh itself.
+  showSplat: boolean | null
+  worldRenderMode: string | null
+  objectRenderMode: string | null
+  sparkVisible: boolean | null
+  sparkInScene: boolean | null
+  sparkRendered: boolean | null
+  // Sort watchdog (see utils/sortWatchdog). The sort pipeline (GPU readback
+  // + WASM worker sort) can hang silently on some mobile GPUs with no error
+  // surfacing, so the watchdog times it out, retries, and finally falls back
+  // to an unsorted identity ordering so the splats draw at all.
+  sortPhase: SortPhase
+  sortAttempts: number
+  sortTimeouts: number
+  sortLastError: string | null
+  sortFallbackActive: boolean
+  sortWorkerError: string | null
+  sortElapsedMs: number | null
 }
+
+export type SortPhase =
+  | 'idle'
+  | 'waiting'
+  | 'sorting'
+  | 'done'
+  | 'stalled'
+  | 'never-started'
+  | 'fallback'
+  | 'error'
 
 export const diagnostics: DiagnosticsSnapshot = {
   phase: 'idle',
@@ -69,6 +103,19 @@ export const diagnostics: DiagnosticsSnapshot = {
   instanceCount: null,
   orderingReady: null,
   sortBusy: null,
+  showSplat: null,
+  worldRenderMode: null,
+  objectRenderMode: null,
+  sparkVisible: null,
+  sparkInScene: null,
+  sparkRendered: null,
+  sortPhase: 'idle',
+  sortAttempts: 0,
+  sortTimeouts: 0,
+  sortLastError: null,
+  sortFallbackActive: false,
+  sortWorkerError: null,
+  sortElapsedMs: null,
 }
 
 export function updateDiagnostics(patch: Partial<DiagnosticsSnapshot>): void {

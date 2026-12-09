@@ -1,9 +1,10 @@
-import { useMemo, useRef, useEffect } from 'react'
+import { useMemo, useRef, useEffect, useState } from 'react'
 import { extend, useThree, useFrame } from '@react-three/fiber'
 import { SplatMesh, SparkRenderer, SplatFileType } from '@sparkjsdev/spark'
 import * as THREE from 'three'
 import { useDebugStore } from '../../store/debug'
 import { updateDiagnostics } from '../../utils/diagnostics'
+import { installSortWatchdog, type SortWatchdogHandle } from '../../utils/sortWatchdog'
 import { ViewerQuality } from '../../types/world'
 
 // Patch Spark's default vertex shader to swap the linear thin-lens CoC formula
@@ -64,6 +65,11 @@ export function SplatRenderer({
     const viewerQuality = useDebugStore((s) => s.viewerQuality)
     const splatRef = useRef<SplatMesh>(null)
     const sparkRef = useRef<SparkRenderer>(null)
+    const watchdogRef = useRef<SortWatchdogHandle | null>(null)
+    // Splat count once a file has loaded; installing the sort watchdog is
+    // keyed off this so it starts only after a real load (numSplats is
+    // known exactly here, from the load callback).
+    const [loadedSplats, setLoadedSplats] = useState<number | null>(null)
     const encodeLinear = viewerQuality === ViewerQuality.High
     const initialEncodeLinear = useRef(encodeLinear)
 
@@ -100,11 +106,20 @@ export function SplatRenderer({
       // decoded-but-never-sorted load (activeSplats 0, no ordering texture)
       // from a sorted load that draws. The load phase alone only means the
       // file decoded; the splats only draw once the worker sort finishes.
+      // The spark mesh's own visibility/scene/rendered state matters too:
+      // the old HUD line read the child SplatMesh, which stays visible even
+      // when the parent SparkRenderer mesh is hidden by a persisted
+      // non-Lit render mode — and a hidden parent never runs
+      // onBeforeRender, so its sort never starts and instanceCount stays
+      // Infinity. Read the parent's own mesh here.
       updateDiagnostics({
         activeSplats: spark.activeSplats,
         instanceCount: (spark.geometry as THREE.InstancedBufferGeometry).instanceCount,
         orderingReady: spark.orderingTexture !== null,
         sortBusy: spark.sorting,
+        sparkVisible: spark.visible,
+        sparkInScene: spark.parent !== null,
+        sparkRendered: (spark.geometry as THREE.InstancedBufferGeometry).instanceCount !== Infinity,
       })
       const s = useDebugStore.getState()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -135,6 +150,7 @@ export function SplatRenderer({
     const splatArgs = useMemo(
       () => {
         const onLoad = (mesh: SplatMesh) => {
+          setLoadedSplats(mesh.numSplats)
           onLoadedRef.current?.(mesh, mesh.numSplats)
         }
         // Bytes first: explicit type, no fetch, no extension guessing.
@@ -150,6 +166,22 @@ export function SplatRenderer({
       },
       [url, fileBytes, fileType, fileName],
     )
+
+    // Watch the async sort pipeline (GPU readback + WASM worker) once a
+    // file has loaded. It can hang silently on some mobile GPUs with no
+    // error surfacing, leaving the viewer grey with activeSplats 0. The
+    // watchdog times out a stalled sort, retries it, and finally falls
+    // back to an unsorted identity ordering so the splats draw at all.
+    useEffect(() => {
+      if (loadedSplats === null || !sparkRef.current) return
+      const spark = sparkRef.current
+      watchdogRef.current?.dispose()
+      watchdogRef.current = installSortWatchdog(spark, loadedSplats)
+      return () => {
+        watchdogRef.current?.dispose()
+        watchdogRef.current = null
+      }
+    }, [loadedSplats])
 
     // Surface load failures instead of leaving an empty scene. `initialized`
     // rejects when the worker-side decode fails; without this the rejection

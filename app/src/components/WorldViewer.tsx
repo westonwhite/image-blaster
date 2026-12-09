@@ -8,6 +8,7 @@ import type { SplatMesh } from '@sparkjsdev/spark'
 import { SplatRenderer } from '../modules/splat/SplatRenderer'
 import { SplatDiagnostics } from './SplatDiagnostics'
 import { captureWindowError, diagnostics, updateDiagnostics } from '../utils/diagnostics'
+import { runActiveFallbackApplier } from '../utils/sortWatchdog'
 import { EnvironmentMap } from '../modules/environment/EnvironmentMap'
 import { WorldCollider } from '../modules/collider/WorldCollider'
 import { GroundPlane } from '../modules/collider/GroundPlane'
@@ -294,6 +295,10 @@ export function WorldViewer({
   useEffect(() => {
     ;(window as unknown as { __ibDebug?: unknown }).__ibDebug = {
       snapshot: () => ({ ...diagnostics }),
+      // Force the sort watchdog's unsorted fallback now, so a headless
+      // check can prove the fallback renders even when the real sort
+      // never completes. Returns false when no watchdog is installed.
+      forceUnsortedFallback: () => runActiveFallbackApplier(),
     }
     const onError = (event: ErrorEvent) => {
       captureWindowError(`${event.message} @ ${event.filename}:${event.lineno}`)
@@ -452,6 +457,22 @@ export function WorldViewer({
   const isHighQuality = viewerQuality === ViewerQuality.High
   const showScene = worldRenderMode !== WorldRenderMode.ObjectOnly
   const showSplat = showScene && objectRenderMode === ObjectRenderMode.Lit
+  // A file the user just opened on this device must never be hidden by a
+  // persisted debug render mode. showSplat hides the SparkRenderer mesh
+  // whenever objectRenderMode is not Lit, and a hidden mesh never runs
+  // onBeforeRender — so its sort never starts, activeSplats stays 0, and
+  // the viewport stays grey with no error. The persisted mode still
+  // applies to built-in worlds; a local file always shows.
+  const showLocalSplat = showSplat || Boolean(localSplatFile)
+  // Report the render-mode / visibility state so the HUD can tell a
+  // hidden mesh from a stuck sort: the two look identical otherwise.
+  useEffect(() => {
+    updateDiagnostics({
+      showSplat: showLocalSplat,
+      worldRenderMode,
+      objectRenderMode,
+    })
+  }, [showLocalSplat, worldRenderMode, objectRenderMode])
   const showObjects = worldRenderMode !== WorldRenderMode.SplatOnly
   const placementEditor = usePlacementEditor({
     slug: desiredSlug,
@@ -556,7 +577,7 @@ export function WorldViewer({
                 fileBytes={localSplatFile?.bytes}
                 fileType={localSplatFile?.fileType}
                 fileName={localSplatFile?.fileName}
-                visible={showSplat}
+                visible={showLocalSplat}
                 groundPlaneOffset={activeGroundPlaneOffset}
                 flipY={flipY}
                 metricScaleFactor={activeMetricScaleFactor}

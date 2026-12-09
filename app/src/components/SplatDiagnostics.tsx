@@ -80,6 +80,16 @@ export function SplatDiagnostics() {
             draw: {snap.renderCalls} calls · {fmtCount(snap.renderTriangles)} tris · {snap.quality}
           </div>
           <div>
+            view: {snap.worldRenderMode ?? '?'}
+            {`/${snap.objectRenderMode ?? '?'}`}
+            {` · splat ${snap.showSplat === null ? '?' : snap.showSplat ? 'shown' : 'HIDDEN'}`}
+          </div>
+          <div>
+            spark: {snap.sparkVisible === null ? '?' : snap.sparkVisible ? 'visible' : 'HIDDEN'}
+            {` · ${snap.sparkInScene === null ? '?' : snap.sparkInScene ? 'in scene' : 'NOT in scene'}`}
+            {` · ${snap.sparkRendered === null ? '?' : snap.sparkRendered ? 'rendered' : 'NEVER RENDERED'}`}
+          </div>
+          <div>
             mesh: {snap.splatInScene === null ? '?' : snap.splatInScene ? 'in scene' : 'NOT in scene'}
             {` · ${snap.splatVisible === null ? '?' : snap.splatVisible ? 'visible' : 'HIDDEN'}`}
           </div>
@@ -87,7 +97,13 @@ export function SplatDiagnostics() {
             sort: {snap.activeSplats === null ? '?' : `${fmtCount(snap.activeSplats)} active`}
             {` · inst ${snap.instanceCount === null ? '?' : fmtCount(snap.instanceCount)}`}
             {` · ord ${snap.orderingReady === null ? '?' : snap.orderingReady ? 'ready' : 'NO'}`}
-            {snap.sortBusy ? ' · sorting…' : ''}
+            {` · busy ${snap.sortBusy === null ? '?' : snap.sortBusy ? 'YES' : 'no'}`}
+            {` · ${snap.sortPhase}`}
+            {snap.sortAttempts > 0 ? ` · tries ${snap.sortAttempts}` : ''}
+            {snap.sortTimeouts > 0 ? ` · timeouts ${snap.sortTimeouts}` : ''}
+            {snap.sortFallbackActive ? ' · FALLBACK unsorted' : ''}
+            {snap.sortWorkerError ? ` · worker: ${snap.sortWorkerError}` : ''}
+            {snap.sortLastError && !snap.sortWorkerError ? ` · ${snap.sortLastError}` : ''}
           </div>
           <div className="text-red-300">err: {snap.lastError ?? 'none'}</div>
         </div>
