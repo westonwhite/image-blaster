@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Scanner: photos to printable 3D</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0e; color: #f2f2f2; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }
+  a { color: #7cc4ff; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
+  header.top { margin-bottom: 8px; }
+  header.top h1 { font-size: 30px; margin: 0 0 4px; }
+  header.top p { margin: 4px 0; color: #c9c9c9; }
+  .backlink { display: inline-block; margin-bottom: 12px; font-size: 15px; }
+  section.card { background: #16161c; border: 1px solid #2a2a33; border-radius: 14px; padding: 18px; margin-top: 18px; }
+  section.card h2 { margin: 0 0 6px; font-size: 21px; }
+  section.card p { margin: 8px 0; color: #d7d7d7; }
+  .muted { color: #9a9aa5; font-size: 14px; }
+  .fine { color: #8a8a95; font-size: 13px; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type="file"], input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3a44;
+    background: #0f0f13; color: #f2f2f2; font-size: 16px;
+  }
+  input[type="number"] { max-width: 220px; }
+  button {
+    appearance: none; border: 0; border-radius: 10px; padding: 12px 18px; font-size: 16px;
+    font-weight: 700; background: #2f7df6; color: #fff; cursor: pointer; margin: 10px 8px 0 0;
+  }
+  button.secondary { background: #2a2a33; color: #f2f2f2; font-weight: 600; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .row > div { flex: 1 1 240px; }
+  .preview { width: 100%; height: 340px; border-radius: 12px; background: #101014; border: 1px solid #2a2a33; overflow: hidden; position: relative; }
+  .preview canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .preview .hint { position: absolute; left: 10px; bottom: 8px; color: #9a9aa5; font-size: 13px; background: rgba(0,0,0,0.55); padding: 3px 8px; border-radius: 8px; }
+  img.photothumb { max-width: 100%; max-height: 260px; border-radius: 12px; border: 1px solid #2a2a33; display: block; margin-top: 10px; }
+  .status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #0f0f13; border: 1px solid #2a2a33; font-size: 15px; min-height: 20px; }
+  .status.err { border-color: #b3261e; color: #ffb4ab; }
+  .status.ok { border-color: #2e7d32; }
+  .stats { margin-top: 10px; font-size: 15px; }
+  .stats b { font-weight: 700; }
+  .warn { color: #ffcf5c; }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 600px) { .apps { grid-template-columns: 1fr; } }
+  .appcard { background: #0f0f13; border: 1px solid #2a2a33; border-radius: 12px; padding: 14px; }
+  .appcard h3 { margin: 0 0 4px; font-size: 17px; }
+  .appcard p { margin: 6px 0; font-size: 14px; color: #d7d7d7; }
+  ul.tips { margin: 8px 0 4px; padding-left: 20px; }
+  ul.tips li { margin: 5px 0; }
+  .dropzone { border: 2px dashed #3a3a44; border-radius: 12px; padding: 22px; text-align: center; color: #c9c9c9; margin-top: 10px; }
+  .dropzone.over { border-color: #2f7df6; color: #fff; }
+  footer { margin-top: 26px; color: #8a8a95; font-size: 13px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "@gradio/client": "https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="backlink" href="./">Back to 3D worlds</a>
+    <h1>3D Scanner</h1>
+    <p>Take photos of a real thing and turn them into a 3D file you can print on your P1S. One site, two jobs: walk through 3D worlds, and scan real things to print.</p>
+    <p class="muted">Your photos are the input. What comes out is an STL file, the file type your printer reads, plus a 3D model you can spin around on screen first. Nothing here costs money.</p>
+  </header>
+
+  <section class="card" id="ai-route">
+    <h2>1. One photo makes a 3D model</h2>
+    <p>Take one clear photo of the thing. A free AI service turns it into a 3D model. It guesses the back side it cannot see, so simple, solid things work best. A mug, a toy, a tool, a small statue. Not a good pick for shiny, black, or see-through things.</p>
+    <div class="row">
+      <div>
+        <label for="photoInput">Your photo (JPG or PNG from your phone)</label>
+        <input type="file" id="photoInput" accept="image/*">
+        <img id="photoThumb" class="photothumb" alt="" hidden>
+      </div>
+      <div>
+        <label for="hfToken">Free Hugging Face key</label>
+        <input type="password" id="hfToken" placeholder="hf_..." autocomplete="off">
+        <p class="fine">Needed for the free AI service. Make a free Hugging Face account, then create a key on the <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">tokens page</a>. The key stays in this browser only and is sent to Hugging Face alone. Without a key, the free service usually refuses.</p>
+        <p class="fine">Free allowance: about 2 models a day per free account. Each one takes about 1 to 2 minutes.</p>
+      </div>
+    </div>
+    <button id="makeModelBtn" disabled>Make the 3D model</button>
+    <div class="status" id="aiStatus">Pick a photo first.</div>
+    <div class="preview" id="aiPreview" hidden><div class="hint">Drag to spin, pinch to zoom</div></div>
+    <div id="aiResult" hidden>
+      <div class="stats" id="aiStats"></div>
+      <label for="aiHeight">How tall is the real thing? (millimetres)</label>
+      <input type="number" id="aiHeight" value="100" min="5" max="300" step="1">
+      <div>
+        <button id="aiRotateBtn" class="secondary">Turn it on its side</button>
+        <button id="aiStlBtn">Download STL for printing</button>
+        <button id="aiGlbBtn" class="secondary">Download the 3D model (GLB)</button>
+      </div>
+      <p class="fine">The STL is sized in millimetres, sits flat on the build plate, and opens in Bambu Studio. If the shape looks wrong, try a different photo or use the phone apps in step 2.</p>
+    </div>
+  </section>
+
+  <section class="card" id="apps-route">
+    <h2>2. Lots of photos make the truest copy</h2>
+    <p>For the most accurate copy of a real thing, take 40 to 60 photos while walking around it, then let a free phone app build the model from them. These apps run on your Samsung phone. Pick one, scan, then drop the file it gives you into step 3.</p>
+    <div class="apps">
+      <div class="appcard">
+        <h3>KIRI Engine</h3>
+        <p>Best first pick. Its Photo Scan mode makes an STL file directly, ready to print. Free version includes a few exports a week, check in the app.</p>
+        <p><a href="https://play.google.com/store/apps/details?id=com.kiriengine.app" target="_blank" rel="noopener">Get KIRI Engine on Google Play</a></p>
+      </div>
+      <div class="appcard">
+        <h3>RealityScan</h3>
+        <p>Made by Epic Games. Completely free, and all exports are free. It gives you a GLB file. Drop that GLB into step 3 to get an STL.</p>
+        <p><a href="https://www.realityscan.com/mobile" target="_blank" rel="noopener">Get RealityScan</a></p>
+      </div>
+      <div class="appcard">
+        <h3>Scaniverse</h3>
+        <p>Free, works without an account, and processes on the phone in 1 to 2 minutes. It gives you an OBJ file. Drop that OBJ into step 3 to get an STL. It can also save a .spz world file, which opens in the <a href="./">3D worlds viewer</a>.</p>
+        <p><a href="https://play.google.com/store/apps/details?id=com.nianticlabs.scaniverse" target="_blank" rel="noopener">Get Scaniverse on Google Play</a></p>
+      </div>
+      <div class="appcard">
+        <h3>Polycam</h3>
+        <p>Free plan gives 10 scans and exports a GLTF file. Drop that GLTF into step 3 to get an STL. STL export itself needs the paid plan, so use the free GLTF plus step 3 instead.</p>
+        <p><a href="https://play.google.com/store/apps/details?id=ai.polycam" target="_blank" rel="noopener">Get Polycam on Google Play</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="convert-route">
+    <h2>3. Turn any 3D file into a printable STL</h2>
+    <p>Have a GLB, GLTF, OBJ, or STL file from an app, a friend, or step 1? Drop it here to check it, set its real size, and download an STL your printer can use. This part runs entirely on your phone. Nothing is uploaded.</p>
+    <div class="dropzone" id="dropzone">Drop a 3D file here, or <label for="modelInput" style="display:inline; color:#7cc4ff; cursor:pointer; font-weight:600;">pick one</label>
+      <input type="file" id="modelInput" accept=".glb,.gltf,.obj,.stl" hidden>
+    </div>
+    <div class="status" id="convStatus">No file yet.</div>
+    <div class="preview" id="convPreview" hidden><div class="hint">Drag to spin, pinch to zoom</div></div>
+    <div id="convResult" hidden>
+      <div class="stats" id="convStats"></div>
+      <label for="convHeight">How tall is the real thing? (millimetres)</label>
+      <input type="number" id="convHeight" value="100" min="5" max="300" step="1">
+      <div>
+        <button id="convRotateBtn" class="secondary">Turn it on its side</button>
+        <button id="convStlBtn">Download STL for printing</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="guide">
+    <h2>How to take photos that scan well</h2>
+    <p><b>How many:</b> 40 to 60 photos for the phone apps. Walk around the thing in two rings, one at waist height and one looking down from above. Each photo should overlap the last by about two thirds. Keep the whole thing in frame.</p>
+    <p><b>Light and background:</b> bright, even light, no flash. A plain background helps a lot. Put the thing on a table with nothing else around it. Hold the phone steady.</p>
+    <p><b>Scans well:</b> matte, solid things with some surface detail, about 5 to 30 cm across. A mug, a shoe, a toy, a tool, a small statue.</p>
+    <p><b>Scans badly:</b> shiny chrome, mirrors, glass, see-through plastic, pure black things, fur and hair, very thin parts, and anything that moves.</p>
+    <p><b>Printing:</b> in Bambu Studio, put the flat side down. Add supports for parts that stick out sideways. The STL from this page is already in millimetres and sits flat on the build plate.</p>
+    <ul class="tips">
+      <li>One good photo beats ten blurry ones.</li>
+      <li>If the model comes out lumpy or with a hole, take more photos from more angles and try again.</li>
+      <li>Models made from photos are rarely perfect. Small gaps are normal. Bambu Studio can often repair them when you open the file.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>This page is part of the 3D worlds site. The one-photo service runs on Hugging Face's free computers, so your photo is sent to Hugging Face for that step only. The converter in step 3 never uploads anything. Your Hugging Face key is stored in this browser only. The free AI model used here is the older TRELLIS version: the newer one asks for more computer time than a free Hugging Face account allows in a day, so it needs a paid plan and is not used here.</p>
+    <p><a href="./">Back to 3D worlds</a></p>
+  </footer>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import { Client } from '@gradio/client';
+
+const $ = (id) => document.getElementById(id);
+const SPACE_ORIGIN = 'https://trellis-community-trellis.hf.space';
+
+function setStatus(el, text, kind) {
+  el.textContent = text;
+  el.classList.toggle('err', kind === 'err');
+  el.classList.toggle('ok', kind === 'ok');
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function baseName(name) {
+  return (name || 'model').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9-_]+/g, '_').slice(0, 60) || 'model';
+}
+
+// ---------- 3D preview ----------
+function makePreview(container) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(container.clientWidth, 340);
+  container.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x101014);
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / 340, 0.01, 1000);
+  camera.position.set(0.8, 0.6, 1.1);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  key.position.set(2, 3, 2); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd4ff, 0.8);
+  fill.position.set(-2, 1, -1); scene.add(fill);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const grid = new THREE.GridHelper(2, 20, 0x333340, 0x22222a);
+  grid.position.y = 0.001; scene.add(grid);
+  let current = null;
+  function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+  animate();
+  window.addEventListener('resize', () => {
+    renderer.setSize(container.clientWidth, 340);
+    camera.aspect = container.clientWidth / 340;
+    camera.updateProjectionMatrix();
+  });
+  return {
+    setModel(root) {
+      if (current) { scene.remove(current); }
+      current = root;
+      scene.add(root);
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const center = new THREE.Vector3(); box.getCenter(center);
+      const dist = Math.max(size.x, size.y, size.z) * 2.1 + 0.2;
+      camera.position.set(center.x + dist * 0.7, center.y + dist * 0.55, center.z + dist * 0.9);
+      controls.target.copy(center);
+      controls.update();
+    }
+  };
+}
+
+// ---------- measure a model (same math as the tested converter) ----------
+function analyzeModel(root) {
+  root.updateMatrixWorld(true);
+  let triangles = 0;
+  let volume = 0;
+  const edgeMap = new Map();
+  let skippedEdges = false;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const q = (v) => Math.round(v * 100); // weld vertices within 0.01 mm
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    const pos = g.attributes.position;
+    const idx = g.index;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    triangles += triCount;
+    if (triCount > 400000) { skippedEdges = true; }
+    for (let i = 0; i < triCount; i++) {
+      const ia = idx ? idx.getX(i * 3) : i * 3;
+      const ib = idx ? idx.getX(i * 3 + 1) : i * 3 + 1;
+      const ic = idx ? idx.getX(i * 3 + 2) : i * 3 + 2;
+      a.fromBufferAttribute(pos, ia); b.fromBufferAttribute(pos, ib); c.fromBufferAttribute(pos, ic);
+      volume += a.dot(new THREE.Vector3().crossVectors(b, c)) / 6;
+      if (!skippedEdges) {
+        const ka = q(a.x) + ',' + q(a.y) + ',' + q(a.z);
+        const kb = q(b.x) + ',' + q(b.y) + ',' + q(b.z);
+        const kc = q(c.x) + ',' + q(c.y) + ',' + q(c.z);
+        for (const [p, r] of [[ka, kb], [kb, kc], [kc, ka]]) {
+          const ek = p < r ? p + '|' + r : r + '|' + p;
+          edgeMap.set(ek, (edgeMap.get(ek) || 0) + 1);
+        }
+      }
+    }
+    g.dispose();
+  });
+  let boundaryEdges = null;
+  if (!skippedEdges) {
+    boundaryEdges = 0;
+    edgeMap.forEach((n) => { if (n === 1) boundaryEdges++; });
+  }
+  return { triangles: Math.round(triangles), volumeMm3: Math.abs(volume), boundaryEdges };
+}
+
+function describeStats(a) {
+  const cm3 = a.volumeMm3 / 1000;
+  let s = '<b>' + a.triangles.toLocaleString() + '</b> triangles. ';
+  s += 'About <b>' + cm3.toFixed(1) + '</b> cm3 of plastic if printed solid';
+  s += (a.boundaryEdges !== null && a.boundaryEdges > 0) ? ' (rough number, the shape has gaps). ' : '. ';
+  if (a.boundaryEdges === null) s += 'Watertight check skipped, the model is very large.';
+  else if (a.boundaryEdges === 0) s += 'Looks solid all the way around (watertight).';
+  else s += '<span class="warn">Has ' + a.boundaryEdges.toLocaleString() + ' open edges, so it is not fully watertight. Bambu Studio can often repair small gaps.</span>';
+  return s;
+}
+
+// Scale the model so its height equals targetMm, sitting on the floor, centred.
+function fitModel(root, targetMm) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = new THREE.Vector3(); box.getSize(size);
+  if (size.y <= 0) return;
+  const s = targetMm / size.y;
+  root.scale.multiplyScalar(s);
+  root.updateMatrixWorld(true);
+  const box2 = new THREE.Box3().setFromObject(root);
+  const c = new THREE.Vector3(); box2.getCenter(c);
+  root.position.x -= c.x;
+  root.position.z -= c.z;
+  root.position.y -= box2.min.y;
+  root.updateMatrixWorld(true);
+}
+
+// Export an STL the printer reads: Z up, flat on the build plate, centred.
+function exportSTL(root, filename) {
+  const exp = new THREE.Group();
+  exp.add(root.clone(true));
+  exp.rotation.x = Math.PI / 2;
+  exp.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(exp);
+  const c = new THREE.Vector3(); box.getCenter(c);
+  exp.position.set(-c.x, -c.y, -box.min.z);
+  exp.updateMatrixWorld(true);
+  const exporter = new STLExporter();
+  const data = exporter.parse(exp, { binary: true });
+  downloadBlob(new Blob([data], { type: 'model/stl' }), filename);
+}
+
+// Load a GLB/GLTF/OBJ/STL file into a 3D group.
+async function loadModelFile(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const buf = await file.arrayBuffer();
+  if (ext === 'glb' || ext === 'gltf') {
+    const gltf = await new Promise((res, rej) => {
+      new GLTFLoader().parse(buf, '', (g) => res(g), (e) => rej(e));
+    });
+    return { group: gltf.scene, name: file.name };
+  }
+  if (ext === 'obj') {
+    const text = new TextDecoder().decode(buf);
+    return { group: new OBJLoader().parse(text), name: file.name };
+  }
+  if (ext === 'stl') {
+    const geo = new STLLoader().parse(buf);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8, metalness: 0.05 }));
+    const group = new THREE.Group(); group.add(mesh);
+    return { group, name: file.name };
+  }
+  throw new Error('That file type is not supported here. Use GLB, GLTF, OBJ, or STL.');
+}
+
+// Wrap a loaded model: inner group for turning, outer group for sizing.
+function wrapModel(loadedGroup) {
+  const inner = new THREE.Group();
+  inner.add(loadedGroup);
+  const root = new THREE.Group();
+  root.add(inner);
+  return { root, inner };
+}
+
+// ---------- one route: preview + sizing + download ----------
+function makeRoute(previewEl, statsEl, resultEl, heightEl) {
+  let preview = null;
+  let state = null; // { root, inner, name }
+  function show(loadedGroup, name) {
+    const wrapped = wrapModel(loadedGroup);
+    state = { root: wrapped.root, inner: wrapped.inner, name };
+    previewEl.hidden = false;
+    if (!preview) {
+      try { preview = makePreview(previewEl); }
+      catch (e) {
+        previewEl.innerHTML = '<p style="padding:20px">This browser cannot show 3D previews. The STL download still works.</p>';
+        preview = null;
+      }
+    }
+    fitModel(state.root, parseFloat(heightEl.value) || 100);
+    if (preview) preview.setModel(state.root);
+    statsEl.innerHTML = describeStats(analyzeModel(state.root));
+    resultEl.hidden = false;
+  }
+  function refit() {
+    if (!state) return;
+    fitModel(state.root, parseFloat(heightEl.value) || 100);
+    if (preview) preview.setModel(state.root);
+    statsEl.innerHTML = describeStats(analyzeModel(state.root));
+  }
+  function rotate() {
+    if (!state) return;
+    state.inner.rotation.x += Math.PI / 2;
+    refit();
+  }
+  return { show, refit, rotate, get state() { return state; } };
+}
+
+// ---------- route 1: one photo, free AI service ----------
+const ai = makeRoute($('aiPreview'), $('aiStats'), $('aiResult'), $('aiHeight'));
+let photoFile = null;
+let aiGlbBlob = null;
+let aiName = 'model';
+
+$('photoInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  photoFile = f;
+  aiName = baseName(f.name);
+  const thumb = $('photoThumb');
+  thumb.src = URL.createObjectURL(f);
+  thumb.hidden = false;
+  $('makeModelBtn').disabled = false;
+  setStatus($('aiStatus'), 'Photo ready. Tap "Make the 3D model".', 'ok');
+});
+
+const tokenEl = $('hfToken');
+try { tokenEl.value = localStorage.getItem('hf_token') || ''; } catch (e) { /* private mode */ }
+tokenEl.addEventListener('input', () => {
+  try {
+    if (tokenEl.value.trim()) localStorage.setItem('hf_token', tokenEl.value.trim());
+    else localStorage.removeItem('hf_token');
+  } catch (e) { /* private mode */ }
+});
+
+$('makeModelBtn').addEventListener('click', async () => {
+  if (!photoFile) return;
+  const btn = $('makeModelBtn');
+  const statusEl = $('aiStatus');
+  btn.disabled = true;
+  try {
+    const token = tokenEl.value.trim();
+    setStatus(statusEl, 'Connecting to the free AI service' + (token ? '' : ' (no key, so it may refuse)') + '...');
+    const client = await Client.connect('trellis-community/TRELLIS', token ? { hf_token: token } : {});
+    setStatus(statusEl, 'Step 1 of 2: cutting the thing out of the photo background...');
+    const prep = await client.predict('/preprocess_image', { image: photoFile });
+    const masked = prep.data[0];
+    const maskedUrl = masked.url && masked.url.indexOf('http') === 0 ? masked.url : SPACE_ORIGIN + masked.url;
+    const maskedBlob = await (await fetch(maskedUrl)).blob();
+    setStatus(statusEl, 'Step 2 of 2: building the 3D model. This takes about 1 to 2 minutes...');
+    const gen = await client.predict('/generate_and_extract_glb', {
+      image: maskedBlob, multiimages: [], seed: Math.floor(Math.random() * 100000),
+      ss_guidance_strength: 7.5, ss_sampling_steps: 12,
+      slat_guidance_strength: 3.0, slat_sampling_steps: 12,
+      multiimage_algo: 'stochastic', mesh_simplify: 0.95, texture_size: 1024
+    });
+    const glbFile = gen.data[0];
+    const glbUrl = glbFile.url && glbFile.url.indexOf('http') === 0 ? glbFile.url : SPACE_ORIGIN + glbFile.url;
+    aiGlbBlob = await (await fetch(glbUrl)).blob();
+    const buf = await aiGlbBlob.arrayBuffer();
+    const gltf = await new Promise((res, rej) => { new GLTFLoader().parse(buf, '', (g) => res(g), (e) => rej(e)); });
+    ai.show(gltf.scene, aiName);
+    setStatus(statusEl, 'Done. Spin it around below. If the back looks wrong, the AI guessed it. Try another photo, or use step 2.', 'ok');
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    if (/exceed|quota|limit|429|too many|GPU/i.test(msg)) {
+      setStatus(statusEl, 'The free service said its daily allowance is used up, or the request was too big. With a free key you get about 2 models a day. Try again tomorrow, or check the key. (' + msg.slice(0, 120) + ')', 'err');
+    } else {
+      setStatus(statusEl, 'Something went wrong: ' + msg.slice(0, 200), 'err');
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('aiHeight').addEventListener('change', () => ai.refit());
+$('aiRotateBtn').addEventListener('click', () => ai.rotate());
+$('aiStlBtn').addEventListener('click', () => { const s = ai.state; if (s) exportSTL(s.root, aiName + '.stl'); });
+$('aiGlbBtn').addEventListener('click', () => { if (aiGlbBlob) downloadBlob(aiGlbBlob, aiName + '.glb'); });
+
+// ---------- route 3: turn any 3D file into an STL ----------
+const conv = makeRoute($('convPreview'), $('convStats'), $('convResult'), $('convHeight'));
+let convName = 'model';
+
+async function handleModelFile(file) {
+  const statusEl = $('convStatus');
+  try {
+    setStatus(statusEl, 'Reading ' + file.name + '...');
+    const loaded = await loadModelFile(file);
+    convName = baseName(file.name);
+    conv.show(loaded.group, convName);
+    setStatus(statusEl, 'Loaded. Set the real height, then download the STL.', 'ok');
+  } catch (err) {
+    setStatus(statusEl, 'Could not open that file: ' + String((err && err.message) || err).slice(0, 200), 'err');
+  }
+}
+
+$('modelInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) handleModelFile(f);
+});
+const dz = $('dropzone');
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) handleModelFile(f);
+});
+$('convHeight').addEventListener('change', () => conv.refit());
+$('convRotateBtn').addEventListener('click', () => conv.rotate());
+$('convStlBtn').addEventListener('click', () => { const s = conv.state; if (s) exportSTL(s.root, convName + '.stl'); });
+</script>
+</body>
+</html>

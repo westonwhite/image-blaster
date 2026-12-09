@@ -6,6 +6,9 @@ Open a Gaussian splat (`.spz`) file in your browser and walk through it in 3D.
 Drag to orbit, scroll to zoom, walk or fly with WASD. Files you open stay on
 your device; nothing is uploaded anywhere.
 
+It also has a [3D scanner](https://westonwhite.github.io/image-blaster/scanner.html)
+that turns plain photos into a printable STL file for 3D printing.
+
 ## How to use it
 
 1. Open the site above.
@@ -29,6 +32,26 @@ have, from any source.
 
 Sample `.spz` files to try the viewer with are linked from the
 [Spark docs](https://sparkjs.dev/docs/).
+
+## 3D Scanner: photos to printable 3D
+
+The same site also has a scanner at
+[https://westonwhite.github.io/image-blaster/scanner.html](https://westonwhite.github.io/image-blaster/scanner.html).
+It takes plain photos (JPG/PNG) as input and produces an STL file for 3D
+printing, plus a 3D model you can preview first.
+
+- One photo: a free Hugging Face service (TRELLIS) turns a single photo
+  into a 3D model. Needs a free Hugging Face key. Free allowance is about
+  2 models a day.
+- Lots of photos: free phone apps (KIRI Engine, RealityScan, Scaniverse,
+  Polycam) build the most accurate copy from 40 to 60 photos.
+- Converter: drop any GLB, GLTF, OBJ, or STL file to check it, set its real
+  size in millimetres, and download a printable STL. Runs entirely in the
+  browser; nothing is uploaded.
+
+The scanner page is a single static file, `app/public/scanner.html`, copied
+into the build output by Vite. It uses Three.js and the Hugging Face
+@gradio/client library from a CDN.
 
 ## What is in this repo
 

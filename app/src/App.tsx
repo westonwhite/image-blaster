@@ -107,6 +107,12 @@ export function App() {
       >
         Open .spz
       </button>
+      <a
+        href="./scanner.html"
+        className="fixed right-4 top-16 z-40 rounded-lg border border-white/15 bg-black/70 px-3 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md hover:bg-black/90"
+      >
+        Scan a photo
+      </a>
     </>
   )
 }
