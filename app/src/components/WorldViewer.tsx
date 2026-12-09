@@ -309,6 +309,12 @@ export function WorldViewer({
     // window error. Without this listener a stuck sort is invisible.
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason instanceof Error ? event.reason.message : String(event.reason)
+      // "Worker terminate" is the sort watchdog's own doing: resetting a
+      // stalled sort disposes the worker, which rejects the in-flight sort
+      // call. It is the recovery working, not a failure — showing it on
+      // the err line would look like the sort broke when it was rescued.
+      // Nothing else in the app disposes the sort worker mid-sort.
+      if (reason.includes('Worker terminate')) return
       captureWindowError(`unhandled rejection: ${reason}`)
     }
     window.addEventListener('unhandledrejection', onUnhandledRejection)
