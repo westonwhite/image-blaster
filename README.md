@@ -14,19 +14,18 @@ your device; nothing is uploaded anywhere.
 
 ## How to make a 3D world from a photo
 
-This site is the viewer; it does not generate worlds. Generation runs on
-[World Labs Marble](https://marble.worldlabs.ai/) and costs about **$1.26 per
-world** from a single photo. Two ways to make one:
+This site is the viewer; it does not generate worlds. Generation ran on
+[World Labs Marble](https://marble.worldlabs.ai/) — but **Marble is shutting
+down on January 8, 2027**. Credit purchases ended December 8, 2026, new
+signups are closed, and after January 8 worlds can no longer be created,
+opened, or downloaded. The free plan never could export a `.spz` file; that
+needed the Standard plan ($20/month).
 
-1. **Marble web app** — upload a photo at
-   [marble.worldlabs.ai](https://marble.worldlabs.ai/) and it builds the world
-   in your browser. The free plan includes 4 generations; downloading the
-   `.spz` file to open here needs the Standard plan ($20/month).
-2. **World Labs API** — pay as you go, $5 minimum credit purchase, about
-   $1.26 per world. This is what the `image-blaster` pipeline in this repo
-   uses (see the original quickstart below), plus optional 3D objects (about
-   $0.46 each) and sounds. With an API key, the full upload-a-photo flow can
-   be wired up so a world you generate appears on this site automatically.
+The successor is World Labs
+[Atlas](https://atlas.worldlabs.ai/), a separate product with its own accounts
+and API keys, whose code and model weights are planned for open release in
+early 2027. Until then, this viewer works with any `.spz` file you already
+have, from any source.
 
 Sample `.spz` files to try the viewer with are linked from the
 [Spark docs](https://sparkjs.dev/docs/).
@@ -53,7 +52,8 @@ website:
 
 Everything else — the Claude skills in `.claude/` and the generation scripts
 that call World Labs Marble, FAL Hunyuan 3D, and ElevenLabs — is unchanged
-from upstream.
+from upstream. (Note: Marble shuts down January 8, 2027, so those generation
+scripts stop working then. See "How to make a 3D world" above.)
 
 ## Develop
 
