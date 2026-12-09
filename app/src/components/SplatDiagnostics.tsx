@@ -83,6 +83,12 @@ export function SplatDiagnostics() {
             mesh: {snap.splatInScene === null ? '?' : snap.splatInScene ? 'in scene' : 'NOT in scene'}
             {` · ${snap.splatVisible === null ? '?' : snap.splatVisible ? 'visible' : 'HIDDEN'}`}
           </div>
+          <div>
+            sort: {snap.activeSplats === null ? '?' : `${fmtCount(snap.activeSplats)} active`}
+            {` · inst ${snap.instanceCount === null ? '?' : fmtCount(snap.instanceCount)}`}
+            {` · ord ${snap.orderingReady === null ? '?' : snap.orderingReady ? 'ready' : 'NO'}`}
+            {snap.sortBusy ? ' · sorting…' : ''}
+          </div>
           <div className="text-red-300">err: {snap.lastError ?? 'none'}</div>
         </div>
       )}

@@ -3,6 +3,7 @@ import { extend, useThree, useFrame } from '@react-three/fiber'
 import { SplatMesh, SparkRenderer, SplatFileType } from '@sparkjsdev/spark'
 import * as THREE from 'three'
 import { useDebugStore } from '../../store/debug'
+import { updateDiagnostics } from '../../utils/diagnostics'
 import { ViewerQuality } from '../../types/world'
 
 // Patch Spark's default vertex shader to swap the linear thin-lens CoC formula
@@ -95,6 +96,16 @@ export function SplatRenderer({
     useFrame(() => {
       const spark = sparkRef.current
       if (!spark) return
+      // Report the sort/draw internals so the diagnostics HUD can tell a
+      // decoded-but-never-sorted load (activeSplats 0, no ordering texture)
+      // from a sorted load that draws. The load phase alone only means the
+      // file decoded; the splats only draw once the worker sort finishes.
+      updateDiagnostics({
+        activeSplats: spark.activeSplats,
+        instanceCount: (spark.geometry as THREE.InstancedBufferGeometry).instanceCount,
+        orderingReady: spark.orderingTexture !== null,
+        sortBusy: spark.sorting,
+      })
       const s = useDebugStore.getState()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const u = spark.material.uniforms as any

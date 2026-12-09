@@ -34,6 +34,14 @@ export interface DiagnosticsSnapshot {
   quality: string
   splatVisible: boolean | null
   splatInScene: boolean | null
+  // Spark sort/draw internals. The load phase only means the file decoded;
+  // the splats only draw once the worker sort finishes and activeSplats is
+  // set, so a grey screen with activeSplats 0 is a stuck sort, not a bad
+  // file. These are what the next device check must report.
+  activeSplats: number | null
+  instanceCount: number | null
+  orderingReady: boolean | null
+  sortBusy: boolean | null
 }
 
 export const diagnostics: DiagnosticsSnapshot = {
@@ -57,6 +65,10 @@ export const diagnostics: DiagnosticsSnapshot = {
   quality: 'unknown',
   splatVisible: null,
   splatInScene: null,
+  activeSplats: null,
+  instanceCount: null,
+  orderingReady: null,
+  sortBusy: null,
 }
 
 export function updateDiagnostics(patch: Partial<DiagnosticsSnapshot>): void {

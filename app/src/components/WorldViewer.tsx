@@ -137,10 +137,36 @@ function DiagnosticsProbe() {
     }
   }, [gl, camera])
 
+  useEffect(() => {
+    // three.js resets info.render at the start of every renderer.render()
+    // call when info.autoReset is true. With the EffectComposer active
+    // (High quality) a frame is several renderer.render() calls, so the
+    // counters left over after the frame are only the final fullscreen
+    // triangle pass: 1 call, 1 triangle, no matter how many splats drew.
+    // That made the HUD's draw line meaningless at High quality (it read
+    // 1 call / 1 tri on the device while the splats' fate was unknown).
+    // Disable the per-call reset and reset once per frame instead, so the
+    // counters accumulate across the composer's passes and report the whole
+    // frame. info.reset() does not touch render.frame, which Spark uses to
+    // detect a new frame, so its sort scheduling is unaffected.
+    gl.info.autoReset = false
+  }, [gl])
+
+  // Reset the counters once per displayed frame, after the sampler below
+  // has read the previous frame's totals and before anything renders
+  // (negative priorities run before the composer's priority-1 render and
+  // before R3F's default render). Ordering matters: reset first and the
+  // sampler reads zeros forever; sample first and it reads the completed
+  // frame's totals.
+  useFrame(() => {
+    gl.info.reset()
+  }, -50)
+
   // Sample every frame: under a slow software renderer only a few frames
   // may render between polls, and a throttled sample can go stale on a
   // pre-load frame (e.g. showing 12 tris from the empty environment).
-  // The cost is one small object write per frame.
+  // The cost is one small object write per frame. Priority -100 runs
+  // before the -50 reset, so this reads the previous completed frame.
   useFrame(() => {
     const p = camera.position
     updateDiagnostics({
@@ -148,7 +174,7 @@ function DiagnosticsProbe() {
       renderCalls: gl.info.render.calls,
       renderTriangles: gl.info.render.triangles,
     })
-  })
+  }, -100)
 
   return null
 }
@@ -273,6 +299,14 @@ export function WorldViewer({
       captureWindowError(`${event.message} @ ${event.filename}:${event.lineno}`)
     }
     window.addEventListener('error', onError)
+    // Spark's sort/update runs async from onBeforeRender without a catch,
+    // so a failure there surfaces as an unhandled promise rejection, NOT a
+    // window error. Without this listener a stuck sort is invisible.
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason instanceof Error ? event.reason.message : String(event.reason)
+      captureWindowError(`unhandled rejection: ${reason}`)
+    }
+    window.addEventListener('unhandledrejection', onUnhandledRejection)
     const origConsoleError = console.error
     console.error = (...args: unknown[]) => {
       try {
@@ -286,9 +320,30 @@ export function WorldViewer({
       }
       origConsoleError(...args)
     }
+    // three.js reports several GPU problems (shader warnings, incomplete
+    // framebuffers) via console.warn, which the error hook above misses.
+    // Skip Spark's benign WASM-init deprecation warning or the err line
+    // would permanently show a non-problem on every load.
+    const origConsoleWarn = console.warn
+    console.warn = (...args: unknown[]) => {
+      try {
+        const text = args
+          .map((a) => (a instanceof Error ? a.message : String(a)))
+          .join(' ')
+          .slice(0, 300)
+        if (!text.includes('deprecated parameters for the initialization function')) {
+          captureWindowError(`warn: ${text}`)
+        }
+      } catch {
+        // Diagnostics must never break the viewer.
+      }
+      origConsoleWarn(...args)
+    }
     return () => {
       window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onUnhandledRejection)
       console.error = origConsoleError
+      console.warn = origConsoleWarn
     }
   }, [])
 

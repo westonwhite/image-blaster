@@ -184,6 +184,19 @@ async function runCase(cdp, name, setup) {
   } catch {
     console.log(`(note: ${name} never sampled a frame's draw calls)`)
   }
+  // Wait until the worker sort has finished and the splats are actually
+  // drawing (activeSplats > 0). 'ready' only means the file decoded; on a
+  // cold start the WASM sort can lag the screenshot by seconds, which used
+  // to fake a grey screen.
+  try {
+    await cdp.waitFor(
+      `window.__ibDebug && (window.__ibDebug.snapshot().activeSplats ?? 0) > 0 ? true : null`,
+      60000,
+      `${name}: splats drawing`,
+    )
+  } catch {
+    console.log(`(note: ${name} activeSplats never rose above 0)`)
+  }
   await sleep(1500) // let a few more frames render after load
   const shot = await cdp.send('Page.captureScreenshot', { format: 'png' })
   const file = `${OUT}/${name}.png`
