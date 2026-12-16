@@ -83,10 +83,10 @@
         <img id="photoThumb" class="photothumb" alt="" hidden>
       </div>
       <div>
-        <label for="hfToken">Free Hugging Face key</label>
-        <input type="password" id="hfToken" placeholder="hf_..." autocomplete="off">
-        <p class="fine">Needed for the free AI service. Make a free Hugging Face account, then create a key on the <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">tokens page</a>. The key stays in this browser only and is sent to Hugging Face alone. Without a key, the free service usually refuses.</p>
-        <p class="fine">Free allowance: about 2 models a day per free account. Each one takes about 1 to 2 minutes.</p>
+        <label for="sitePin">Site PIN</label>
+        <input type="password" id="sitePin" placeholder="PIN" inputmode="numeric" autocomplete="off">
+        <p class="fine">Enter the site PIN once and this browser remembers it. The Hugging Face key is already loaded on the home PC, nothing to paste here.</p>
+        <p class="fine">Free allowance: about 2 models a day. Each one takes about 1 to 2 minutes.</p>
       </div>
     </div>
     <button id="makeModelBtn" disabled>Make the 3D model</button>
@@ -166,7 +166,7 @@
   </section>
 
   <footer>
-    <p>This page is part of the 3D worlds site. The one-photo service runs on Hugging Face's free computers, so your photo is sent to Hugging Face for that step only. The converter in step 3 never uploads anything. Your Hugging Face key is stored in this browser only. The free AI model used here is the older TRELLIS version: the newer one asks for more computer time than a free Hugging Face account allows in a day, so it needs a paid plan and is not used here.</p>
+    <p>This page is part of the 3D worlds site. The one-photo service runs on Hugging Face's free computers, so your photo is sent to Hugging Face for that step only. The converter in step 3 never uploads anything. The Hugging Face key lives on the home PC and is never in this page. The free AI model used here is the older TRELLIS version: the newer one asks for more computer time than a free Hugging Face account allows in a day, so it needs a paid plan and is not used here.</p>
     <p><a href="./">Back to 3D worlds</a></p>
   </footer>
 </div>
@@ -178,10 +178,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import { Client } from '@gradio/client';
 
 const $ = (id) => document.getElementById(id);
-const SPACE_ORIGIN = 'https://trellis-community-trellis.hf.space';
+const BACKEND = 'https://desktop-582vb5k.tail31daf7.ts.net/scanner-api';
 
 function setStatus(el, text, kind) {
   el.textContent = text;
@@ -413,12 +412,12 @@ $('photoInput').addEventListener('change', (e) => {
   setStatus($('aiStatus'), 'Photo ready. Tap "Make the 3D model".', 'ok');
 });
 
-const tokenEl = $('hfToken');
-try { tokenEl.value = localStorage.getItem('hf_token') || ''; } catch (e) { /* private mode */ }
-tokenEl.addEventListener('input', () => {
+const pinEl = $('sitePin');
+try { pinEl.value = localStorage.getItem('site_pin') || ''; } catch (e) { /* private mode */ }
+pinEl.addEventListener('input', () => {
   try {
-    if (tokenEl.value.trim()) localStorage.setItem('hf_token', tokenEl.value.trim());
-    else localStorage.removeItem('hf_token');
+    if (pinEl.value.trim()) localStorage.setItem('site_pin', pinEl.value.trim());
+    else localStorage.removeItem('site_pin');
   } catch (e) { /* private mode */ }
 });
 
@@ -426,47 +425,48 @@ $('makeModelBtn').addEventListener('click', async () => {
   if (!photoFile) return;
   const btn = $('makeModelBtn');
   const statusEl = $('aiStatus');
+  const pin = pinEl.value.trim();
+  if (!pin) { setStatus(statusEl, 'Enter the site PIN first. This browser will remember it.', 'err'); pinEl.focus(); return; }
   btn.disabled = true;
   try {
-    const token = tokenEl.value.trim();
-    setStatus(statusEl, 'Connecting to the free AI service' + (token ? '' : ' (no key, so it may refuse)') + '...');
-    // Connect to the Space origin directly. Connecting by name first fetches
-    // huggingface.co/api/spaces/.../host to resolve the host, which fails
-    // with "Space metadata could not be loaded" on networks that block
-    // huggingface.co (e.g. Weston's work computer) even though the Space
-    // itself is up. Direct origin skips that lookup; the token still goes
-    // to the Space in the Authorization header for ZeroGPU quota.
-    let client;
-    try {
-      client = await Client.connect(SPACE_ORIGIN, token ? { token } : {});
-    } catch (directErr) {
-      client = await Client.connect('trellis-community/TRELLIS', token ? { token } : {});
+    setStatus(statusEl, 'Sending photo to the home PC...');
+    const headers = { 'Content-Type': photoFile.type || 'image/jpeg', 'X-Scanner-Pin': pin };
+    const startRes = await fetch(BACKEND + '/api/jobs', { method: 'POST', headers, body: photoFile });
+    const startJson = await startRes.json().catch(() => ({}));
+    if (!startRes.ok) throw new Error(startJson.error || ('backend said ' + startRes.status));
+    const id = startJson.id;
+    let stage = '';
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const stRes = await fetch(BACKEND + '/api/jobs/' + id, { headers: { 'X-Scanner-Pin': pin } });
+      const st = await stRes.json().catch(() => ({}));
+      if (!stRes.ok) throw new Error(st.error || ('backend said ' + stRes.status));
+      if (st.error) throw new Error(st.error);
+      if (st.stage !== stage) {
+        stage = st.stage;
+        setStatus(statusEl, stage === 'building 3D model'
+          ? 'Step 2 of 2: building the 3D model. This takes about 1 to 2 minutes...'
+          : stage === 'cutting out background'
+            ? 'Step 1 of 2: cutting the thing out of the photo background...'
+            : 'Working: ' + stage + '...');
+      }
+      if (st.done) break;
     }
-    setStatus(statusEl, 'Step 1 of 2: cutting the thing out of the photo background...');
-    const prep = await client.predict('/preprocess_image', { image: photoFile });
-    const masked = prep.data[0];
-    const maskedUrl = masked.url && masked.url.indexOf('http') === 0 ? masked.url : SPACE_ORIGIN + masked.url;
-    const maskedBlob = await (await fetch(maskedUrl)).blob();
-    setStatus(statusEl, 'Step 2 of 2: building the 3D model. This takes about 1 to 2 minutes...');
-    const gen = await client.predict('/generate_and_extract_glb', {
-      image: maskedBlob, multiimages: [], seed: Math.floor(Math.random() * 100000),
-      ss_guidance_strength: 7.5, ss_sampling_steps: 12,
-      slat_guidance_strength: 3.0, slat_sampling_steps: 12,
-      multiimage_algo: 'stochastic', mesh_simplify: 0.95, texture_size: 1024
-    });
-    const glbFile = gen.data[0];
-    const glbUrl = glbFile.url && glbFile.url.indexOf('http') === 0 ? glbFile.url : SPACE_ORIGIN + glbFile.url;
-    aiGlbBlob = await (await fetch(glbUrl)).blob();
+    const glbRes = await fetch(BACKEND + '/api/jobs/' + id + '/result', { headers: { 'X-Scanner-Pin': pin } });
+    if (!glbRes.ok) throw new Error('could not download the finished model');
+    aiGlbBlob = await glbRes.blob();
     const buf = await aiGlbBlob.arrayBuffer();
     const gltf = await new Promise((res, rej) => { new GLTFLoader().parse(buf, '', (g) => res(g), (e) => rej(e)); });
     ai.show(gltf.scene, aiName);
     setStatus(statusEl, 'Done. Spin it around below. If the back looks wrong, the AI guessed it. Try another photo, or use step 2.', 'ok');
   } catch (err) {
     const msg = String((err && err.message) || err);
-    if (/exceed|quota|limit|429|too many|GPU/i.test(msg)) {
-      setStatus(statusEl, 'The free service said its daily allowance is used up, or the request was too big. With a free key you get about 2 models a day. Try again tomorrow, or check the key. (' + msg.slice(0, 120) + ')', 'err');
-    } else if (/metadata could not be loaded|failed to fetch|networkerror|load failed/i.test(msg)) {
-      setStatus(statusEl, 'Could not reach the free AI service from this network. Work and school networks often block it. Try your phone or home Wi-Fi. (' + msg.slice(0, 120) + ')', 'err');
+    if (/bad pin/i.test(msg)) {
+      setStatus(statusEl, 'That PIN was not accepted. Check it and try again.', 'err');
+    } else if (/exceed|quota|limit|429|too many|GPU/i.test(msg)) {
+      setStatus(statusEl, 'The free service said its daily allowance is used up. About 2 models a day. Try again tomorrow. (' + msg.slice(0, 120) + ')', 'err');
+    } else if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+      setStatus(statusEl, 'Could not reach the home PC backend. It may be off, or this network blocks it. Try your phone or home Wi-Fi.', 'err');
     } else {
       setStatus(statusEl, 'Something went wrong: ' + msg.slice(0, 200), 'err');
     }
