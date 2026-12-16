@@ -30,6 +30,10 @@
     font-weight: 700; background: #2f7df6; color: #fff; cursor: pointer; margin: 10px 8px 0 0;
   }
   button.secondary { background: #2a2a33; color: #f2f2f2; font-weight: 600; }
+  a.bigbtn { display: inline-block; border-radius: 10px; padding: 14px 20px; font-size: 17px; font-weight: 700; background: #2f7df6; color: #fff; text-decoration: none; margin: 10px 8px 4px 0; }
+  .kirihero { background: #0f1a2b; border: 1px solid #2f7df6; border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .kirihero h3 { margin: 0 0 4px; font-size: 19px; }
+  .kirihero p { margin: 6px 0; }
   button:disabled { opacity: 0.45; cursor: default; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
   .row > div { flex: 1 1 240px; }
@@ -101,17 +105,29 @@
         <button id="aiStlBtn">Download STL for printing</button>
         <button id="aiGlbBtn" class="secondary">Download the 3D model (GLB)</button>
       </div>
-      <p class="fine">The STL is sized in millimetres, sits flat on the build plate, and opens in Bambu Studio. If the shape looks wrong, try a different photo or use the phone apps in step 2.</p>
+      <p class="fine">The STL is sized in millimetres, sits flat on the build plate, and opens in Bambu Studio. If the shape looks wrong, try a different photo or use the many-photo KIRI option in step 2.</p>
     </div>
   </section>
 
   <section class="card" id="apps-route">
     <h2>2. Lots of photos make the truest copy</h2>
-    <p>For the most accurate copy of a real thing, take 40 to 60 photos while walking around it, then let a free phone app build the model from them. These apps run on your Samsung phone. Pick one, scan, then drop the file it gives you into step 3.</p>
+    <p>Step 1 guesses the back side from one photo. This step measures it. Take lots of photos while walking around the thing, and photogrammetry builds the model from what the photos actually show. No phone app needed: KIRI Engine runs in your web browser, free.</p>
+    <div class="kirihero">
+      <h3>KIRI Engine Web: many photos, truest copy</h3>
+      <p>Free plan: up to <b>150 photos per scan</b>, unlimited scans, and free STL export for printing. Upload your photos in the browser, let it build, download the STL, then check it in step 3 below if you want.</p>
+      <p><a class="bigbtn" href="https://www.kiriengine.app/webapp" target="_blank" rel="noopener">Open KIRI Engine Web</a></p>
+      <p class="fine">You will make a free KIRI account the first time. Paid Pro is $79.99 a year for up to 500 photos a scan, only if you ever need more than 150. <a href="https://www.kiriengine.app/pricing" target="_blank" rel="noopener">KIRI pricing</a></p>
+      <ul class="tips">
+        <li>Walk all the way around the thing. 30 to 80 photos is typical, two rings: one level, one looking down.</li>
+        <li>Each photo should overlap the last one a lot. Keep the whole thing in frame.</li>
+        <li>Bright, even light, no flash. Plain background if you can.</li>
+      </ul>
+    </div>
+    <p class="muted">Prefer an app on your Samsung phone instead? These also work, then drop the file into step 3.</p>
     <div class="apps">
       <div class="appcard">
-        <h3>KIRI Engine</h3>
-        <p>Best first pick. Its Photo Scan mode makes an STL file directly, ready to print. Free version includes a few exports a week, check in the app.</p>
+        <h3>KIRI Engine app</h3>
+        <p>Same KIRI service as the web version above, as a phone app. Photo Scan makes an STL directly, ready to print.</p>
         <p><a href="https://play.google.com/store/apps/details?id=com.kiriengine.app" target="_blank" rel="noopener">Get KIRI Engine on Google Play</a></p>
       </div>
       <div class="appcard">
@@ -153,7 +169,7 @@
 
   <section class="card" id="guide">
     <h2>How to take photos that scan well</h2>
-    <p><b>How many:</b> 40 to 60 photos for the phone apps. Walk around the thing in two rings, one at waist height and one looking down from above. Each photo should overlap the last by about two thirds. Keep the whole thing in frame.</p>
+    <p><b>How many:</b> 30 to 80 photos for KIRI in step 2, up to 150 free. Walk around the thing in two rings, one at waist height and one looking down from above. Each photo should overlap the last by about two thirds. Keep the whole thing in frame.</p>
     <p><b>Light and background:</b> bright, even light, no flash. A plain background helps a lot. Put the thing on a table with nothing else around it. Hold the phone steady.</p>
     <p><b>Scans well:</b> matte, solid things with some surface detail, about 5 to 30 cm across. A mug, a shoe, a toy, a tool, a small statue.</p>
     <p><b>Scans badly:</b> shiny chrome, mirrors, glass, see-through plastic, pure black things, fur and hair, very thin parts, and anything that moves.</p>
