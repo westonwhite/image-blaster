@@ -430,7 +430,18 @@ $('makeModelBtn').addEventListener('click', async () => {
   try {
     const token = tokenEl.value.trim();
     setStatus(statusEl, 'Connecting to the free AI service' + (token ? '' : ' (no key, so it may refuse)') + '...');
-    const client = await Client.connect('trellis-community/TRELLIS', token ? { hf_token: token } : {});
+    // Connect to the Space origin directly. Connecting by name first fetches
+    // huggingface.co/api/spaces/.../host to resolve the host, which fails
+    // with "Space metadata could not be loaded" on networks that block
+    // huggingface.co (e.g. Weston's work computer) even though the Space
+    // itself is up. Direct origin skips that lookup; the token still goes
+    // to the Space in the Authorization header for ZeroGPU quota.
+    let client;
+    try {
+      client = await Client.connect(SPACE_ORIGIN, token ? { token } : {});
+    } catch (directErr) {
+      client = await Client.connect('trellis-community/TRELLIS', token ? { token } : {});
+    }
     setStatus(statusEl, 'Step 1 of 2: cutting the thing out of the photo background...');
     const prep = await client.predict('/preprocess_image', { image: photoFile });
     const masked = prep.data[0];
@@ -454,6 +465,8 @@ $('makeModelBtn').addEventListener('click', async () => {
     const msg = String((err && err.message) || err);
     if (/exceed|quota|limit|429|too many|GPU/i.test(msg)) {
       setStatus(statusEl, 'The free service said its daily allowance is used up, or the request was too big. With a free key you get about 2 models a day. Try again tomorrow, or check the key. (' + msg.slice(0, 120) + ')', 'err');
+    } else if (/metadata could not be loaded|failed to fetch|networkerror|load failed/i.test(msg)) {
+      setStatus(statusEl, 'Could not reach the free AI service from this network. Work and school networks often block it. Try your phone or home Wi-Fi. (' + msg.slice(0, 120) + ')', 'err');
     } else {
       setStatus(statusEl, 'Something went wrong: ' + msg.slice(0, 200), 'err');
     }
