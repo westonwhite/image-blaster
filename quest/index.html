@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA6 Comanche Menu Fix · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA7 Stable Menu Real Planes · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -92,7 +92,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA6 Comanche Menu Fix Dec 21 2026';
+const BUILD='QA7 Stable Menu Real Planes Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -657,12 +657,12 @@ function loft(sections,radial=36){
   for(let i=0;i<=radial;i++){const a=i/radial*Math.PI*2,sn=Math.sin(a);
    pos.push(Math.cos(a)*hw,cy+sn*hh*(sn<0?.84:1),z);uv.push(i/radial,si/(sections.length-1))}});
  for(let si=0;si<sections.length-1;si++)for(let i=0;i<radial;i++){
-  const a=si*(radial+1)+i,b=a+radial+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const a=si*(radial+1)+i,b=a+radial+1;idx.push(a,a+1,b,b,a+1,b+1)}
  // nose + tail caps
  const cap=(si,flip)=>{const[z,, ,cy]=sections[si];const ci=pos.length/3;
   pos.push(0,cy,z);uv.push(.25,si/(sections.length-1));
   for(let i=0;i<radial;i++){const a=si*(radial+1)+i;
-   flip?idx.push(ci,a+1,a):idx.push(ci,a,a+1)}};
+   flip?idx.push(ci,a,a+1):idx.push(ci,a+1,a)}};
  cap(0,false);cap(sections.length-1,true);
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -1103,11 +1103,111 @@ function bearingDist(la1,lo1,la2,lo2){
  const x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos(dLo);
  return{dist,bearing:(Math.atan2(y,x)*180/Math.PI+360)%360};
 }
-function miniPlane(color=0xffffff){
- const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color});
- const b=new THREE.Mesh(new THREE.CapsuleGeometry(.18,1.5,4,8),m);b.rotation.x=Math.PI/2;g.add(b);
- const w=new THREE.Mesh(new THREE.BoxGeometry(2.6,.07,.45),m);g.add(w);
- const t=new THREE.Mesh(new THREE.BoxGeometry(1,.06,.3),m);t.position.z=.85;g.add(t);
+// QA7 realistic airplanes for Tarpon sky + in-world traffic: lofted fuselages,
+// airfoil swept/tapered wings, window strips, engines/props/rotors, lit PBR
+// materials (not flat basic shapes). Geometries/materials are cached + shared.
+const _planeCache={};
+function jetTexMake(){return paintCanvas(1024,512,(x,w,h)=>{
+ x.fillStyle='#f2f4f6';x.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){x.fillStyle=`rgba(130,140,150,${.02+_rnd()*.04})`;
+  x.fillRect(_rnd()*w,_rnd()*h,2+_rnd()*16,1.5)}
+ // belly + tail stripe blue, window rows on both flanks (u=0 and u=.5)
+ x.fillStyle='#0b4f86';x.fillRect(w*.70,0,w*.16,h);
+ for(const cx of[0,w/2,w]){x.fillStyle='#0b4f86';x.fillRect(cx-13,h*.62,26,h*.38);
+  x.fillStyle='#c8a24a';x.fillRect(cx+15,h*.62,5,h*.38);
+  x.fillStyle='#16283c';
+  for(let wy=h*.14;wy<h*.80;wy+=17){x.beginPath();x.roundRect(cx-30,wy,15,10,4);x.fill();
+   x.beginPath();x.roundRect(cx+15,wy,15,10,4);x.fill()}
+  x.strokeStyle='rgba(50,60,72,.6)';x.lineWidth=2.5;
+  x.strokeRect(cx-24,h*.10,48,44);x.strokeRect(cx-24,h*.80,48,44)}
+ x.strokeStyle='rgba(90,100,112,.4)';x.lineWidth=2;
+ for(let i=1;i<10;i++){x.beginPath();x.moveTo(0,h*i/10);x.lineTo(w,h*i/10);x.stroke()}
+})}
+function planeCategory(t=''){t=String(t).toUpperCase();
+ if(/^(EC|AS3|AS5|H1|H2|H6|R22|R44|R66|B06|B47|UH|AW|S76|S92|MD5)/.test(t))return'heli';
+ if(/^(B7|A2|A3|E1|E2|CRJ|GLF|GLEX|CL3|CL6|C25|C50|C55|C56|C68|C75|LJ|H25|F2TH|F900|FA7|E50|E55|PC24|HDJT|SF50)/.test(t))return'jet';
+ if(/^(AT4|AT7|DH8|BE2|BE3|BE9|B350|C208|PC12|TBM|KODI|SW4|E120|JS|MU2)/.test(t))return'turbo';
+ return'ga'}
+function miniPlane(color=0xffffff,type=''){
+ const cat=planeCategory(type),g=new THREE.Group();
+ if(!_planeCache.mats){
+  _planeCache.mats={
+   jet:new THREE.MeshPhysicalMaterial({map:jetTexMake(),metalness:.1,roughness:.32,clearcoat:.6,clearcoatRoughness:.3,envMapIntensity:1.15}),
+   white:new THREE.MeshPhysicalMaterial({color:0xf2f4f6,metalness:.1,roughness:.35,clearcoat:.55,envMapIntensity:1.1,side:THREE.DoubleSide}),
+   blue:trim,dark:darkMetal,glass:glassMat,
+   accent:new THREE.MeshPhysicalMaterial({color,metalness:.15,roughness:.35,clearcoat:.6,envMapIntensity:1.1,side:THREE.DoubleSide})};
+  _planeCache.jetBody=loft([[-2.15,.03,.04,.02],[-1.95,.20,.22,.01],[-1.55,.30,.32,0],[-.8,.335,.35,0],
+   [.4,.335,.35,0],[1.2,.31,.33,.03],[1.75,.24,.27,.10],[2.1,.13,.16,.20],[2.3,.03,.05,.27]],28);
+  _planeCache.jetWing=wingGeo(3.5,.78,.34,-.10,.10,.05,.55);
+  _planeCache.jetTail=wingGeo(1.35,.42,.24,.30,.34,2.02,.22);
+  _planeCache.gaBody=loft([[-1.35,.22,.24,0],[-1.15,.30,.32,.01],[-.55,.33,.38,.04],[.1,.31,.36,.04],
+   [.8,.24,.28,.07],[1.35,.13,.16,.13],[1.55,.02,.04,.16]],24);
+  _planeCache.gaWing=wingGeo(3.1,.62,.40,.30,.36,-.18,.06);   // high wing GA
+  _planeCache.gaTail=wingGeo(1.15,.40,.28,.20,.22,1.38,.05);
+  _planeCache.fin=(()=>{const sh=new THREE.Shape();
+   sh.moveTo(1.45,.18);sh.quadraticCurveTo(1.85,.55,2.02,.92);sh.lineTo(2.28,.90);
+   sh.quadraticCurveTo(2.36,.45,2.34,.20);sh.lineTo(1.45,.18);
+   return new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1})})();
+  _planeCache.gaFin=(()=>{const sh=new THREE.Shape();
+   sh.moveTo(.95,.14);sh.quadraticCurveTo(1.22,.42,1.36,.66);sh.lineTo(1.54,.64);
+   sh.quadraticCurveTo(1.58,.35,1.56,.16);sh.lineTo(.95,.14);
+   return new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1})})();
+  _planeCache.engine=new THREE.CylinderGeometry(.115,.10,.52,18);
+  _planeCache.intake=new THREE.CircleGeometry(.095,18);
+  _planeCache.propDisc=new THREE.CircleGeometry(.52,28);
+ }
+ const M=_planeCache.mats,add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);m.userData.shared=true;g.add(m);return m};
+ if(cat==='jet'||cat==='turbo'){
+  add(_planeCache.jetBody,M.jet);
+  add(_planeCache.jetWing,M.white);add(_planeCache.jetTail,M.white);
+  const fin=add(_planeCache.fin,M.blue);fin.rotation.y=-Math.PI/2;fin.position.x=.03;
+  [-1,1].forEach(side=>{
+   if(cat==='jet'){const e=add(_planeCache.engine,M.white,side*.72,-.26,-.18);e.rotation.x=Math.PI/2;
+    const ring=add(new THREE.TorusGeometry(.115,.018,8,20),M.blue,side*.72,-.26,-.44);
+    const inn=add(_planeCache.intake,new THREE.MeshBasicMaterial({color:0x05070a}),side*.72,-.26,-.445);
+    inn.rotation.y=Math.PI;
+    const pyl=add(new THREE.BoxGeometry(.05,.20,.42),M.white,side*.72,-.10,-.05)}
+   else{const nac=add(new THREE.CylinderGeometry(.09,.075,.85,14),M.white,side*.78,-.12,-.25);
+    nac.rotation.x=Math.PI/2;
+    const disc=add(_planeCache.propDisc,new THREE.MeshBasicMaterial({color:0xe8eef4,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}),side*.78,-.12,-.70);
+    const spin=add(new THREE.ConeGeometry(.06,.18,12),M.blue,side*.78,-.12,-.72);spin.rotation.x=-Math.PI/2}
+   const wl=add(new THREE.BoxGeometry(.035,.30,.20),M.blue,side*1.74,.18,.52);wl.rotation.z=side*-.35;
+   const nav=add(new THREE.SphereGeometry(.035,8,6),
+    new THREE.MeshBasicMaterial({color:side<0?0xff2222:0x22ff66}),side*1.76,.12,.48)});
+  const shield=add(windowPatch(.34,.20),M.glass,0,.16,-1.78);shield.rotation.x=-.55;
+ }else if(cat==='heli'){
+  const body=add(_planeCache.gaBody,M.accent);body.scale.set(1.05,1.05,.82);
+  const boom=add(new THREE.CylinderGeometry(.055,.10,1.7,12),M.accent,0,.14,1.55);boom.rotation.x=Math.PI/2;
+  const fin=add(_planeCache.gaFin,M.blue,0,.05,.55);fin.rotation.y=-Math.PI/2;fin.position.x=.025;
+  const mast=add(new THREE.CylinderGeometry(.035,.035,.22,8),M.dark,0,.48,-.25);
+  const rotor=new THREE.Group();rotor.position.set(0,.60,-.25);g.add(rotor);
+  for(let i=0;i<2;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(3.3,.018,.11),M.dark);
+   bl.rotation.y=i*Math.PI/2;bl.userData.shared=true;rotor.add(bl)}
+  const disc=add(new THREE.CircleGeometry(1.68,36),
+   new THREE.MeshBasicMaterial({color:0xe8eef4,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),0,.60,-.25);
+  disc.rotation.x=-Math.PI/2;g.userData.rotor=rotor;
+  const tr=add(new THREE.BoxGeometry(.02,.62,.07),M.dark,.09,.34,2.32);
+  [-1,1].forEach(side=>{const skid=add(new THREE.CylinderGeometry(.028,.028,1.35,8),M.dark,side*.34,-.52,-.35);
+   skid.rotation.x=Math.PI/2;
+   [-.75,.05].forEach(z=>{const leg=add(new THREE.CylinderGeometry(.022,.022,.34,8),M.dark,side*.34,-.36,z)})});
+  const shield=add(windowPatch(.46,.36),M.glass,0,.14,-1.02);shield.rotation.x=-.38;
+ }else{ // GA piston, Comanche/Cessna class
+  add(_planeCache.gaBody,paint);add(_planeCache.gaWing,wingPaint);add(_planeCache.gaTail,wingPaint);
+  const fin=add(_planeCache.gaFin,M.blue);fin.rotation.y=-Math.PI/2;fin.position.x=.025;
+  const disc=add(_planeCache.propDisc,new THREE.MeshBasicMaterial({color:0xe8eef4,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}),0,.01,-1.44);
+  const spin=add(new THREE.ConeGeometry(.09,.26,14),M.blue,0,.01,-1.46);spin.rotation.x=-Math.PI/2;
+  [-1,1].forEach(side=>{
+   const win=add(windowPatch(.42,.26),M.glass,side*.325,.16,-.42);win.rotation.y=side*Math.PI/2;
+   const strut=add(new THREE.CylinderGeometry(.022,.022,.78,8),M.white,side*.62,-.02,-.12);
+   strut.rotation.z=side*.85;
+   const wheel=add(new THREE.TorusGeometry(.11,.05,10,18),M.dark,side*.42,-.48,.02);wheel.rotation.y=Math.PI/2;
+   const nav=add(new THREE.SphereGeometry(.032,8,6),
+    new THREE.MeshBasicMaterial({color:side<0?0xff2222:0x22ff66}),side*1.56,.37,-.10)});
+  const nose=add(new THREE.TorusGeometry(.09,.045,10,18),M.dark,0,-.46,-.95);nose.rotation.y=Math.PI/2;
+  const shield=add(windowPatch(.40,.30),M.glass,0,.20,-.78);shield.rotation.x=-.5;
+ }
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});
  return g;
 }
 async function fetchPlanes(){
@@ -1157,7 +1257,7 @@ async function refreshSky(){
  const ac=await fetchPlanes();
  if(!ac){say('Live airplane feed did not answer. Check Wi-Fi and tap Refresh planes again.',true);return}
  skyGroup.children.filter(o=>o.userData.skyPlane).forEach(o=>{skyGroup.remove(o);
-  o.traverse(n=>{n.geometry?.dispose();if(n.material&&!n.isSprite){n.material.map?.dispose();n.material.dispose()}})});
+  o.traverse(n=>{if(n.userData.shared)return;n.geometry?.dispose();if(n.material&&!n.isSprite){n.material.map?.dispose();n.material.dispose()}})});
  skyPick=skyPick.filter(o=>!o.userData.skyPlane);
  const list=ac.map(a=>({...a,...bearingDist(userLat,userLon,a.lat,a.lon)}))
    .filter(a=>a.alt>0).sort((x,y)=>x.dist-y.dist).slice(0,24);
@@ -1167,7 +1267,7 @@ async function refreshSky(){
   const name=a.flight||a.r||a.hex;
   const elev=Math.atan2(Math.max(a.alt,500)/6076,Math.max(a.dist,1));
   const az=a.bearing*Math.PI/180,R=34;
-  const g=miniPlane(a.dist<10?0xfacc15:0xffffff);
+  const g=miniPlane(a.dist<10?0xfacc15:0xffffff,a.t);
   g.position.set(Math.sin(az)*Math.cos(elev)*R,Math.sin(elev)*R+1.6,-Math.cos(az)*Math.cos(elev)*R);
   g.rotation.y=-(a.track||0)*Math.PI/180;g.scale.setScalar(a.dist<10?1.6:1.1);
   g.userData.skyPlane=true;skyGroup.add(g);
@@ -1545,6 +1645,13 @@ const cockpitUi=new THREE.Group();cockpitUi.position.set(0,.4,-3.3);cockpitUi.ro
 // 2.3 m spanned ~90 degrees. Now distance is invariant (position is recomputed
 // from the head every frame, only yaw is smoothed/lazy) and buttons are smaller.
 const hudDir=new THREE.Vector3(0,0,-1);let hudDist=3.3,hudYOff=-1.18;
+// QA7 world-lock: in AR the menu is anchored in the room and does not move at
+// all between re-anchors (head jitter cannot shake it); it glides smoothly to a
+// new anchor only when you turn far away, walk off, or open/close it. In flight
+// it anchors to the smoothed aircraft heading, never to raw head tracking.
+const hudAnchor={pos:new THREE.Vector3(0,.4,-3.3),yaw:0,valid:false,
+ fromPos:new THREE.Vector3(),fromYaw:0,glideAt:0,gliding:false};
+let hudPrevMenu=null,hudPrevMode='';
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
 function addHitProxy(parent,mesh,w,h){
  const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hitMat);
@@ -1691,7 +1798,7 @@ function updateHover(){
  for(const o of pickTargets()){
   const vis=o.userData.visual||o;
   const target=hovered.has(o)?1.12:1;
-  const cur=vis.scale.x||1,next=cur+(target-cur)*.35;
+  const cur=vis.scale.x||1,next=cur+(target-cur)*.16;
   vis.scale.set(next,next,1);
  }
 }
@@ -1886,18 +1993,51 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
   const cp=_cp,cd=_cd;
   camera.getWorldPosition(cp);camera.getWorldDirection(cd);cd.y=0;
   if(cd.lengthSq()>.001){cd.normalize();
-   // Lazy yaw: menu stays put while you read it, recentres only on a big turn;
-   // closed flight bar follows gently. Distance never changes with rig speed.
-   const ang=hudDir.angleTo(cd);
-   if(!menuOpen||ang>.62)hudDir.lerp(cd,1-Math.exp(-dt*(menuOpen?3.2:5.5))).normalize();
    const wantDist=menuOpen?4.1:(appMode==='flight'?3.3:3.7);
    const wantY=menuOpen?-.72:(appMode==='flight'?-1.18:-.92);
-   hudDist+=(wantDist-hudDist)*Math.min(1,dt*4);
-   hudYOff+=(wantY-hudYOff)*Math.min(1,dt*4);
-   cockpitUi.position.copy(cp).addScaledVector(hudDir,hudDist);
-   cockpitUi.position.y=cp.y+hudYOff;
-   cockpitUi.rotation.y=Math.atan2(-hudDir.x,-hudDir.z);
-   cockpitUi.rotation.x=-.14; // tilt face up toward the eyes
+   const reanchor=(snap=false)=>{
+    const tp=_target.copy(cp).addScaledVector(cd,wantDist);tp.y=cp.y+wantY;
+    hudAnchor.fromPos.copy(hudAnchor.valid?cockpitUi.position:tp);
+    hudAnchor.fromYaw=hudAnchor.valid?cockpitUi.rotation.y:Math.atan2(-cd.x,-cd.z);
+    hudAnchor.pos.copy(tp);hudAnchor.yaw=Math.atan2(-cd.x,-cd.z);
+    hudAnchor.glideAt=performance.now();hudAnchor.gliding=!snap;hudAnchor.valid=true;
+    hudDist=wantDist;hudYOff=wantY;hudDir.copy(cd)};
+   if(appMode==='flight'){
+    // Anchor to smoothed aircraft heading with a deadzone: head motion and
+    // tracking jitter cannot move the bar; it only eases around in big turns.
+    const hd=_target.set(Math.sin(flight.heading),0,-Math.cos(flight.heading));
+    if(!hudAnchor.valid||hudPrevMode!=='flight'){hudDir.copy(hd);reanchor(true)}
+    if(hudDir.angleTo(hd)>.21)hudDir.lerp(hd,1-Math.exp(-dt*2.4)).normalize();
+    hudDist+=(wantDist-hudDist)*Math.min(1,dt*3.5);
+    hudYOff+=(wantY-hudYOff)*Math.min(1,dt*3.5);
+    cockpitUi.position.copy(cp).addScaledVector(hudDir,hudDist);
+    cockpitUi.position.y=cp.y+hudYOff;
+    cockpitUi.rotation.y=Math.atan2(-hudDir.x,-hudDir.z);
+    cockpitUi.rotation.x=-.14;
+    hudAnchor.pos.copy(cockpitUi.position);hudAnchor.yaw=cockpitUi.rotation.y;
+   }else{
+    // True world lock: static anchor, smooth 0.7 s glide only on re-anchor.
+    const toAnchor=_target.copy(hudAnchor.pos).sub(cp);toAnchor.y=0;
+    const anchorDist=toAnchor.length();
+    const offAngle=anchorDist>.01?cd.angleTo(toAnchor.normalize()):0;
+    if(!hudAnchor.valid)reanchor(true);
+    else if(menuOpen!==hudPrevMenu||appMode!==hudPrevMode)reanchor();
+    else if(!hudAnchor.gliding&&(offAngle>.95||anchorDist<2.1||anchorDist>6.5))reanchor();
+    if(hudAnchor.gliding){
+     const k=Math.min(1,(performance.now()-hudAnchor.glideAt)/700);
+     const e=k*k*(3-2*k); // smoothstep, no overshoot, no jitter
+     cockpitUi.position.lerpVectors(hudAnchor.fromPos,hudAnchor.pos,e);
+     let dy=hudAnchor.yaw-hudAnchor.fromYaw;
+     dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+     cockpitUi.rotation.y=hudAnchor.fromYaw+dy*e;
+     if(k>=1)hudAnchor.gliding=false;
+    }else{
+     cockpitUi.position.copy(hudAnchor.pos);
+     cockpitUi.rotation.y=hudAnchor.yaw;
+    }
+    cockpitUi.rotation.x=-.14;
+   }
+   hudPrevMenu=menuOpen;hudPrevMode=appMode;
   }
   if(frameNo%2===0)updateHover();
  }
@@ -2007,7 +2147,7 @@ async function updateTraffic(){
   if(!list.length)continue;
   for(const t of qa5.traffic)trafficGroup.remove(t.g);
   qa5.traffic=list.map(a=>{
-   const g=miniPlane(0xfde68a);g.scale.setScalar(1.5);
+   const g=miniPlane(0xfde68a,a.t);g.scale.setScalar(1.5);
    const[wx,wz]=geo2world(a.lon,a.lat);
    const altY=-8+Math.min(120,(a.alt_baro==='ground'?0:a.alt_baro||3000)/55);
    g.position.set(wx,altY,wz);g.rotation.y=-((a.track||0)*Math.PI/180);
@@ -2046,12 +2186,12 @@ function qa5Tick(dt,t){
   rainGeo.attributes.position.array.forEach((v,i,a)=>{if(i%3===1){a[i]-=dt*38;if(a[i]<0)a[i]=45}});
   rainGeo.attributes.position.needsUpdate=true;}
  // traffic motion between ADS-B refreshes (world scale ~0.13 unit per kt-second class)
- for(const tr of qa5.traffic){
+ for(const tr of qa5.traffic){if(tr.g.userData.rotor)tr.g.userData.rotor.rotation.y+=dt*28;
   tr.g.position.x+=Math.sin(tr.track)*tr.gs*dt*.006;
   tr.g.position.z-=Math.cos(tr.track)*tr.gs*dt*.006;
   tr.g.position.y+=tr.vs/60*dt/55;}
 }
 
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
