@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA4 Satellite · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA5 Cockpit Weather Traffic · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -86,13 +86,13 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <a target="_blank" href="https://www.rainviewer.com/map.html">Weather radar</a></div>
 </div>
 </aside>
-<div style="position:fixed;right:10px;bottom:6px;z-index:9;font-size:11px;color:#9db4d6;text-shadow:0 1px 3px #000">Imagery: EOxCloudless Sentinel-2 (CC BY 4.0) · Elevation: AWS Terrain Tiles</div>
+<div style="position:fixed;right:10px;bottom:6px;z-index:9;font-size:11px;color:#9db4d6;text-shadow:0 1px 3px #000">Imagery: Esri World Imagery / EOxCloudless Sentinel-2 (CC BY 4.0) · Elevation: AWS Terrain Tiles · Weather: Open-Meteo</div>
 <div class="panel" id="flightHud"><div>SPD <span id="spd">0</span> kt</div><div>ALT <span id="alt">0</span> ft</div><div>HDG <span id="hdg">000</span>°</div><div>THR <span id="thr">0</span>%</div><div>GEAR <span id="gear">DOWN</span></div></div>
 
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA4 Satellite Dec 21 2026';
+const BUILD='QA5 Cockpit Weather Traffic Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -505,33 +505,56 @@ function rescatterTreesFromSatellite(){
  if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;
  satState.treesPlaced=placed;
 }
-// Detail LOD patch: z12 satellite tiles (10 m class) in a 9x9 grid around the plane
+// QA5 detail LOD: altitude-adaptive zoom, center-out priority queue, Esri World
+// Imagery (sub-metre in cities, keyless) with EOX Sentinel-2 fallback, fade-in,
+// heading prefetch. Low = z13 sharp streets/roofs, cruise = z12, high = z11 wide.
 const detailGroup=new THREE.Group();world.add(detailGroup);
-const detailCache=new Map();
+const detailCache=new Map();const detailQueue=[];let detailLoading=0;
+const esriUrl=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+function detailZoom(){const agl=(typeof plane!=='undefined'?plane.position.y+8:30);
+ return agl<20?{z:13,r:3}:agl<52?{z:12,r:4}:{z:11,r:3}}
+function pumpDetailQueue(){
+ while(detailLoading<6&&detailQueue.length){
+  const job=detailQueue.shift();const mesh=detailCache.get(job.k);
+  if(!mesh||mesh.userData.loaded)continue;
+  detailLoading++;
+  loadTileImg(esriUrl(job.z,job.tx,job.ty)).catch(()=>loadTileImg(satUrl(job.z,job.tx,job.ty)))
+  .then(img=>{
+   if(detailCache.get(job.k)!==mesh)return;
+   const t=new THREE.CanvasTexture(img);t.colorSpace=THREE.SRGBColorSpace;
+   t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+   mesh.material.map=t;mesh.material.transparent=true;mesh.material.opacity=0;
+   mesh.material.needsUpdate=true;mesh.visible=true;mesh.userData.loaded=true;
+   mesh.userData.fade=0;satState.detailSource='Esri/Sentinel';
+   satState.detailTiles=[...detailCache.values()].filter(m=>m.visible).length;
+  }).catch(()=>{satState.errors++})
+  .finally(()=>{detailLoading--;pumpDetailQueue()});
+ }
+}
 function updateDetailTiles(){
  if(typeof plane==='undefined')return;
  const[lon,lat]=world2geo(plane.position.x,plane.position.z);
- const z=12,[cx,cy]=tileXY(lon,lat,z),key=cx+'/'+cy;
- if(key===satState.detailCenter)return;satState.detailCenter=key;
- const want=new Set();
- for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++){
-  const tx=cx+dx,ty=cy+dy,k=tx+'/'+ty;want.add(k);
+ const{z,r}=detailZoom();
+ // prefetch one tile ahead along heading so detail is ready before you arrive
+ const ahead=.55,plon=lon+Math.sin(flight.heading)*ahead*(360/2**z),
+       plat=lat+Math.cos(flight.heading)*ahead*(180/2**z);
+ const[cx,cy]=tileXY(plon,plat,z),key=z+'/'+cx+'/'+cy;
+ if(key===satState.detailCenter)return;satState.detailCenter=key;satState.detailZoom=z;
+ const want=new Set(),jobs=[];
+ for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){
+  const tx=cx+dx,ty=cy+dy,k=z+'/'+tx+'/'+ty;want.add(k);
   if(detailCache.has(k))continue;
   const lonA=tileLon(tx,z),lonB=tileLon(tx+1,z),latA=tileLat(ty,z),latB=tileLat(ty+1,z);
   const[wx1,wz1]=geo2world(lonA,latA),[wx2,wz2]=geo2world(lonB,latB);
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(wx2-wx1)+.06,Math.abs(wz2-wz1)+.06),
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(wx2-wx1)+.08,Math.abs(wz2-wz1)+.08),
    new THREE.MeshStandardMaterial({roughness:.96,polygonOffset:true,polygonOffsetFactor:-2}));
   mesh.rotation.x=-Math.PI/2;
   const mx=(wx1+wx2)/2,mz=(wz1+wz2)/2;
-  mesh.position.set(mx,-7.86+(elevSampler?elevSampler(mx,mz):0),mz);
+  mesh.position.set(mx,-7.84+(elevSampler?elevSampler(mx,mz):0),mz);
   mesh.receiveShadow=true;mesh.visible=false;detailGroup.add(mesh);detailCache.set(k,mesh);
-  loadTileImg(satUrl(z,tx,ty)).then(img=>{
-   const t=new THREE.CanvasTexture(img);t.colorSpace=THREE.SRGBColorSpace;
-   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-   mesh.material.map=t;mesh.material.needsUpdate=true;mesh.visible=true;
-   satState.detailTiles=[...detailCache.values()].filter(m=>m.visible).length;
-  }).catch(()=>{satState.errors++});
+  jobs.push({k,z,tx,ty,d:dx*dx+dy*dy});
  }
+ jobs.sort((a,b)=>a.d-b.d);detailQueue.length=0;detailQueue.push(...jobs);pumpDetailQueue();
  for(const[k,mesh]of detailCache)if(!want.has(k)){
   detailGroup.remove(mesh);mesh.geometry.dispose();
   mesh.material.map?.dispose();mesh.material.dispose();detailCache.delete(k)}
@@ -1499,7 +1522,7 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
  if(frameNo%20===0)updateRoomPlanes(frame);
  for(const cl of clouds){cl.position.x+=dt*1.1;if(cl.position.x>380)cl.position.x=-380}
  if(window.__waterMat)window.__waterMat.uniforms.t.value=t;
- if(frameNo%90===0)updateDetailTiles();
+ if(frameNo%45===0)updateDetailTiles();
  sun.position.set(plane.position.x-150,190,plane.position.z+90);
  sun.target.position.copy(plane.position);
  {const idle=renderer.xr.isPresenting&&appMode==='flight'&&!menuOpen&&performance.now()-hudLastActive>4000;
@@ -1530,6 +1553,7 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
    if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(dynRes.scale)}
   else if(avg<.0135&&dynRes.scale<.78){dynRes.scale=Math.min(.78,dynRes.scale+.05);
    if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(dynRes.scale)}}
+ qa5Tick(dt,performance.now());
  prop.rotation.z+=dt*(8+flight.throttle*55);
  const L=pad('left'),R=pad('right');
  // Headset-corrected axes: Weston reported both sticks reversed, so invert=-1 by default.
@@ -1668,6 +1692,156 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
   if(frameNo%2===0)updateHover();
  }
  renderer.render(scene,camera)});
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,get hudOpacity(){return hudOpacity}};
+
+// ===== QA5: cockpit panel, live weather, in-world traffic, perf governor =====
+const qa5={weather:null,weatherAt:0,traffic:[],trafficAt:0,perfTier:0,fps:0,frames:0,fpsAt:performance.now()};
+// Cockpit: glareshield, panel with live gauges, yoke, pillars. Visible in cockpit view.
+const cockpit3d=new THREE.Group();cockpit3d.visible=false;plane.add(cockpit3d);
+{
+ const dark=new THREE.MeshStandardMaterial({color:0x1c2430,roughness:.85});
+ const shield=new THREE.Mesh(new THREE.BoxGeometry(1.05,.07,.42),dark);
+ shield.position.set(0,.52,-.78);shield.rotation.x=.18;cockpit3d.add(shield);
+ const gc=document.createElement('canvas');gc.width=1024;gc.height=512;
+ qa5.gaugeCanvas=gc;qa5.gaugeCtx=gc.getContext('2d');
+ const gt=new THREE.CanvasTexture(gc);gt.colorSpace=THREE.SRGBColorSpace;qa5.gaugeTex=gt;
+ const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.02,.51),
+  new THREE.MeshBasicMaterial({map:gt}));
+ panel.position.set(0,.28,-.82);panel.rotation.x=-.10;cockpit3d.add(panel);
+ const yoke=new THREE.Mesh(new THREE.TorusGeometry(.13,.022,8,24,Math.PI),dark);
+ yoke.position.set(-.26,.10,-.62);yoke.rotation.z=Math.PI;cockpit3d.add(yoke);
+ const column=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.3,8),dark);
+ column.position.set(-.26,.16,-.72);column.rotation.x=1.1;cockpit3d.add(column);
+ [-1,1].forEach(side=>{const pil=new THREE.Mesh(new THREE.BoxGeometry(.05,.85,.05),dark);
+  pil.position.set(side*.52,.62,-.85);pil.rotation.z=side*.28;cockpit3d.add(pil)});
+ const compassBall=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),
+  new THREE.MeshStandardMaterial({color:0x0f2f4a,roughness:.2,metalness:.3}));
+ compassBall.position.set(0,.60,-.80);cockpit3d.add(compassBall);qa5.compassBall=compassBall;
+}
+function drawGauges(){
+ const x=qa5.gaugeCtx;if(!x)return;
+ x.fillStyle='#141a24';x.fillRect(0,0,1024,512);
+ const gauge=(cx,cy,r,label,val,min,max,unit,red)=>{
+  x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#0a0f16';x.fill();
+  x.lineWidth=5;x.strokeStyle='#3d4c63';x.stroke();
+  for(let i=0;i<=10;i++){const a=Math.PI*.75+i/10*Math.PI*1.5;
+   x.beginPath();x.strokeStyle=i>=red?'#ef4444':'#cbd5e1';x.lineWidth=i%5?2:4;
+   x.moveTo(cx+Math.cos(a)*(r-14),cy+Math.sin(a)*(r-14));
+   x.lineTo(cx+Math.cos(a)*(r-4),cy+Math.sin(a)*(r-4));x.stroke()}
+  const f=THREE.MathUtils.clamp((val-min)/(max-min),0,1),a=Math.PI*.75+f*Math.PI*1.5;
+  x.beginPath();x.strokeStyle='#facc15';x.lineWidth=6;x.lineCap='round';
+  x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(r-22),cy+Math.sin(a)*(r-22));x.stroke();
+  x.fillStyle='#e2e8f0';x.textAlign='center';x.font='bold 30px system-ui';
+  x.fillText(label,cx,cy+r*.52);x.font='bold 34px system-ui';x.fillStyle='#7dd3fc';
+  x.fillText(Math.round(val)+unit,cx,cy+r*.82)};
+ const altFt=(plane.position.y+8)*55,hdg=((flight.heading*180/Math.PI)%360+360)%360;
+ gauge(150,150,118,'AIRSPEED',flight.speed,0,200,'kt',9);
+ gauge(395,150,118,'ALTITUDE',altFt,0,6000,'ft',11);
+ gauge(640,150,118,'HEADING',hdg,0,360,'°',11);
+ gauge(885,150,118,'VERT SPD',flight.vy*55,-1000,1000,'',11);
+ gauge(150,395,95,'RPM',flight.throttle*2575,0,2800,'',10);
+ gauge(395,395,95,'FUEL',flight.fuel,0,100,'%',11);
+ // attitude ball + gear lights + weather line
+ x.save();x.beginPath();x.arc(640,395,95,0,7);x.clip();
+ x.translate(640,395+flight.pitch*120);x.rotate(-flight.roll);
+ x.fillStyle='#2f7fc4';x.fillRect(-160,-220,320,220);
+ x.fillStyle='#7a5a36';x.fillRect(-160,0,320,220);x.restore();
+ x.beginPath();x.arc(640,395,95,0,7);x.lineWidth=5;x.strokeStyle='#3d4c63';x.stroke();
+ x.strokeStyle='#facc15';x.lineWidth=6;x.beginPath();
+ x.moveTo(575,395);x.lineTo(625,395);x.moveTo(655,395);x.lineTo(705,395);x.stroke();
+ x.fillStyle='#e2e8f0';x.font='bold 28px system-ui';x.textAlign='center';
+ x.fillText('ATTITUDE',640,472);
+ const gl=flight.gear>.95?'#22c55e':flight.gear<.05?'#475569':'#f59e0b';
+ [.82,.885,.95].forEach(fx=>{x.beginPath();x.arc(1024*fx,360,17,0,7);
+  x.fillStyle=gl;x.fill();x.lineWidth=3;x.strokeStyle='#0a0f16';x.stroke()});
+ x.fillStyle='#e2e8f0';x.font='bold 27px system-ui';
+ x.fillText(flight.gear>.95?'GEAR DOWN':flight.gear<.05?'GEAR UP':'GEAR MOVING',885,412);
+ x.fillStyle='#93c5fd';x.font='25px system-ui';
+ x.fillText(qa5.weather?qa5.weather.label:'weather loading…',885,455);
+ qa5.gaugeTex.needsUpdate=true;
+}
+// Live weather at the aircraft: wind drift, cloud cover, rain, fog, sun warmth
+async function updateQa5Weather(){
+ const[lon,lat]=world2geo(plane.position.x,plane.position.z);
+ try{
+  const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation&wind_speed_unit=kn&timezone=auto`)).json();
+  const c=w.current,dir=c.wind_direction_10m*Math.PI/180;
+  qa5.weather={windKt:c.wind_speed_10m,gustKt:c.wind_gusts_10m,dirDeg:c.wind_direction_10m,
+   cloud:c.cloud_cover,code:c.weather_code,precip:c.precipitation,
+   // wind FROM dir: push plane toward dir+180, world x=east z=south
+   wx:-Math.sin(dir)*c.wind_speed_10m*.012,wz:Math.cos(dir)*c.wind_speed_10m*.012,
+   label:`${Math.round(c.temperature_2m)}°C wind ${Math.round(c.wind_speed_10m)}kt ${String(Math.round(c.wind_direction_10m)).padStart(3,'0')}° cloud ${c.cloud_cover}%`};
+  qa5.weatherAt=performance.now();
+  const cover=c.cloud_cover/100;
+  clouds.forEach((cl,i)=>cl.visible=i<Math.max(2,Math.round(clouds.length*(.25+cover*.75))));
+  scene.fog.near=190-cover*90-(c.precipitation>0?60:0);
+  scene.fog.far=980-cover*380-(c.precipitation>0?260:0);
+  sun.intensity=2.9-cover*1.15;
+ }catch(e){/* keep last weather */}
+}
+updateQa5Weather();setInterval(updateQa5Weather,300000);
+// Rain around the aircraft when live weather says precipitation
+const rainGeo=new THREE.BufferGeometry();
+{const n=900,pos=new Float32Array(n*3);
+ for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*90;pos[i*3+1]=Math.random()*45;pos[i*3+2]=(Math.random()-.5)*90}
+ rainGeo.setAttribute('position',new THREE.BufferAttribute(pos,3))}
+const rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xa8c8e8,size:.32,transparent:true,opacity:.55}));
+rainPts.visible=false;world.add(rainPts);
+// In-world traffic: real ADS-B near the Comanche, placed geo-true, moving
+const trafficGroup=new THREE.Group();world.add(trafficGroup);
+async function updateTraffic(){
+ const[lon,lat]=world2geo(plane.position.x,plane.position.z);
+ const urls=[`https://api.adsb.lol/v2/lat/${lat.toFixed(3)}/lon/${lon.toFixed(3)}/dist/60`,
+             `https://opendata.adsb.fi/api/v2/lat/${lat.toFixed(3)}/lon/${lon.toFixed(3)}/dist/60`];
+ for(const u of urls){try{
+  const j=await(await fetch(u)).json();const list=(j.ac||[]).filter(a=>a.lat&&a.lon).slice(0,24);
+  if(!list.length)continue;
+  for(const t of qa5.traffic)trafficGroup.remove(t.g);
+  qa5.traffic=list.map(a=>{
+   const g=miniPlane(0xfde68a);g.scale.setScalar(1.5);
+   const[wx,wz]=geo2world(a.lon,a.lat);
+   const altY=-8+Math.min(120,(a.alt_baro==='ground'?0:a.alt_baro||3000)/55);
+   g.position.set(wx,altY,wz);g.rotation.y=-((a.track||0)*Math.PI/180);
+   const lab=textSprite((a.flight||a.r||'traffic').trim(),0xfacc15,.55,
+    `${a.t||''} ${a.alt_baro==='ground'?'ground':Math.round(a.alt_baro||0)+'ft'} ${Math.round(a.gs||0)}kt`);
+   lab.position.y=3.2;g.add(lab);trafficGroup.add(g);
+   return{g,gs:(a.gs||120),track:(a.track||0)*Math.PI/180,vs:(a.baro_rate||0)}});
+  qa5.trafficAt=performance.now();return;
+ }catch(e){}}
+}
+updateTraffic();setInterval(updateTraffic,45000);
+// Perf governor: tier down detail/shadows/clouds before frame rate dies
+function qa5Tick(dt,t){
+ qa5.frames++;
+ if(t-qa5.fpsAt>2000){qa5.fps=Math.round(qa5.frames*10000/(t-qa5.fpsAt))/10;qa5.frames=0;qa5.fpsAt=t;
+  const slow=qa5.fps<42,fast=qa5.fps>68;
+  if(slow&&qa5.perfTier<2){qa5.perfTier++;
+   if(qa5.perfTier===1)sun.castShadow=false;
+   if(qa5.perfTier===2)cloudShadows.forEach(c=>c.sh.visible=false);}
+  else if(fast&&qa5.perfTier>0){qa5.perfTier--;
+   if(qa5.perfTier===0)sun.castShadow=true;
+   if(qa5.perfTier<2)cloudShadows.forEach(c=>c.sh.visible=true);}}
+ // tile fade-in
+ for(const m of detailCache.values())if(m.visible&&m.material.opacity<1)
+  m.material.opacity=Math.min(1,m.material.opacity+dt*1.6);
+ cockpit3d.visible=flight.cockpit&&appMode==='flight';
+ if(cockpit3d.visible&&(qa5._gAt||0)<t-240){qa5._gAt=t;drawGauges()}
+ if(qa5.compassBall)qa5.compassBall.rotation.y=-flight.heading;
+ // weather wind drift + gusts + rain follow
+ if(qa5.weather&&!flight.landed){
+  const gust=1+Math.max(0,(qa5.weather.gustKt-qa5.weather.windKt))*.04*Math.sin(t*2.3);
+  plane.position.x+=qa5.weather.wx*gust*dt*8;
+  plane.position.z+=qa5.weather.wz*gust*dt*8;}
+ rainPts.visible=!!(qa5.weather&&qa5.weather.precip>0&&appMode==='flight');
+ if(rainPts.visible){rainPts.position.set(plane.position.x,plane.position.y-18,plane.position.z);
+  rainGeo.attributes.position.array.forEach((v,i,a)=>{if(i%3===1){a[i]-=dt*38;if(a[i]<0)a[i]=45}});
+  rainGeo.attributes.position.needsUpdate=true;}
+ // traffic motion between ADS-B refreshes (world scale ~0.13 unit per kt-second class)
+ for(const tr of qa5.traffic){
+  tr.g.position.x+=Math.sin(tr.track)*tr.gs*dt*.006;
+  tr.g.position.z-=Math.cos(tr.track)*tr.gs*dt*.006;
+  tr.g.position.y+=tr.vs/60*dt/55;}
+}
+
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity}};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
