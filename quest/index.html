@@ -25,7 +25,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 </head><body>
-<div id="app"></div>
+<div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
@@ -34,15 +34,17 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button class="gold" id="vrBtn">Enter flight sim VR</button>
 <button id="camBtn">AI camera scan</button>
 <button id="nearBtn">What is near me?</button>
+<button id="skyBtn">✈ AR sky: real planes</button>
+<button id="voiceBtn">🎙 Voice commands</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: left stick pitch/roll, right stick throttle/yaw. Desktop: WASD/arrows, Shift throttle, Space brake.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick steers left/right and up/down (not inverted), LEFT stick left/right is yaw, right grip throttle up, left grip throttle down. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake.</small>
 </section>
 
 <aside class="panel" id="side">
 <div class="tabs">
 <button class="tab active" data-tab="tv">TV</button><button class="tab" data-tab="ai">AI vicinity</button>
-<button class="tab" data-tab="phone">Phone</button><button class="tab" data-tab="flight">Flight</button>
+<button class="tab" data-tab="phone">Phone</button><button class="tab" data-tab="flight">Flight</button><button class="tab" data-tab="sky">Sky ✈</button>
 </div>
 <div id="tab-tv">
 <h2>Live TV wall</h2><div class="sub">Scroll channels in the 3D arc or tap one here. Only the clicked channel plays audio. All others stay silent.</div>
@@ -67,9 +69,21 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <h2>Comanche N7236P over Florida</h2>
 <div class="list">
 <div class="card"><b>Route</b><span>Tarpon Springs → Crystal River KCGC → north toward Franklin 1A5. Labels, runways, coastline, and route line are in the world.</span></div>
-<div class="card"><b>Controls</b><span>Quest: left thumbstick pitch and roll, right thumbstick throttle and yaw, trigger boosts throttle. Desktop: W/S pitch, A/D roll, Q/E yaw, Shift/Ctrl throttle, Space brake, C camera, R reset.</span></div>
+<div class="card"><b>Controls</b><span>Quest: RIGHT thumbstick steers: left goes left, right goes right, up goes up, down goes down. LEFT thumbstick left/right is yaw. Right grip throttle up, left grip throttle down. Trigger presses 3D buttons. Left stick up/down scrolls TV channels. Desktop: W/S pitch, A/D roll, Q/E yaw, Shift/Ctrl throttle, Space brake, C camera, R reset.</span></div>
 <div><button id="autoBtn">Autopilot</button><button id="camModeBtn">Cockpit / chase</button><button id="resetBtn">Reset flight</button></div>
 </div></div>
+<div id="tab-sky" hidden>
+<h2>AR sky: real airplanes near you</h2>
+<div class="sub">Live ADS-B positions placed in the sky around you by bearing and height. Look around, point at a plane, pull trigger for its type, photo, and link. Refreshes every 30 seconds.</div>
+<div><button id="skyRefresh">Refresh planes</button><button id="starsBtn">Stars / constellations</button><button id="issBtn">Where is the ISS?</button></div>
+<div id="planeDetail" class="card"><b>No plane selected</b><span>Tap Refresh planes, then click a plane in the sky or in this list.</span></div>
+<div class="list" id="planeList"></div>
+<h2>Weather, stocks, home</h2>
+<div class="list" id="extrasList"><div class="card"><b>Loading weather and TSLA…</b><span>Open-Meteo and market data, no key needed.</span></div></div>
+<div class="card"><b>Tesla + home</b><span>Open your hubs in another Quest tab. A public web page cannot safely hold your Tesla or Home Assistant keys, so those stay behind your own logins.</span><br>
+<a target="_blank" href="https://westonwhite.github.io/smith-fleet-hq/">Smith Fleet HQ</a> ·
+<a target="_blank" href="https://www.rainviewer.com/map.html">Weather radar</a></div>
+</div>
 </aside>
 <div class="panel" id="flightHud"><div>SPD <span id="spd">0</span> kt</div><div>ALT <span id="alt">0</span> ft</div><div>HDG <span id="hdg">000</span>°</div><div>THR <span id="thr">0</span>%</div></div>
 
@@ -79,8 +93,8 @@ const $=id=>document.getElementById(id), statusEl=$('status');
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x87b7e8,180,900);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(1);if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(.75);if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);renderer.setSize(innerWidth,innerHeight);
 renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);$('app').append(renderer.domElement);
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);camera.position.set(0,1.6,4);
 scene.add(new THREE.HemisphereLight(0xffffff,0x1e3a5f,2.2));
@@ -89,7 +103,7 @@ const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(80,140,40);s
 // Florida world
 const world=new THREE.Group();scene.add(world);
 function floridaTexture(){
- const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
  x.fillStyle='#075985';x.fillRect(0,0,1024,1024);
  const grad=x.createLinearGradient(0,0,1024,1024);grad.addColorStop(0,'#0ea5e9');grad.addColorStop(1,'#164e7e');x.fillStyle=grad;x.fillRect(0,0,1024,1024);
  x.fillStyle='#3f9e4d';x.strokeStyle='#fde68a';x.lineWidth=8;x.beginPath();
@@ -103,25 +117,31 @@ function floridaTexture(){
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({map:floridaTexture(),roughness:.9}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-8;world.add(ground);
-const sky=new THREE.Mesh(new THREE.SphereGeometry(950,32,16),new THREE.MeshBasicMaterial({color:0x7dd3fc,side:THREE.BackSide,transparent:true,opacity:.92}));
+const sky=new THREE.Mesh(new THREE.SphereGeometry(950,16,10),new THREE.MeshBasicMaterial({color:0x7dd3fc,side:THREE.BackSide,transparent:true,opacity:.92}));
 world.add(sky);
-for(let i=0;i<90;i++){const cloud=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.82,roughness:1});
- for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*7,12,8),m);s.position.set(j*5-10,Math.random()*2,Math.random()*5);s.scale.y=.45;cloud.add(s)}
+for(let i=0;i<26;i++){const cloud=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:1});
+ for(let j=0;j<3;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*7,8,6),m);s.position.set(j*6-6,Math.random()*2,Math.random()*5);s.scale.y=.45;cloud.add(s)}
  cloud.position.set((Math.random()-.5)*700,45+Math.random()*80,(Math.random()-.5)*700);world.add(cloud)}
 function runway(x,z,rot,label){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.BoxGeometry(4,.25,42),new THREE.MeshStandardMaterial({color:0x222831}));g.add(r);
  for(let i=-18;i<=18;i+=6){const s=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,3),new THREE.MeshBasicMaterial({color:0xffffff}));s.position.set(0,.05,i);g.add(s)}
  g.position.set(x,-7.7,z);g.rotation.y=rot;world.add(g);addLabel(label,x,2,z,0xfacc15,1.4)}
 function textSprite(text,color=0x38bdf8,scale=1,sub=''){
- const c=document.createElement('canvas');c.width=640;c.height=sub?220:160;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=512;c.height=sub?176:128;const x=c.getContext('2d');
  x.fillStyle='rgba(4,17,31,.88)';x.strokeStyle='#'+color.toString(16).padStart(6,'0');x.lineWidth=8;
- x.beginPath();x.roundRect(8,8,624,c.height-16,34);x.fill();x.stroke();
- x.fillStyle='#fff';x.textAlign='center';x.font='bold 52px system-ui';
+ x.beginPath();x.roundRect(6,6,500,c.height-12,28);x.fill();x.stroke();
+ x.fillStyle='#fff';x.textAlign='center';x.font='bold 42px system-ui';
  const words=text.split(' ');let lines=[],line='';for(const w of words){if((line+' '+w).length>24){lines.push(line);line=w}else line=line?line+' '+w:w}lines.push(line);
- lines.slice(0,2).forEach((l,i)=>x.fillText(l,320,72+i*54));
- if(sub){x.fillStyle='#b9c9e8';x.font='34px system-ui';x.fillText(sub.slice(0,38),320,c.height-34)}
+ lines.slice(0,2).forEach((l,i)=>x.fillText(l,256,58+i*44));
+ if(sub){x.fillStyle='#b9c9e8';x.font='27px system-ui';x.fillText(sub.slice(0,38),256,c.height-27)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
  sp.scale.set(4.8*scale,(sub?1.65:1.2)*scale,1);sp.userData.label=text;return sp;
+}
+function textPanel(text,color=0x38bdf8,scale=1,sub=''){
+ const sp=textSprite(text,color,scale,sub);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(sp.scale.x,sp.scale.y),
+  new THREE.MeshBasicMaterial({map:sp.material.map,transparent:true,side:THREE.DoubleSide,depthTest:false}));
+ m.renderOrder=20;m.userData.label=text;m.userData.baseScale=1;return m;
 }
 function addLabel(text,x,y,z,color,scale=1,sub=''){const s=textSprite(text,color,scale,sub);s.position.set(x,y,z);world.add(s);return s}
 runway(-62,28,.4,'KCGC Crystal River');runway(-48,72,-.3,'Tarpon Springs');runway(28,-205,.2,'1A5 Franklin NC');
@@ -173,10 +193,22 @@ const screen=new THREE.Mesh(new THREE.PlaneGeometry(13,7.3),new THREE.MeshBasicM
 screen.position.set(0,1.2,-3);tvGroup.add(screen);
 const screenLabel=textSprite('TV — click a channel',0x38bdf8,1.15,'Only clicked channel has audio');screenLabel.position.set(0,5.6,-3);tvGroup.add(screenLabel);
 let channelMeshes=[],tvOffset=0,hls=null,currentChannel=-1;
+const channelPanelCache=new Map();
+function channelPanel(idx){
+ if(!channelPanelCache.has(idx)){
+  const [name,note,,color]=CHANNELS[idx];
+  const s=textPanel(name,color,.95,note);
+  s.userData.channel=idx;s.userData.action=()=>playChannel(idx);
+  channelPanelCache.set(idx,s);
+ }
+ return channelPanelCache.get(idx);
+}
 function layoutChannels(){
  channelMeshes.forEach(m=>tvGroup.remove(m));channelMeshes=[];
- for(let i=0;i<7;i++){const idx=(tvOffset+i+CHANNELS.length)%CHANNELS.length;const [name,note,,color]=CHANNELS[idx];
-  const s=textSprite(name,color,.72,note);const a=(i-3)*.34;s.position.set(Math.sin(a)*15,-3.6,Math.cos(a)*-4+1);s.userData.channel=idx;tvGroup.add(s);channelMeshes.push(s)}
+ for(let i=0;i<7;i++){const idx=(tvOffset+i+CHANNELS.length)%CHANNELS.length;
+  const s=channelPanel(idx);const a=(i-3)*.34;
+  s.position.set(Math.sin(a)*15,-3.6,Math.cos(a)*-4+1);s.rotation.y=-a*.55;
+  tvGroup.add(s);channelMeshes.push(s)}
 }
 layoutChannels();
 CHANNELS.forEach(([name,note],i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<b>${name}</b><span>${note}</span>`;
@@ -190,7 +222,7 @@ function playChannel(i){
  stopTv();currentChannel=i;const [name,note,url]=CHANNELS[i];
  screen.material=new THREE.MeshBasicMaterial({map:videoTex});
  tvGroup.remove(screenLabel);const nl=textSprite(name,0x22c55e,1.1,note+' · audio on');nl.position.copy(screenLabel.position);tvGroup.add(nl);
- if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:12});hls.loadSource(url);hls.attachMedia(video);
+ if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:8,capLevelToPlayerSize:true,startLevel:0});hls.loadSource(url);hls.attachMedia(video);
   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)say(name+' stream did not load in Quest Browser. Try another channel.')});}
  else video.src=url;
  video.muted=false;video.volume=1;video.play().then(()=>say('Now playing '+name+'. Only this channel has audio.',true))
@@ -232,9 +264,169 @@ $('nearBtn').onclick=()=>{showTab('ai');if(!navigator.geolocation)return say('Lo
   }catch(e){say('Nearby places lookup failed. AI camera scan still works.')}
  },()=>say('Location permission was not granted. AI camera scan still works.'))};
 
+
+// AR sky: real airplanes (ADS-B via Weston backend proxy, direct fallbacks)
+const skyGroup=new THREE.Group();rig.add(skyGroup);
+let skyOn=false,skyTimer=null,skyPlanes=[],userLat=28.15,userLon=-82.76,stars=null;
+const TYPE_NAMES={B38M:'Boeing 737 MAX 8',B737:'Boeing 737',B738:'Boeing 737-800',B739:'Boeing 737-900',
+A320:'Airbus A320',A321:'Airbus A321',A20N:'Airbus A320neo',A21N:'Airbus A321neo',CRJ9:'Bombardier CRJ-900',
+CRJ7:'Bombardier CRJ-700',E75L:'Embraer E175',E190:'Embraer E190',C172:'Cessna 172 Skyhawk',C182:'Cessna 182',
+P28A:'Piper PA-28 Cherokee',PA24:'Piper PA-24 Comanche',SR22:'Cirrus SR22',DA40:'Diamond DA40',
+GLEX:'Bombardier Global Express',C750:'Cessna Citation X',CL35:'Bombardier Challenger 350',H60:'Sikorsky UH-60',
+EC45:'Airbus H145 helicopter',B407:'Bell 407 helicopter',A139:'Leonardo AW139 helicopter'};
+function bearingDist(la1,lo1,la2,lo2){
+ const R=3440.065,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
+ const a=Math.sin(dLa/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)**2;
+ const dist=2*R*Math.asin(Math.sqrt(a));
+ const y=Math.sin(dLo)*Math.cos(la2*Math.PI/180);
+ const x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos(dLo);
+ return{dist,bearing:(Math.atan2(y,x)*180/Math.PI+360)%360};
+}
+function miniPlane(color=0xffffff){
+ const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color});
+ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.18,1.5,4,8),m);b.rotation.x=Math.PI/2;g.add(b);
+ const w=new THREE.Mesh(new THREE.BoxGeometry(2.6,.07,.45),m);g.add(w);
+ const t=new THREE.Mesh(new THREE.BoxGeometry(1,.06,.3),m);t.position.z=.85;g.add(t);
+ return g;
+}
+async function fetchPlanes(){
+ const urls=[
+  `https://desktop-582vb5k.tail31daf7.ts.net/scanner-api/api/sky?lat=${userLat}&lon=${userLon}&dist=60`,
+  `https://api.adsb.lol/v2/point/${userLat}/${userLon}/60`,
+  `https://opendata.adsb.fi/api/v2/lat/${userLat}/lon/${userLon}/dist/60`];
+ for(const u of urls){
+  try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();
+   const ac=j.ac||j.aircraft||[];
+   if(ac.length)return ac.map(a=>({hex:a.hex,flight:(a.flight||'').trim(),r:a.r||'',t:a.t||'',
+     desc:a.desc||'',lat:a.lat,lon:a.lon,alt:a.alt_baro??a.alt,gs:a.gs,track:a.track,
+     dst:a.dst,dir:a.dir,baro_rate:a.baro_rate})).filter(a=>a.lat&&a.alt!=='ground');
+  }catch(e){}
+ }
+ return null;
+}
+async function selectPlane(a){
+ const type=a.desc||TYPE_NAMES[a.t]||a.t||'Unknown type';
+ const name=a.flight||a.r||a.hex;
+ const info=`${type} · ${Math.round(a.dist)} nm ${compass(a.bearing)} · ${Number(a.alt).toLocaleString()} ft · heading ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt`;
+ say(name+': '+info,true);
+ $('planeDetail').innerHTML=`<b>${name} ${a.r?'('+a.r+')':''}</b><span>${info}<br>Loading real photo of this airplane…</span>`;
+ try{
+  const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);
+  const j=await r.json(),ph=j.photos&&j.photos[0];
+  if(ph){
+   $('planeDetail').innerHTML=`<b>${name} ${a.r?'('+a.r+')':''}</b><span>${info}</span>
+    <img src="${ph.thumbnail_large.src}" style="width:100%;border-radius:12px;margin-top:8px" alt="Photo of ${a.r||name}">
+    <span>Photo: ${ph.photographer} · <a target="_blank" href="${ph.link}">See this exact airplane on Planespotters</a> ·
+    <a target="_blank" href="https://globe.adsbexchange.com/?icao=${a.hex}">Track live</a></span>`;
+   new THREE.TextureLoader().load(ph.thumbnail_large.src,tex=>{
+    tex.colorSpace=THREE.SRGBColorSpace;
+    const panel=new THREE.Mesh(new THREE.PlaneGeometry(7,4.7),
+     new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,depthTest:false}));
+    panel.position.set(0,4.5,-12);panel.renderOrder=25;panel.userData.action=()=>window.open(ph.link,'_blank');
+    skyGroup.add(panel);skyPick.push(panel);
+    setTimeout(()=>{skyGroup.remove(panel);skyPick=skyPick.filter(x=>x!==panel)},45000);
+   });
+  }else $('planeDetail').innerHTML=`<b>${name}</b><span>${info}<br>No photo found for this exact airplane. <a target="_blank" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(type+' airplane')}">See what a ${type} looks like</a></span>`;
+ }catch(e){
+  $('planeDetail').innerHTML=`<b>${name}</b><span>${info}<br><a target="_blank" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(type+' airplane')}">See what a ${type} looks like</a></span>`;
+ }
+}
+function compass(d){return['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8]}
+async function refreshSky(){
+ const ac=await fetchPlanes();
+ if(!ac){say('Live airplane feed did not answer. Check Wi-Fi and tap Refresh planes again.',true);return}
+ skyGroup.children.filter(o=>o.userData.skyPlane).forEach(o=>skyGroup.remove(o));
+ skyPick=skyPick.filter(o=>!o.userData.skyPlane);
+ const list=ac.map(a=>({...a,...bearingDist(userLat,userLon,a.lat,a.lon)}))
+   .filter(a=>a.alt>0).sort((x,y)=>x.dist-y.dist).slice(0,24);
+ skyPlanes=list;$('planeList').innerHTML='';
+ list.forEach(a=>{
+  const type=a.desc||TYPE_NAMES[a.t]||a.t||'Airplane';
+  const name=a.flight||a.r||a.hex;
+  const elev=Math.atan2(Math.max(a.alt,500)/6076,Math.max(a.dist,1));
+  const az=a.bearing*Math.PI/180,R=55;
+  const g=miniPlane(a.dist<10?0xfacc15:0xffffff);
+  g.position.set(Math.sin(az)*Math.cos(elev)*R,Math.sin(elev)*R+1.6,-Math.cos(az)*Math.cos(elev)*R);
+  g.rotation.y=-(a.track||0)*Math.PI/180;g.scale.setScalar(a.dist<10?1.6:1.1);
+  g.userData.skyPlane=true;skyGroup.add(g);
+  const label=textPanel(`${name} ${a.t}`,a.dist<10?0xfacc15:0x38bdf8,.62,
+   `${Math.round(a.dist)}nm ${compass(a.bearing)} · ${Math.round(a.alt/100)*100}ft · hdg ${Math.round(a.track||0)}°`);
+  label.position.copy(g.position);label.position.y+=1.5;label.lookAt(0,1.6,0);
+  label.userData.skyPlane=true;label.userData.action=()=>selectPlane(a);
+  skyGroup.add(label);skyPick.push(label);
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<b>${name} · ${type}</b><span>${a.r} · ${Math.round(a.dist)} nm ${compass(a.bearing)} · ${Number(a.alt).toLocaleString()} ft · heading ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt</span>`;
+  d.onclick=()=>selectPlane(a);$('planeList').append(d);
+ });
+ say(list.length+' real airplanes in your sky. Nearest is '+(list[0].flight||list[0].r)+' at '+
+     Math.round(list[0].dist)+' nautical miles '+compass(list[0].bearing)+'. Look around and pull trigger on a plane.',true);
+}
+function startSky(announce=false){
+ showTab('sky');
+ const go=()=>{refreshSky();loadExtras();
+  if(skyTimer)clearInterval(skyTimer);skyTimer=setInterval(refreshSky,30000);skyOn=true};
+ if(navigator.geolocation)navigator.geolocation.getCurrentPosition(
+   p=>{userLat=p.coords.latitude;userLon=p.coords.longitude;go()},
+   ()=>{say('Using Tarpon Springs for the sky. Allow location for your exact spot.');go()},
+   {timeout:6000});
+ else go();
+ if(announce)say('AR sky on. Loading real airplanes around you.',true);
+}
+$('skyBtn').onclick=()=>startSky(true);
+$('skyRefresh').onclick=refreshSky;
+// Stars, ISS, weather, stocks, voice
+$('starsBtn').onclick=()=>{
+ if(stars){skyGroup.remove(stars);stars=null;say('Stars off.');return}
+ stars=new THREE.Group();const pos=[];
+ for(let i=0;i<900;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*.95);
+  pos.push(Math.sin(ph)*Math.cos(th)*80,Math.cos(ph)*80+2,Math.sin(ph)*Math.sin(th)*80)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ stars.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.35})));
+ [['Orion',40,35],['Big Dipper',-60,50],['Cassiopeia',120,45],['Cygnus',190,55],['Pleiades',80,40]].forEach(([n,az,el])=>{
+  const l=textPanel(n,0xfde68a,.7,'constellation');const a=az*Math.PI/180,e=el*Math.PI/180;
+  l.position.set(Math.sin(a)*Math.cos(e)*70,Math.sin(e)*70,-Math.cos(a)*Math.cos(e)*70);l.lookAt(0,1.6,0);stars.add(l)});
+ skyGroup.add(stars);say('Stars and constellations on. Best in AR at night or in the flight world.',true);
+};
+$('issBtn').onclick=async()=>{
+ try{const j=await(await fetch('https://api.wheretheiss.at/v1/satellites/25544')).json();
+  const bd=bearingDist(userLat,userLon,j.latitude,j.longitude);
+  say(`ISS is over ${j.latitude.toFixed(1)}, ${j.longitude.toFixed(1)}, ${Math.round(bd.dist)} nautical miles ${compass(bd.bearing)} of you, altitude ${Math.round(j.altitude)} km, ${j.visibility}.`,true);
+ }catch(e){say('ISS lookup failed. Try again in a minute.')}
+};
+async function loadExtras(){
+ try{
+  const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${userLat}&longitude=${userLon}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`)).json();
+  const c=w.current;
+  $('extrasList').innerHTML=`<div class="card"><b>${Math.round(c.temperature_2m)}°F · wind ${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)}</b>
+   <span>Live weather at your sky location. <a target="_blank" href="https://www.rainviewer.com/map.html">Open weather radar</a></span></div>
+   <div class="card"><b>TSLA</b><span id="tslaQuote">Loading…</span></div>`;
+  const label=textPanel(`${Math.round(c.temperature_2m)}°F wind ${Math.round(c.wind_speed_10m)}mph`,0x22c55e,.8,'live weather · radar in Sky tab');
+  label.position.set(-10,7,-16);label.userData.action=()=>window.open('https://www.rainviewer.com/map.html','_blank');
+  world.add(label);uiButtons.push(label);
+ }catch(e){}
+ try{
+  const q=await(await fetch('https://query1.finance.yahoo.com/v8/finance/chart/TSLA?range=1d&interval=5m')).json();
+  const m=q.chart.result[0].meta,chg=((m.regularMarketPrice-m.chartPreviousClose)/m.chartPreviousClose*100).toFixed(2);
+  const el=$('tslaQuote');if(el)el.textContent=`$${m.regularMarketPrice.toFixed(2)} (${chg}%) today`;
+ }catch(e){const el=$('tslaQuote');if(el)el.textContent='Quote did not load in this browser.'}
+}
+$('voiceBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('Voice commands are not available in this browser. Buttons and triggers still work.',true);return}
+ const rec=new SR();rec.lang='en-US';say('Listening. Say: planes, TV, flight, weather, or stop TV.',true);
+ rec.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();say('Heard: '+t,true);
+  if(t.includes('plane')||t.includes('sky'))startSky(true);
+  else if(t.includes('stop'))stopTv();
+  else if(t.includes('tv')){showTab('tv');playChannel(0)}
+  else if(t.includes('flight'))showTab('flight');
+  else if(t.includes('weather')){showTab('sky');loadExtras()}};
+ rec.onerror=()=>say('Voice did not hear that. Try again closer to the headset mic.',true);
+ rec.start();
+};
+
 // Tabs
 function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
- ['tv','ai','phone','flight'].forEach(t=>$('tab-'+t).hidden=t!==name)}
+ ['tv','ai','phone','flight','sky'].forEach(t=>$('tab-'+t).hidden=t!==name)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 // XR sessions
@@ -242,30 +434,92 @@ async function support(){let ar=false,vr=false;
  if(navigator.xr){try{ar=await navigator.xr.isSessionSupported('immersive-ar')}catch{}try{vr=await navigator.xr.isSessionSupported('immersive-vr')}catch{}}
  $('arBtn').disabled=!ar;$('vrBtn').disabled=!vr;
  say(`Ready. AR passthrough: ${ar?'supported, grayscale on Quest 2':'not reported by this browser'}. Flight VR: ${vr?'supported':'not reported'}. Desktop preview is running either way.`)}
-support();
+support();requestAnimationFrame(()=>{const l=$('loading');if(l)l.remove()});
 async function enter(mode){try{const session=await navigator.xr.requestSession(mode,{
  optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking']});
  sky.visible=mode!=='immersive-ar';ground.visible=mode!=='immersive-ar';
+ world.scale.setScalar(mode==='immersive-ar'?.5:1);world.position.set(0,mode==='immersive-ar'?-.5:0,mode==='immersive-ar'?7:0);
  if(mode==='immersive-ar'){rig.position.set(0,0,0);say('AR passthrough on. Your real room is behind the TV, AI labels, phone panel, and flight world.',true)}
  else say('Flight sim VR on. You are flying the Comanche over Florida.',true);
- session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;rig.position.set(0,0,0)});
+ session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0)});
  await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
 $('arBtn').onclick=()=>enter('immersive-ar');$('vrBtn').onclick=()=>enter('immersive-vr');
 
-// Controllers and picking
-const raycaster=new THREE.Raycaster(),tempMatrix=new THREE.Matrix4();
-function onSelect(e){const c=e.target;tempMatrix.identity().extractRotation(c.matrixWorld);
- raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMatrix);
- const hits=raycaster.intersectObjects([...channelMeshes,screen,...aiLabels],false);
- if(hits.length){const o=hits[0].object;if(o.userData.channel!==undefined)playChannel(o.userData.channel);
-  else if(o===screen&&currentChannel>=0)say('Playing '+CHANNELS[currentChannel][0],true);
-  else if(o.userData.label)say(o.userData.label,true)}}
-for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener('selectstart',onSelect);
- const line=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,8),new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.65}));
- line.rotation.x=Math.PI/2;line.position.z=-4;c.add(line);rig.add(c)}
-renderer.domElement.addEventListener('click',e=>{const p=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
- raycaster.setFromCamera(p,camera);const hits=raycaster.intersectObjects(channelMeshes,false);
- if(hits.length)playChannel(hits[0].object.userData.channel)});
+// Controllers and picking: solid plane buttons (sprites can be missed by XR rays)
+const raycaster=new THREE.Raycaster();raycaster.camera=camera;
+let uiButtons=[];let skyPick=[];
+function addUiButton(text,x,y,z,color,action,sub=''){
+ const b=textPanel(text,color,.82,sub);b.position.set(x,y,z);b.userData.action=action;
+ world.add(b);uiButtons.push(b);return b;
+}
+addUiButton('◀ TV',-6.4,-.7,-14,0x38bdf8,()=>{tvOffset=(tvOffset-1+CHANNELS.length)%CHANNELS.length;layoutChannels();say('TV channels scrolled back.')});
+addUiButton('TV ▶',6.4,-.7,-14,0x38bdf8,()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels();say('TV channels scrolled forward.')});
+addUiButton('Stop TV',0,-.7,-14,0xf43f5e,stopTv);
+addUiButton('Autopilot',-6.4,6.8,-14,0xf59e0b,()=>$('autoBtn').click());
+addUiButton('Cockpit / chase',0,6.8,-14,0xa78bfa,()=>$('camModeBtn').click());
+addUiButton('Reset flight',6.4,6.8,-14,0x22c55e,resetFlight);
+addUiButton('✈ Real planes',0,9.2,-14,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
+function pickTargets(){return [...channelMeshes,...uiButtons,screen,...skyPick]}
+function controllerRay(c){
+ const m=new THREE.Matrix4().identity().extractRotation(c.matrixWorld);
+ raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
+ raycaster.ray.direction.set(0,0,-1).applyMatrix4(m);
+ return raycaster.intersectObjects(pickTargets(),false);
+}
+let lastPress=0;
+function pressObject(o){
+ const now=performance.now();if(now-lastPress<250)return;lastPress=now;
+ if(o.userData.action){o.userData.action();return}
+ if(o===screen&&currentChannel>=0)say('Playing '+CHANNELS[currentChannel][0],true);
+}
+function onSelect(e){
+ const hits=controllerRay(e.target);
+ if(hits.length)pressObject(hits[0].object);
+ else say('Point the blue ray at a channel or button, then pull the trigger.');
+}
+const controllerLines=[];
+for(let i=0;i<2;i++){
+ const c=renderer.xr.getController(i);
+ c.addEventListener('connected',e=>{c.userData.handedness=e.data.handedness});
+ c.addEventListener('selectstart',onSelect);
+ c.addEventListener('select',onSelect);
+ c.addEventListener('squeezestart',e=>{
+   // Grip is throttle in flight; if the ray is on a button, grip also presses it.
+   const hits=controllerRay(e.target);if(hits.length)pressObject(hits[0].object);
+ });
+ const line=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,30),
+  new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.8,depthTest:false}));
+ line.rotation.x=Math.PI/2;line.position.z=-15;line.renderOrder=30;c.add(line);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),
+  new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false}));
+ dot.position.z=-2;dot.renderOrder=31;c.add(dot);
+ controllerLines.push({c,line,dot});rig.add(c);
+}
+function updateHover(){
+ let hovered=new Set();
+ for(const {c,line,dot} of controllerLines){
+  if(!renderer.xr.isPresenting)break;
+  const hits=controllerRay(c);
+  if(hits.length){
+   const h=hits[0];hovered.add(h.object);
+   line.material.color.set(0x22c55e);dot.position.z=-Math.min(h.distance,30);
+   dot.material.color.set(0x22c55e);
+  }else{
+   line.material.color.set(0x7dd3fc);dot.position.z=-2;dot.material.color.set(0xffffff);
+  }
+ }
+ for(const o of pickTargets()){
+  const target=hovered.has(o)?1.12:1;
+  const cur=o.scale.x||1,next=cur+(target-cur)*.35;
+  o.scale.set(next,next,1);
+ }
+}
+renderer.domElement.addEventListener('click',e=>{
+ const p=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(p,camera);
+ const hits=raycaster.intersectObjects(pickTargets(),false);
+ if(hits.length)pressObject(hits[0].object);
+});
 addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>8){tvOffset=(tvOffset+(e.deltaY>0?1:-1)+CHANNELS.length)%CHANNELS.length;layoutChannels()}},{passive:true});
 
 // Flight input and loop
@@ -273,22 +527,28 @@ const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addE
 let drag=null;renderer.domElement.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);
 addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(!drag||renderer.xr.isPresenting)return;
  rig.rotation.y-=(e.clientX-drag[0])*.004;camera.rotation.x=Math.max(-.7,Math.min(.7,camera.rotation.x-(e.clientY-drag[1])*.003));drag=[e.clientX,e.clientY]});
-const clock=new THREE.Clock();let tvScrollCooldown=0;
-function axes(i){const s=renderer.xr.getSession();if(!s)return[0,0,0];
- const src=[...s.inputSources].filter(x=>x.gamepad)[i];if(!src)return[0,0,0];
- const a=src.gamepad.axes,b=src.gamepad.buttons;return[a[2]||a[0]||0,a[3]||a[1]||0,b[0]?.value||0]}
-renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+const clock=new THREE.Clock();let tvScrollCooldown=0,frameNo=0,hudAt=0;
+function pad(hand){
+ const s=renderer.xr.getSession();if(!s)return{x:0,y:0,trigger:0,grip:0};
+ const src=[...s.inputSources].find(x=>x.gamepad&&x.handedness===hand);
+ if(!src)return{x:0,y:0,trigger:0,grip:0};
+ const a=src.gamepad.axes,b=src.gamepad.buttons;
+ const dz=v=>Math.abs(v||0)<.12?0:(v||0);
+ return{x:dz(a[2]??a[0]),y:dz(a[3]??a[1]),trigger:b[0]?.value||0,grip:b[1]?.value||0};
+}
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;frameNo++;
  prop.rotation.z+=dt*(8+flight.throttle*55);
- const [lx,ly]=axes(0),[rx,ry,trig]=axes(1);
+ const L=pad('left'),R=pad('right');const lx=L.x,ly=L.y,rx=R.x,ry=R.y;
  if(flight.auto){flight.throttle=.68;flight.roll=Math.sin(t*.25)*.18;flight.pitch=Math.sin(t*.4)*.04;
   flight.heading+=Math.sin(t*.12)*dt*.05}
  else{
-  flight.roll+=(((keys.a?-0.7:0)+(keys.d?0.7:0)+lx*.8)-flight.roll)*dt*4;
-  flight.pitch+=(((keys.w?-0.28:0)+(keys.s?0.28:0)-ly*.32)-flight.pitch)*dt*4;
-  flight.heading+=((keys.q?.45:0)+(keys.e?-.45:0)-rx*.55-flight.roll*.55)*dt;
+  flight.roll+=(((keys.a?0.7:0)+(keys.d?-0.7:0)-rx*.8)-flight.roll)*dt*4;
+  flight.pitch+=(((keys.w?0.28:0)+(keys.s?-0.28:0)-ry*.32)-flight.pitch)*dt*4;
+  flight.heading+=((keys.q?-.45:0)+(keys.e?.45:0)+lx*.55-flight.roll*.55)*dt;
   if(keys.shift)flight.throttle=Math.min(1,flight.throttle+dt*.45);
   if(keys.control)flight.throttle=Math.max(0,flight.throttle-dt*.45);
-  if(trig>.1)flight.throttle=Math.min(1,flight.throttle+dt*trig*.5);
+  if(R.grip>.1)flight.throttle=Math.min(1,flight.throttle+dt*R.grip*.55);
+  if(L.grip>.1)flight.throttle=Math.max(0,flight.throttle-dt*L.grip*.55);
   if(keys[' '])flight.throttle=Math.max(0,flight.throttle-dt*.8);
  }
  const target=18+flight.throttle*105;flight.speed+=(target-flight.speed)*dt*.55;
@@ -306,10 +566,12 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
    camera.lookAt(plane.position);
  }
  tvScrollCooldown-=dt;
- if(Math.abs(rx)>.82&&tvScrollCooldown<=0){tvOffset=(tvOffset+(rx>0?1:-1)+CHANNELS.length)%CHANNELS.length;layoutChannels();tvScrollCooldown=.45}
+ if(Math.abs(ly)>.82&&tvScrollCooldown<=0){tvOffset=(tvOffset+(ly>0?1:-1)+CHANNELS.length)%CHANNELS.length;layoutChannels();tvScrollCooldown=.45}
+ if(t-hudAt>.25){hudAt=t;
  $('spd').textContent=Math.round(flight.speed);$('alt').textContent=Math.round((plane.position.y+8)*55);
  $('hdg').textContent=String(Math.round(((flight.heading*180/Math.PI)%360+360)%360)).padStart(3,'0');
- $('thr').textContent=Math.round(flight.throttle*100);
- renderer.render(scene,camera)});
+ $('thr').textContent=Math.round(flight.throttle*100);}
+ if(frameNo%2===0)updateHover();renderer.render(scene,camera)});
+window.__quest={flight,plane,pad,pickTargets,pressObject,controllerRay,layoutChannels,get tvOffset(){return tvOffset},CHANNELS};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
