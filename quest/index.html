@@ -38,7 +38,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick steers left/right and up/down (not inverted), LEFT stick left/right is yaw, right grip throttle up, left grip throttle down. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Red EXIT button is in front of you in VR. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -70,7 +70,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div class="list">
 <div class="card"><b>Route</b><span>Tarpon Springs → Crystal River KCGC → north toward Franklin 1A5. Labels, runways, coastline, and route line are in the world.</span></div>
 <div class="card"><b>Controls</b><span>Quest: RIGHT thumbstick steers: left goes left, right goes right, up goes up, down goes down. LEFT thumbstick left/right is yaw. Right grip throttle up, left grip throttle down. Trigger presses 3D buttons. Left stick up/down scrolls TV channels. Desktop: W/S pitch, A/D roll, Q/E yaw, Shift/Ctrl throttle, Space brake, C camera, R reset.</span></div>
-<div><button id="autoBtn">Autopilot</button><button id="camModeBtn">Cockpit / chase</button><button id="resetBtn">Reset flight</button></div>
+<div><button id="autoBtn">Autopilot</button><button id="camModeBtn">Cockpit / chase</button><button id="resetBtn">Reset flight</button><button id="gearBtn">Landing gear</button><button id="flipBtn">Flip controls</button><button id="exitBtn" style="background:#dc2626">Exit flight sim</button></div>
 </div></div>
 <div id="tab-sky" hidden>
 <h2>AR sky: real airplanes near you</h2>
@@ -85,7 +85,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <a target="_blank" href="https://www.rainviewer.com/map.html">Weather radar</a></div>
 </div>
 </aside>
-<div class="panel" id="flightHud"><div>SPD <span id="spd">0</span> kt</div><div>ALT <span id="alt">0</span> ft</div><div>HDG <span id="hdg">000</span>°</div><div>THR <span id="thr">0</span>%</div></div>
+<div class="panel" id="flightHud"><div>SPD <span id="spd">0</span> kt</div><div>ALT <span id="alt">0</span> ft</div><div>HDG <span id="hdg">000</span>°</div><div>THR <span id="thr">0</span>%</div><div>GEAR <span id="gear">DOWN</span></div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -94,7 +94,7 @@ const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'i
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x87b7e8,180,900);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
 const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(1);if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(.75);if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(1);if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(.65);if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);renderer.setSize(innerWidth,innerHeight);
 renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);$('app').append(renderer.domElement);
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);camera.position.set(0,1.6,4);
 scene.add(new THREE.HemisphereLight(0xffffff,0x1e3a5f,2.2));
@@ -103,7 +103,7 @@ const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(80,140,40);s
 // Florida world
 const world=new THREE.Group();scene.add(world);
 function floridaTexture(){
- const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
  x.fillStyle='#075985';x.fillRect(0,0,1024,1024);
  const grad=x.createLinearGradient(0,0,1024,1024);grad.addColorStop(0,'#0ea5e9');grad.addColorStop(1,'#164e7e');x.fillStyle=grad;x.fillRect(0,0,1024,1024);
  x.fillStyle='#3f9e4d';x.strokeStyle='#fde68a';x.lineWidth=8;x.beginPath();
@@ -111,7 +111,10 @@ function floridaTexture(){
  pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.stroke();
  x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<900;i++){x.fillRect(180+Math.random()*650,90+Math.random()*850,3,3)}
  x.strokeStyle='#facc15';x.lineWidth=6;x.setLineDash([18,14]);x.beginPath();x.moveTo(330,560);x.lineTo(300,430);x.lineTo(430,180);x.lineTo(560,55);x.stroke();x.setLineDash([]);
- const places=[['Tarpon Springs',330,560],['Tampa',355,610],['Crystal River KCGC',300,430],['Ocala',430,390],['Gainesville',470,300],['Franklin 1A5 →',560,55],['Miami',690,900],['Orlando',590,560]];
+ // Pinellas peninsula + Tampa Bay bite
+ x.fillStyle='#3f9e4d';x.beginPath();x.moveTo(300,545);x.lineTo(345,565);x.lineTo(338,665);x.lineTo(305,720);x.lineTo(282,650);x.lineTo(288,575);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#0b6fa8';x.beginPath();x.ellipse(365,650,42,78,.25,0,7);x.fill();
+ const places=[['Tarpon Springs',330,560],['Clearwater Exec KCLW',250,650],['Tampa',390,620],['Crystal River KCGC',300,430],['Ocala',430,390],['Gainesville',470,300],['Franklin 1A5 →',560,55],['Miami',690,900],['Orlando',590,560]];
  x.font='bold 30px system-ui';places.forEach(([n,px,py])=>{x.fillStyle='#fff';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.strokeStyle='#082f49';x.lineWidth=5;x.strokeText(n,px+16,py+8);x.fillText(n,px+16,py+8)});
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
@@ -119,9 +122,40 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStand
 ground.rotation.x=-Math.PI/2;ground.position.y=-8;world.add(ground);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(950,16,10),new THREE.MeshBasicMaterial({color:0x7dd3fc,side:THREE.BackSide,transparent:true,opacity:.92}));
 world.add(sky);
-for(let i=0;i<26;i++){const cloud=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:1});
- for(let j=0;j<3;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*7,8,6),m);s.position.set(j*6-6,Math.random()*2,Math.random()*5);s.scale.y=.45;cloud.add(s)}
- cloud.position.set((Math.random()-.5)*700,45+Math.random()*80,(Math.random()-.5)*700);world.add(cloud)}
+const cloudGeo=new THREE.SphereGeometry(6,7,5),cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.72,roughness:1});
+for(let i=0;i<14;i++){const cloud=new THREE.Group();
+ for(let j=0;j<3;j++){const s=new THREE.Mesh(cloudGeo,cloudMat);s.position.set(j*7-7,Math.random()*2,Math.random()*5);s.scale.set(.8+Math.random(),.38,.8);cloud.add(s)}
+ cloud.position.set((Math.random()-.5)*650,55+Math.random()*70,(Math.random()-.5)*650);world.add(cloud)}
+// Cumulonimbus towers with anvil, rain shaft and lightning (cheap: shared geo, one Points cloud each)
+const stormCells=[];
+const cbMat=new THREE.MeshStandardMaterial({color:0x64748b,transparent:true,opacity:.88,roughness:1,flatShading:true});
+const cbDark=new THREE.MeshStandardMaterial({color:0x334155,transparent:true,opacity:.92,roughness:1,flatShading:true});
+function cumulonimbus(x,z,scale=1){
+ const g=new THREE.Group();
+ [[0,0,0,17,cbDark],[-9,10,2,14,cbMat],[9,13,-2,15,cbMat],[0,27,0,16,cbMat],[-5,42,0,13,cbMat],[5,55,0,11,cloudMat]].forEach(([px,py,pz,r,m])=>{
+  const s=new THREE.Mesh(cloudGeo,m);s.position.set(px,py,pz);s.scale.set(r/6,r/9,r/6);g.add(s)});
+ const anvil=new THREE.Mesh(cloudGeo,cloudMat);anvil.position.y=66;anvil.scale.set(7,.55,2.4);g.add(anvil);
+ const n=420,pos=new Float32Array(n*3);
+ for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*34;pos[i*3+1]=-Math.random()*58;pos[i*3+2]=(Math.random()-.5)*24}
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0x93c5fd,size:.55,transparent:true,opacity:.55}));
+ rain.position.y=2;g.add(rain);
+ const boltPts=[];let bx=0;for(let i=0;i<7;i++){boltPts.push(new THREE.Vector3(bx,4-i*8,(Math.random()-.5)*3));bx+=(Math.random()-.5)*7}
+ const bolt=new THREE.Line(new THREE.BufferGeometry().setFromPoints(boltPts),
+  new THREE.LineBasicMaterial({color:0xfde047,transparent:true,opacity:0}));
+ g.add(bolt);g.position.set(x,18,z);g.scale.setScalar(scale);world.add(g);
+ stormCells.push({g,rain,bolt,x,z,next:2+Math.random()*7});
+ return g;
+}
+cumulonimbus(-150,-90,1.15);cumulonimbus(150,-150,1.35);cumulonimbus(210,90,.95);cumulonimbus(-220,150,1.05);
+// Franklin NC Appalachian mountains around 1A5
+const mtnMat=new THREE.MeshStandardMaterial({color:0x386641,roughness:1,flatShading:true});
+const mtnMat2=new THREE.MeshStandardMaterial({color:0x52796f,roughness:1,flatShading:true});
+const mtnGeo=new THREE.ConeGeometry(1,1,7);
+[[-55,-245,70,58],[-15,-265,85,72],[35,-260,78,64],[82,-238,66,52],[-72,-205,58,44],[88,-198,60,47],[0,-300,110,84],[58,-292,92,70]].forEach(([x,z,r,h],i)=>{
+ const m=new THREE.Mesh(mtnGeo,i%2?mtnMat2:mtnMat);m.position.set(x,-8+h/2,z);m.scale.set(r,h,r*.72);m.rotation.y=i*.7;world.add(m);
+ const cap=new THREE.Mesh(mtnGeo,cloudMat);cap.position.set(x,-8+h*.88,z);cap.scale.set(r*.24,h*.24,r*.18);world.add(cap);
+});
 function runway(x,z,rot,label){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.BoxGeometry(4,.25,42),new THREE.MeshStandardMaterial({color:0x222831}));g.add(r);
  for(let i=-18;i<=18;i+=6){const s=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,3),new THREE.MeshBasicMaterial({color:0xffffff}));s.position.set(0,.05,i);g.add(s)}
  g.position.set(x,-7.7,z);g.rotation.y=rot;world.add(g);addLabel(label,x,2,z,0xfacc15,1.4)}
@@ -144,7 +178,10 @@ function textPanel(text,color=0x38bdf8,scale=1,sub=''){
  m.renderOrder=20;m.userData.label=text;m.userData.baseScale=1;return m;
 }
 function addLabel(text,x,y,z,color,scale=1,sub=''){const s=textSprite(text,color,scale,sub);s.position.set(x,y,z);world.add(s);return s}
-runway(-62,28,.4,'KCGC Crystal River');runway(-48,72,-.3,'Tarpon Springs');runway(28,-205,.2,'1A5 Franklin NC');
+runway(-62,28,.4,'KCGC Crystal River');runway(-48,72,-.3,'Tarpon Springs');runway(-66,104,.15,'KCLW Clearwater Executive');runway(28,-205,.2,'1A5 Franklin NC');
+addLabel('Pinellas Peninsula',-82,10,112,0x22c55e,1.15,'Clearwater Executive KCLW');
+addLabel('Franklin NC mountains',28,58,-248,0xa7f3d0,1.25,'Appalachians around 1A5');
+addLabel('Cumulonimbus',150,96,-150,0xfde047,1.1,'Lightning + rain — turbulence');
 addLabel('Comanche N7236P',0,18,-30,0xf59e0b,1.6,'Florida flight world');
 addLabel('AI Vicinity',-14,4,-16,0x22c55e,1,'Scan your room');
 addLabel('Phone',14,4,-16,0xa78bfa,1,'Notifications + mirror options');
@@ -162,9 +199,35 @@ const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.85),trim);fin.position.
 const prop=new THREE.Group();prop.position.set(0,0,-2.35);
 for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.16,2.15,.05),new THREE.MeshStandardMaterial({color:0x111827}));b.rotation.z=i*Math.PI*2/3;prop.add(b)}
 plane.add(prop);
+// Comanche details: tapered cowling, spinner, 2-blade prop look, stripe, windows, registration
+const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,1.15,16),paint);cowl.rotation.x=Math.PI/2;cowl.position.z=-1.85;plane.add(cowl);
+const spinner=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,16),trim);spinner.rotation.x=-Math.PI/2;spinner.position.z=-2.55;plane.add(spinner);
+[-1,1].forEach(side=>{
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,3.7),trim);stripe.position.set(side*.56,-.12,.25);plane.add(stripe);
+ const tip=new THREE.Mesh(new THREE.BoxGeometry(.55,.13,1.18),new THREE.MeshStandardMaterial({color:0xf59e0b}));tip.position.set(side*3.65,-.08,.25);plane.add(tip);
+ const win=new THREE.Mesh(new THREE.BoxGeometry(.03,.34,.62),cabin.material);win.position.set(side*.57,.38,-.55);plane.add(win);
+ const win2=win.clone();win2.position.z=.18;plane.add(win2);
+});
+const reg=textSprite('N7236P',0x0369a1,.42,'PA-24 Comanche');reg.position.set(0,.9,2.35);plane.add(reg);
+// Retractable tricycle gear (animated by flight.gear 0=up, 1=down)
+const gearGroup=new THREE.Group();plane.add(gearGroup);
+const gearLegs=[];
+function gearLeg(x,z,len){
+ const leg=new THREE.Group();leg.position.set(x,-.35,z);
+ const strut=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,len,8),new THREE.MeshStandardMaterial({color:0xd1d5db,metalness:.7,roughness:.3}));
+ strut.position.y=-len/2;leg.add(strut);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,.20,14),new THREE.MeshStandardMaterial({color:0x111827,roughness:.9}));
+ wheel.rotation.z=Math.PI/2;wheel.position.y=-len;leg.add(wheel);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.22,12),paint);hub.rotation.z=Math.PI/2;hub.position.y=-len;leg.add(hub);
+ gearGroup.add(leg);gearLegs.push(leg);return leg;
+}
+gearLeg(0,-1.55,.95);gearLeg(-1.35,.45,1.05);gearLeg(1.35,.45,1.05);
 plane.scale.setScalar(1.9);plane.position.set(-48,8,72);
-let flight={speed:38,alt:55,heading:-.5,pitch:0,roll:0,throttle:.55,auto:false,cockpit:false};
-function resetFlight(){plane.position.set(-48,8,72);Object.assign(flight,{speed:38,heading:-.5,pitch:0,roll:0,throttle:.55});say('Flight reset over Tarpon Springs. Throttle up and fly north to Crystal River.')}
+let flight={speed:92,alt:55,heading:-.5,pitch:0,roll:0,throttle:.62,auto:false,cockpit:false,gear:1,gearTarget:1,landed:false,invert:-1,vy:0};
+function toggleGear(){flight.gearTarget=flight.gearTarget>.5?0:1;say('Landing gear '+(flight.gearTarget?'coming DOWN. Three green when locked.':'retracting UP.'),true)}
+$('gearBtn').onclick=toggleGear;
+$('flipBtn').onclick=()=>{flight.invert*=-1;say('Controls '+(flight.invert<0?'corrected for your headset. Right stick steers, left stick yaws.':'flipped back to standard axes.'),true)};
+function resetFlight(){plane.position.set(-48,14,72);Object.assign(flight,{speed:92,heading:-.5,pitch:0,roll:0,throttle:.62,gear:1,gearTarget:1,landed:false,vy:0});say('Flight reset over Tarpon Springs. Throttle up and fly north to Crystal River.')}
 $('resetBtn').onclick=resetFlight;$('autoBtn').onclick=()=>{flight.auto=!flight.auto;say('Autopilot '+(flight.auto?'on. Flying the Florida route.':'off. You have the controls.'),true)};
 $('camModeBtn').onclick=()=>{flight.cockpit=!flight.cockpit;say(flight.cockpit?'Cockpit view.':'Chase view.')};
 
@@ -230,28 +293,70 @@ function playChannel(i){
 }
 
 // AI vicinity
-let detector=null,stream=null,aiLabels=[];
-async function loadDetector(){if(detector)return detector;say('Loading on-device AI model. First load can take a minute on Quest 2…');
- const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
- env.allowLocalModels=false;detector=await pipeline('object-detection','Xenova/yolos-tiny',{quantized:true});return detector}
-async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
- $('cam').srcObject=stream;say('Camera is on. Point your head at the room, then tap Identify what I see. If it is black, tick Headset cameras in the permission dialog.');return true}
- catch(e){say('Camera did not start. In Quest Browser, allow Headset cameras, not only Virtual cameras. You can also upload a photo.');return false}}
+let detector=null,stream=null,aiLabels=[],detectorLoading=null;
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('script failed '+src));document.head.append(sc)})}
+async function loadDetector(){
+ if(detector)return detector;
+ if(detectorLoading)return detectorLoading;
+ detectorLoading=(async()=>{
+  say('Loading lightweight object detection for Quest 2…');
+  if(!window.tf)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+  if(!window.cocoSsd)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+  try{await tf.setBackend('webgl')}catch(e){try{await tf.setBackend('cpu')}catch(_){}}
+  await tf.ready();
+  detector=await cocoSsd.load({base:'lite_mobilenet_v2'});
+  say('AI detector ready. Point your head at the room and tap Identify what I see.');
+  return detector;
+ })().catch(e=>{detectorLoading=null;throw e});
+ return detectorLoading;
+}
+async function startCamera(){
+ try{
+  if(stream&&stream.active)return true;
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}},audio:false});
+  const v=$('cam');v.srcObject=stream;await v.play();
+  await new Promise(r=>{if(v.videoWidth)return r();v.onloadedmetadata=r;setTimeout(r,2500)});
+  say('Camera is on ('+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+'). Point your head at the room, then tap Identify what I see. If it is black, tick Headset cameras in the permission dialog.');
+  loadDetector().catch(()=>{});
+  return true;
+ }catch(e){say('Camera did not start: '+(e.name||e.message||e)+'. In Quest Browser allow Headset cameras, not only Virtual cameras. Upload a photo still works.');return false}
+}
 $('camBtn').onclick=async()=>{showTab('ai');await startCamera()};
 function showAi(items,title){$('aiList').innerHTML='';aiLabels.forEach(s=>world.remove(s));aiLabels=[];
- if(!items.length){$('aiList').innerHTML='<div class="card"><b>Nothing confident found</b><span>Try better light, get closer, or upload a clearer photo.</span></div>';say('I could not confidently identify anything. Try better light or get closer.',true);return}
+ if(!items.length){$('aiList').innerHTML='<div class="card"><b>Nothing confident found</b><span>Try better light, get closer, center the object, or upload a clearer photo.</span></div>';say('I could not confidently identify anything. Try better light, get closer, or center the object.',true);return}
  const names=[...new Set(items.map(x=>x.label))];
  items.slice(0,10).forEach((it,i)=>{const d=document.createElement('div');d.className='card';
   d.innerHTML=`<b>${it.label}</b><span>${Math.round(it.score*100)}% confident</span>`;$('aiList').append(d);
   const s=textSprite(it.label,0x22c55e,.8,Math.round(it.score*100)+'% confident');
   const a=(i-(Math.min(items.length,10)-1)/2)*.38;s.position.set(Math.sin(a)*13,3.2+((i%3)-1)*1.4,-Math.cos(a)*13);world.add(s);aiLabels.push(s)});
  say(title+': '+names.join(', ')+'.',true)}
-async function identify(source){try{const d=await loadDetector();say('AI is looking…');
- const out=await d(source,{threshold:.32,percentage:false});showAi(out,'I can see')}catch(e){say('AI model failed to load or run. Check Wi-Fi and try again, or upload a photo.')}}
-$('snapBtn').onclick=async()=>{if(!stream&&!await startCamera())return;const v=$('cam');
- const c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
- c.getContext('2d').drawImage(v,0,0,c.width,c.height);identify(c.toDataURL('image/jpeg',.85))};
-$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>identify(r.result);r.readAsDataURL(f)};
+async function identify(source,label='photo'){
+ try{
+  const d=await loadDetector();say('AI is looking at the '+label+'…');
+  const raw=await Promise.race([d.detect(source,12,.32),
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error('detector timed out after 45 seconds')),45000))]);
+  const out=raw.map(x=>({label:x.class,score:x.score})).sort((a,b)=>b.score-a.score);
+  showAi(out,'I can see');
+ }catch(e){say('Object detection failed: '+(e.message||e)+'. Check Wi-Fi, reload westonwhite.github.io/q, then AI camera scan again. Photo upload uses the same detector.',true)}
+}
+$('snapBtn').onclick=async()=>{
+ if(!stream&&!await startCamera())return;
+ const v=$('cam');
+ if(!v.videoWidth){say('Camera frame is not ready yet. Wait two seconds and tap Identify again. If the preview stays black, re-allow Headset cameras.',true);return}
+ const scale=Math.min(1,640/v.videoWidth);
+ const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+ const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+ const px=x.getImageData(0,0,Math.min(32,c.width),Math.min(32,c.height)).data;
+ let bright=0;for(let i=0;i<px.length;i+=4)bright+=px[i]+px[i+1]+px[i+2];
+ if(bright/(px.length/4)<18){say('That camera frame is nearly black. Tick Headset cameras in the Quest permission dialog, not only Virtual cameras, then scan again.',true);return}
+ identify(c,'headset camera snapshot');
+};
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const scale=Math.min(1,800/img.width);const c=document.createElement('canvas');
+  c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);identify(c,'uploaded photo')};
+ img.onerror=()=>say('That photo could not be read. Try a JPG or PNG.');
+ img.src=URL.createObjectURL(f)};
 $('nearBtn').onclick=()=>{showTab('ai');if(!navigator.geolocation)return say('Location is not available in this browser.');
  say('Finding places near you…');navigator.geolocation.getCurrentPosition(async p=>{
   const {latitude:la,longitude:lo}=p.coords;
@@ -435,6 +540,9 @@ async function support(){let ar=false,vr=false;
  $('arBtn').disabled=!ar;$('vrBtn').disabled=!vr;
  say(`Ready. AR passthrough: ${ar?'supported, grayscale on Quest 2':'not reported by this browser'}. Flight VR: ${vr?'supported':'not reported'}. Desktop preview is running either way.`)}
 support();requestAnimationFrame(()=>{const l=$('loading');if(l)l.remove()});
+let xrSession=null;
+async function exitFlight(){if(xrSession){try{await xrSession.end()}catch(e){}}say('Exited flight sim. You are back in the Quest browser world.',true)}
+$('exitBtn').onclick=exitFlight;
 async function enter(mode){try{const session=await navigator.xr.requestSession(mode,{
  optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking']});
  sky.visible=mode!=='immersive-ar';ground.visible=mode!=='immersive-ar';
@@ -442,7 +550,7 @@ async function enter(mode){try{const session=await navigator.xr.requestSession(m
  if(mode==='immersive-ar'){rig.position.set(0,0,0);say('AR passthrough on. Your real room is behind the TV, AI labels, phone panel, and flight world.',true)}
  else say('Flight sim VR on. You are flying the Comanche over Florida.',true);
  session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0)});
- await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
+ xrSession=session;session.addEventListener('end',()=>{xrSession=null;stopTv()});await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
 $('arBtn').onclick=()=>enter('immersive-ar');$('vrBtn').onclick=()=>enter('immersive-vr');
 
 // Controllers and picking: solid plane buttons (sprites can be missed by XR rays)
@@ -459,6 +567,16 @@ addUiButton('Autopilot',-6.4,6.8,-14,0xf59e0b,()=>$('autoBtn').click());
 addUiButton('Cockpit / chase',0,6.8,-14,0xa78bfa,()=>$('camModeBtn').click());
 addUiButton('Reset flight',6.4,6.8,-14,0x22c55e,resetFlight);
 addUiButton('✈ Real planes',0,9.2,-14,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
+// Cockpit buttons travel with you in VR/AR so Exit/Gear are always reachable
+const cockpitUi=new THREE.Group();cockpitUi.position.set(0,.55,-2.6);rig.add(cockpitUi);
+function cockpitButton(text,x,color,action,sub=''){
+ const b=textPanel(text,color,.52,sub);b.position.set(x,0,0);b.userData.action=action;
+ cockpitUi.add(b);uiButtons.push(b);return b;
+}
+cockpitButton('EXIT',-.95,0xdc2626,exitFlight,'Leave flight sim');
+cockpitButton('GEAR',-.32,0xf59e0b,toggleGear,'Up / down');
+cockpitButton('CAMERA',.32,0xa78bfa,()=>$('camModeBtn').click(),'Cockpit / chase');
+cockpitButton('RESET',.95,0x22c55e,resetFlight,'Tarpon Springs');
 function pickTargets(){return [...channelMeshes,...uiButtons,screen,...skyPick]}
 function controllerRay(c){
  const m=new THREE.Matrix4().identity().extractRotation(c.matrixWorld);
@@ -534,29 +652,71 @@ function pad(hand){
  if(!src)return{x:0,y:0,trigger:0,grip:0};
  const a=src.gamepad.axes,b=src.gamepad.buttons;
  const dz=v=>Math.abs(v||0)<.12?0:(v||0);
- return{x:dz(a[2]??a[0]),y:dz(a[3]??a[1]),trigger:b[0]?.value||0,grip:b[1]?.value||0};
+ return{x:dz(a[2]??a[0]),y:dz(a[3]??a[1]),trigger:b[0]?.value||0,grip:b[1]?.value||0,stick:!!b[3]?.pressed,btnA:!!b[4]?.pressed,btnB:!!b[5]?.pressed};
 }
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;frameNo++;
  prop.rotation.z+=dt*(8+flight.throttle*55);
- const L=pad('left'),R=pad('right');const lx=L.x,ly=L.y,rx=R.x,ry=R.y;
- if(flight.auto){flight.throttle=.68;flight.roll=Math.sin(t*.25)*.18;flight.pitch=Math.sin(t*.4)*.04;
+ const L=pad('left'),R=pad('right');
+ // Headset-corrected axes: Weston reported both sticks reversed, so invert=-1 by default.
+ // Desired: right stick right = bank/turn right, right stick up = climb, left stick left = yaw left.
+ const rx=R.x*flight.invert, ry=R.y*flight.invert, lx=L.x*flight.invert, ly=L.y;
+ if(R.stick&&!flight._stickWas)toggleGear();flight._stickWas=R.stick;
+ if(L.stick&&!flight._lStickWas)exitFlight();flight._lStickWas=L.stick;
+ if(keys.g&&!flight._gWas)toggleGear();flight._gWas=!!keys.g;
+ // Gear animation: legs fold back/up, wheels tuck into wing/fuselage
+ flight.gear+=(flight.gearTarget-flight.gear)*Math.min(1,dt*1.4);
+ if(Math.abs(flight.gearTarget-flight.gear)<.02)flight.gear=flight.gearTarget;
+ gearLegs.forEach((leg,i)=>{leg.rotation.x=(1-flight.gear)*(i===0?1.35:-1.25);leg.visible=flight.gear>.03});
+ if(flight.auto&&!flight.landed){flight.throttle=.68;flight.roll=Math.sin(t*.25)*.18;flight.pitch=Math.sin(t*.4)*.04;
   flight.heading+=Math.sin(t*.12)*dt*.05}
  else{
-  flight.roll+=(((keys.a?0.7:0)+(keys.d?-0.7:0)-rx*.8)-flight.roll)*dt*4;
-  flight.pitch+=(((keys.w?0.28:0)+(keys.s?-0.28:0)-ry*.32)-flight.pitch)*dt*4;
-  flight.heading+=((keys.q?-.45:0)+(keys.e?.45:0)+lx*.55-flight.roll*.55)*dt;
+  const rollTarget=((keys.a?-0.75:0)+(keys.d?0.75:0)-rx*.85); // roll was correct in headset: right stick right = bank right
+  const pitchTarget=((keys.w?0.30:0)+(keys.s?-0.30:0)-ry*.34);
+  // Pitch: rotation.x>0 nose up. Headset axes were reported reversed, hence invert=-1 above.
+  flight.roll+=(rollTarget-flight.roll)*Math.min(1,dt*3.2);
+  flight.pitch+=(pitchTarget-flight.pitch)*Math.min(1,dt*2.6);
+  const rudder=((keys.q?-1:0)+(keys.e?1:0)-lx+(R.btnA?-0.8:0)+(R.btnB?0.8:0)); // left stick left = yaw left
+  const bankTurn=Math.tan(THREE.MathUtils.clamp(flight.roll,-1,1))*9.81/Math.max(flight.speed*.514,18);
+  flight.heading+=(bankTurn*.55+rudder*.38)*dt*(flight.landed?Math.min(1,flight.speed/45):1);
   if(keys.shift)flight.throttle=Math.min(1,flight.throttle+dt*.45);
   if(keys.control)flight.throttle=Math.max(0,flight.throttle-dt*.45);
-  if(R.grip>.1)flight.throttle=Math.min(1,flight.throttle+dt*R.grip*.55);
-  if(L.grip>.1)flight.throttle=Math.max(0,flight.throttle-dt*L.grip*.55);
-  if(keys[' '])flight.throttle=Math.max(0,flight.throttle-dt*.8);
+  // Sticky throttle: right trigger squeeze adds power and it STAYS there (no spring-back).
+  // Left trigger eases power off. Grips do the same, finer.
+  flight.throttle=THREE.MathUtils.clamp(flight.throttle+dt*(R.trigger*.50-L.trigger*.50+R.grip*.30-L.grip*.30),0,1);
+  if(keys[' '])flight.throttle=Math.max(0,flight.throttle-dt*.9);
  }
- const target=18+flight.throttle*105;flight.speed+=(target-flight.speed)*dt*.55;
- const climb=Math.sin(flight.pitch)*flight.speed*.09+(flight.speed-42)*.012;
- plane.position.x+=Math.sin(flight.heading)*flight.speed*dt*.16;
- plane.position.z-=Math.cos(flight.heading)*flight.speed*dt*.16;
- plane.position.y=Math.max(-5,Math.min(150,plane.position.y+climb*dt*8));
- plane.rotation.set(flight.pitch,-flight.heading,flight.roll,'YXZ');
+ // Comanche-ish energy model: 180hp, cruise ~150kt clean, gear drag, climb bleeds speed, stall mush
+ const gearDrag=flight.gear*22, targetSpeed=flight.landed?0:42+flight.throttle*128-gearDrag-Math.max(0,flight.pitch)*55;
+ flight.speed+=(targetSpeed-flight.speed)*dt*(flight.landed?.55:.38);
+ if(!flight.landed&&flight.speed<58&&plane.position.y>-4)flight.pitch-=dt*.22; // stall nose drop
+ const lift=THREE.MathUtils.clamp((flight.speed-52)/55,0,1.25);
+ flight.vy=flight.landed?0:(Math.sin(flight.pitch)*flight.speed*.16+(lift-.72)*7);
+ // Storm turbulence near cumulonimbus
+ let turb=0;for(const c of stormCells){const d=Math.hypot(plane.position.x-c.x,plane.position.z-c.z);if(d<55)turb=Math.max(turb,1-d/55)}
+ if(turb>0&&!flight.landed){flight.roll+=Math.sin(t*7.3)*dt*turb*.55;flight.vy+=Math.sin(t*5.1)*turb*5}
+ const groundY=flight.gear>.85?-4.55:-5.25;
+ plane.position.x+=Math.sin(flight.heading)*flight.speed*dt*.13;
+ plane.position.z-=Math.cos(flight.heading)*flight.speed*dt*.13;
+ plane.position.y+=flight.vy*dt;
+ if(plane.position.y<=groundY){
+   plane.position.y=groundY;
+   if(!flight.landed){
+     if(flight.gear>.85&&flight.vy>-16){flight.landed=true;say('Touchdown. Gear down, rolling out. Throttle up and pull back to take off again.',true)}
+     else if(flight.gear<=.85){flight.landed=true;flight.speed*=.45;say('GEAR-UP LANDING. Belly scrape — lower the gear before landing next time. Reset flight to try again.',true)}
+     else{flight.landed=true;flight.speed*=.5;say('Hard landing. You are down, but that one hurt.',true)}
+   }
+   flight.pitch+=(0-flight.pitch)*dt*4;flight.roll+=(0-flight.roll)*dt*4;
+   if(flight.throttle>.72&&flight.speed>64&&flight.pitch>.10){flight.landed=false;plane.position.y=groundY+1.2;say('Airborne. Gear up when ready with right stick-click or GEAR button.',true)}
+ }
+ plane.position.y=Math.min(170,plane.position.y);
+ plane.rotation.set(flight.pitch,-flight.heading,-flight.roll,'YXZ');
+ // Lightning + rain animation, cheap timers
+ for(const c of stormCells){
+   c.rain.position.y=2-((t*22)%10);
+   c.next-=dt;
+   if(c.next<0){c.bolt.material.opacity=.95;c.next=2.5+Math.random()*8}
+   else c.bolt.material.opacity*=Math.pow(.001,dt);
+ }
  if(renderer.xr.isPresenting&&sky.visible){
    const back=flight.cockpit?0:17,up=flight.cockpit?1.1:5;
    const desired=new THREE.Vector3(plane.position.x-Math.sin(flight.heading)*back,plane.position.y+up,plane.position.z+Math.cos(flight.heading)*back);
@@ -570,8 +730,8 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
  if(t-hudAt>.25){hudAt=t;
  $('spd').textContent=Math.round(flight.speed);$('alt').textContent=Math.round((plane.position.y+8)*55);
  $('hdg').textContent=String(Math.round(((flight.heading*180/Math.PI)%360+360)%360)).padStart(3,'0');
- $('thr').textContent=Math.round(flight.throttle*100);}
- if(frameNo%2===0)updateHover();renderer.render(scene,camera)});
-window.__quest={flight,plane,pad,pickTargets,pressObject,controllerRay,layoutChannels,get tvOffset(){return tvOffset},CHANNELS};
+ $('thr').textContent=Math.round(flight.throttle*100);$('gear').textContent=flight.gear>.95?'DOWN':flight.gear<.05?'UP':'MOVING';}
+ cockpitUi.visible=renderer.xr.isPresenting;if(renderer.xr.isPresenting&&frameNo%3===0)updateHover();renderer.render(scene,camera)});
+window.__quest={flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,layoutChannels,get tvOffset(){return tvOffset},CHANNELS};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
