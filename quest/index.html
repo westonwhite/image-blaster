@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA9 Crazy Fish Aquarium Room · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA10 Synthetic Vision Pool · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -39,7 +39,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. LIVE ID keeps scanning about every second and populates labels, color boxes, and glow rings on fixtures in real time. Start it once outside AR so Headset cameras permission is granted, then Enter AR and it keeps running if Quest Browser keeps the camera stream alive; if the stream freezes in AR, detected floor/wall/table/couch/door/window surfaces still label and colorize live, and last object labels stay anchored for a few seconds. Quest 2 passthrough is grayscale and the browser cannot recolor those pixels, so color is added as translucent geometry over the real fixture. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane. QA9 Crazy Fish: a beautiful tropical aquarium swims through your real room in AR, clownfish, blue and yellow tangs, angelfish, discus, guppies, goldfish, and a neon tetra school, with coral, anemones, kelp, bubbles, plankton sparkle, caustic light on the floor, and god rays. Point at the floor and pull trigger to drop food and the fish flock to it. FISH button toggles the aquarium.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. LIVE ID keeps scanning about every second and populates labels, color boxes, and glow rings on fixtures in real time. Start it once outside AR so Headset cameras permission is granted, then Enter AR and it keeps running if Quest Browser keeps the camera stream alive; if the stream freezes in AR, detected floor/wall/table/couch/door/window surfaces still label and colorize live, and last object labels stay anchored for a few seconds. Quest 2 passthrough is grayscale and the browser cannot recolor those pixels, so color is added as translucent geometry over the real fixture. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane. QA9 Crazy Fish: a beautiful tropical aquarium swims through your real room in AR, clownfish, blue and yellow tangs, angelfish, discus, guppies, goldfish, and a neon tetra school, with coral, anemones, kelp, bubbles, plankton sparkle, caustic light on the floor, and god rays. Point at the floor and pull trigger to drop food and the fish flock to it. FISH button toggles the aquarium. QA10 Synthetic Vision: fish tails point backward and swim head-first, detected walls/floors/tables/couch and identified fixtures write invisible depth so virtual fish and labels are occluded behind real furniture instead of drawing through it, and fish steer inside the detected room bounds. Look out at a pool with LIVE ID on and turquoise water is detected automatically: a caustic water surface with people swimming laps, wakes, and splashes is anchored over the real pool. POOL button places it where you look if auto-detection misses. Quest 2 passthrough is grayscale and WebXR depth-sensing is requested when the browser offers it, with plane/object occluders as the fallback.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -92,7 +92,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA9 Crazy Fish Aquarium Room Dec 21 2026';
+const BUILD='QA10 Synthetic Vision Pool Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -914,39 +914,33 @@ function playChannel(i){
 // Honest limit: Quest 2 passthrough cameras are black-and-white; this re-adds color as
 // 3D tint, glow panels, floor grid, and colored AI tags, not true camera color.
 const colorGroup=new THREE.Group();colorGroup.visible=false;scene.add(colorGroup);
-{
- const wash=new THREE.Mesh(new THREE.SphereGeometry(30,18,12),
-  new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.10,side:THREE.BackSide,depthWrite:false}));
- wash.position.y=2;colorGroup.add(wash);
- const grid=new THREE.GridHelper(8,16,0x22c55e,0x0ea5e9);
- grid.material.transparent=true;grid.material.opacity=.55;grid.position.y=.02;colorGroup.add(grid);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.035,8,64),
-  new THREE.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.85}));
- ring.rotation.x=Math.PI/2;ring.position.y=.04;colorGroup.add(ring);
- [['COLORIZE ON',0xf59e0b,0,2.5,-3.4,'Color overlay over B/W passthrough'],
-  ['Walk around me',0x22c55e,-2.4,1.5,-2.6,'Room-scale AR'],
-  ['TV + AI labels',0x38bdf8,2.4,1.5,-2.6,'Point + trigger'],
-  ['Real planes in sky',0xa78bfa,0,3.1,-4.2,'Look up']].forEach(([t,c,x,y,z,sub])=>{
-   const l=textPanel(t,c,.62,sub);l.position.set(x,y,z);l.lookAt(0,1.6,0);colorGroup.add(l)});
- // soft colored light panels around room edges
- [[-3,1.4,-2,0x22c55e],[3,1.4,-2,0xf97316],[-3,1.4,2,0x38bdf8],[3,1.4,2,0xa78bfa]].forEach(([x,y,z,c])=>{
-  const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.4),
-   new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
-  panel.position.set(x,y,z);panel.lookAt(0,1.4,0);colorGroup.add(panel)});
+{ // QA10: no giant panels/grid/labels in your face. Reality is the content;
+  // only a faint floor ring remains so the room itself stays pretty.
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.012,8,96),
+  new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.28,depthWrite:false}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.015;colorGroup.add(ring);
 }
 let colorizeOn=false,roomScaleOn=false,planesSeen=0,colorizeWarned=false,colorizeAt=0;
 let liveOn=false,liveWanted=false,liveBusy=false,liveFrozenWarned=false,liveScans=0,liveLastCount=0;
 const roomPlanes=new THREE.Group();scene.add(roomPlanes);
 const planeMeshes=new Map();
+// QA10 synthetic vision: invisible depth-writing occluders. Detected real
+// surfaces render first (renderOrder -100, colorWrite off) so fish, orbs and
+// labels behind a real wall/table/couch are hidden by it, while anything in
+// front stays visible. This is the plane/object fallback when the browser
+// does not expose WebXR depth-sensing on Quest 2.
+const occluderMat=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide});
+const roomBounds={minX:-2.9,maxX:2.9,minZ:-3.5,maxZ:.6,floorY:0,ceilY:2.7,surfaces:[]};
+let depthSensingOn=false;
 function setColorize(on,quiet=false){
- colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on||liveOn;if(window.__setArPlay)window.__setArPlay(on);
+ colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on||liveOn||arPlayOn;if(window.__setArPlay)window.__setArPlay(on);
  if(on){colorizeAt=performance.now();colorizeWarned=false}
  if(!quiet)say(on?'Colorize on. Floors, walls, and tables the headset detects get surface color. If the headset reports no surfaces in a few seconds, I will say so plainly instead of faking it. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels.'
        :'Colorize off. Plain passthrough.',true);
 }
 const SEMANTIC_COLORS={floor:0xb45309,wall:0x7c9fc4,ceiling:0xe2e8f0,table:0x92400e,couch:0x0f766e,bed:0x60a5fa,door:0xa16207,window:0x38bdf8};
 function updateRoomPlanes(frame){
- if(!colorizeOn&&!liveOn)return;
+ if(!colorizeOn&&!liveOn&&!arPlayOn)return;
  if(renderer.xr.isPresenting&&!colorizeWarned&&performance.now()-colorizeAt>6000&&planesSeen===0){
   colorizeWarned=true;
   say('Honest check: the headset has reported no detected floors or walls yet, so Colorize can only show its overlay grid right now, not real surface color. Look slowly around the room so it can map surfaces, and keep spatial data allowed. If nothing appears, plane detection is not available in this session.',true);
@@ -954,7 +948,7 @@ function updateRoomPlanes(frame){
  if(!frame||!frame.detectedPlanes)return;
  planesSeen=frame.detectedPlanes.size;
  const ref=renderer.xr.getReferenceSpace();if(!ref)return;
- const seen=new Set();let idx=0;
+ const seen=new Set();let idx=0;roomBounds.surfaces.length=0;
  for(const plane of frame.detectedPlanes){
   seen.add(plane);idx++;
   let mesh=planeMeshes.get(plane);
@@ -964,13 +958,29 @@ function updateRoomPlanes(frame){
    const geo=new THREE.ShapeGeometry(new THREE.Shape(pts));geo.rotateX(Math.PI/2);
    const horiz=plane.orientation==='horizontal';
    const col=SEMANTIC_COLORS[plane.semanticLabel]||(horiz?0xb45309:0x7c9fc4);
-   if(mesh){mesh.geometry.dispose();mesh.geometry=geo;mesh.material.color.set(col)}
-   else{mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false}));
-    mesh.renderOrder=2;roomPlanes.add(mesh);planeMeshes.set(plane,mesh)}
+   if(mesh){mesh.geometry.dispose();mesh.geometry=geo;mesh.material.color.set(col);
+    if(mesh.userData.occluder){mesh.userData.occluder.geometry.dispose();mesh.userData.occluder.geometry=geo}}
+   else{mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.20,side:THREE.DoubleSide,depthWrite:false}));
+    mesh.renderOrder=2;
+    const occ=new THREE.Mesh(geo,occluderMat);occ.renderOrder=-100;occ.frustumCulled=false;occ.visible=plane.semanticLabel!=='window';
+    mesh.add(occ);mesh.userData.occluder=occ;
+    // semantic furniture gets a volume occluder so fish vanish behind it
+    if(['couch','table','bed','door'].includes(plane.semanticLabel)){
+     const bb=new THREE.Box3().setFromBufferAttribute(geo.attributes.position);
+     const sz=new THREE.Vector3();bb.getSize(sz);
+     const vol=new THREE.Mesh(new THREE.BoxGeometry(Math.max(sz.x,.4),.55,Math.max(sz.z,.4)),occluderMat);
+     vol.position.y=.18;vol.renderOrder=-99;vol.frustumCulled=false;mesh.add(vol)}
+    roomPlanes.add(mesh);planeMeshes.set(plane,mesh)}
+   mesh.userData.semantic=plane.semanticLabel||'';mesh.userData.horiz=horiz;
    mesh.userData.changed=plane.lastChangedTime;
   }
   const pose=frame.getPose(plane.planeSpace,ref);
   if(pose){mesh.position.copy(pose.transform.position);mesh.quaternion.copy(pose.transform.orientation);mesh.visible=true;
+   {const pp=pose.transform.position,lab=plane.semanticLabel||'';
+    if(lab==='wall'){roomBounds.minX=Math.min(roomBounds.minX,pp.x+.25);roomBounds.maxX=Math.max(roomBounds.maxX,pp.x-.25);
+     roomBounds.minZ=Math.min(roomBounds.minZ,pp.z+.25);roomBounds.maxZ=Math.max(roomBounds.maxZ,pp.z-.25)}
+    if(lab==='floor')roomBounds.floorY=pp.y;if(lab==='ceiling')roomBounds.ceilY=pp.y-.2;
+    roomBounds.surfaces.push({label:lab,x:pp.x,y:pp.y,z:pp.z,horiz:plane.orientation==='horizontal'})}
    if(plane.semanticLabel&&!mesh.userData.semLabel){
     const lab=textPanel(plane.semanticLabel.toUpperCase(),col,.34,'detected surface');
     lab.renderOrder=24;roomPlanes.add(lab);mesh.userData.semLabel=lab}
@@ -1065,13 +1075,13 @@ function makeLiveTrack(it){
  const col=OBJECT_COLORS[it.label]||0x22c55e;
  const g=new THREE.Group();g.renderOrder=25;
  const fill=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
-  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false,depthTest:true}));
  fill.renderOrder=23;g.add(fill);
  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),
-  new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.95,depthTest:false}));
+  new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.9,depthTest:true}));
  edge.renderOrder=26;g.add(edge);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.012,8,48),
-  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthTest:false}));
+  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthTest:true}));
  ring.renderOrder=26;g.add(ring);
  const name=PRETTY[it.label]||it.label;
  const lab=textPanel(name,col,.13,Math.round(it.score*100)+'% · live');
@@ -1080,10 +1090,13 @@ function makeLiveTrack(it){
  const n=26,pos=new Float32Array(n*3);
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos[i*3]=Math.cos(a)*.55;pos[i*3+1]=Math.sin(a)*.55;pos[i*3+2]=.02}
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
- const spark=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:.022,transparent:true,opacity:.55,depthTest:false}));
+ const spark=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:.018,transparent:true,opacity:.45,depthTest:true}));
  spark.renderOrder=26;g.add(spark);
+ // invisible fixture volume: fish behind the real TV/couch/person occlude
+ const occ=new THREE.Mesh(new THREE.BoxGeometry(1,1,.35),occluderMat);
+ occ.renderOrder=-90;occ.frustumCulled=false;occ.position.z=-.12;g.add(occ);
  liveGroup.add(g);
- return{g,fill,edge,ring,lab,spark,target:new THREE.Vector3(),quat:new THREE.Quaternion(),
+ return{g,fill,edge,ring,lab,spark,occ,target:new THREE.Vector3(),quat:new THREE.Quaternion(),
   w:1,h:1,lastSeen:performance.now(),score:it.score,label:it.label,born:performance.now()};
 }
 function updateLiveDetections(items,W,H){
@@ -1116,14 +1129,14 @@ function liveTick(dt,t){
   const k=Math.min(1,dt*5);
   tr.g.position.lerp(tr.target,k);
   tr.g.quaternion.slerp(tr.quat,k);
-  tr.fill.scale.set(tr.w,tr.h,1);tr.edge.scale.set(tr.w,tr.h,1);
+  tr.fill.scale.set(tr.w,tr.h,1);tr.edge.scale.set(tr.w,tr.h,1);if(tr.occ)tr.occ.scale.set(tr.w,tr.h,1);
   tr.ring.scale.set(tr.w*1.08,tr.h*1.08,1);
   tr.ring.rotation.z=t*.7;
   tr.spark.scale.set(tr.w,tr.h,1);tr.spark.rotation.z=-t*.45;
   tr.lab.position.set(0,tr.h/2+.20,.03);
   const fade=age<4500?1:Math.max(0,1-(age-4500)/2500);
   const pulse=.82+.18*Math.sin(t*3.2+tr.born*.001);
-  tr.fill.material.opacity=.13*fade*pulse;
+  tr.fill.material.opacity=.10*fade*pulse;
   tr.edge.material.opacity=.95*fade;
   tr.ring.material.opacity=.70*fade*pulse;
   tr.spark.material.opacity=.5*fade;
@@ -1131,7 +1144,7 @@ function liveTick(dt,t){
  }
  // semantic surfaces breathe gently so the room feels alive, not static paint
  for(const mesh of planeMeshes.values()){
-  if(mesh.visible&&mesh.material)mesh.material.opacity=.26+.08*Math.sin(t*1.7+mesh.position.x);
+  if(mesh.visible&&mesh.material)mesh.material.opacity=.15+.05*Math.sin(t*1.7+mesh.position.x);
  }
 }
 async function liveLoop(){
@@ -1152,6 +1165,7 @@ async function liveLoop(){
     await new Promise(r=>setTimeout(r,1400));continue;
    }
    liveFrozenWarned=false;
+   if(window.__poolScan)window.__poolScan(x,c.width,c.height);
    const d=await loadDetector();
    const raw=await Promise.race([d.detect(c,12,.34),
     new Promise((_,rej)=>setTimeout(()=>rej(new Error('detector timeout')),20000))]);
@@ -1503,17 +1517,19 @@ let xrSession=null;
 async function exitFlight(){if(xrSession){try{await xrSession.end()}catch(e){}}say('Exited flight sim. You are back in the Quest browser world.',true)}
 $('exitBtn').onclick=exitFlight;
 async function enter(mode){if(xrSession){say('Already in AR or flight. Press EXIT in the bar first, then enter again.',true);return}try{const session=await navigator.xr.requestSession(mode,{
- optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking']});
+ optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking','depth-sensing'],
+ depthSensing:{usagePreference:['gpu-optimized','cpu-optimized'],dataFormatPreference:['float32','luminance-alpha']}});
  sky.visible=mode!=='immersive-ar';ground.visible=mode!=='immersive-ar';
  world.visible=mode!=='immersive-ar'||roomScaleOn;
  world.scale.setScalar(mode==='immersive-ar'?.32:1);world.position.set(0,mode==='immersive-ar'?-.4:0,mode==='immersive-ar'?4.5:0);
  menuOpen=mode==='immersive-ar';menuHideAt=performance.now()+5000;
  setMode(mode==='immersive-ar'?'ar':'flight');
  if(mode==='immersive-ar'){rig.position.set(0,0,0);rig.rotation.set(0,0,0);setColorize(true);
-  say('AR passthrough on, build '+BUILD+'. '+(liveOn?'Live identify is populating labels and color on your fixtures in real time. Look slowly around.':'Tap LIVE ID in the menu and fixtures will label and colorize in real time. Crazy Fish aquarium is swimming in your room, trigger drops food.'),true);if(liveWanted&&stream&&stream.active&&!liveOn){liveOn=true;liveGroup.visible=true;liveLoop()}}
+  say('AR passthrough on, build '+BUILD+'. Synthetic vision occlusion is '+(depthSensingOn?'using headset depth-sensing plus':'using detected room geometry and fixture occluders, since this browser did not grant depth-sensing, plus')+' live labels. Look out at a pool and swimmers appear automatically, or tap POOL. Fish swim head-first and hide behind real furniture.',true);if(liveWanted&&stream&&stream.active&&!liveOn){liveOn=true;liveGroup.visible=true;liveLoop()}}
  else say('Flight sim VR on, build '+BUILD+'. Clean cockpit, no TV in your way. MENU at the bottom opens TV, planes, identify, and color.',true);
  session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0);menuOpen=false;setColorize(false,true);planesSeen=0;setMode('flight')});
- xrSession=session;session.addEventListener('end',()=>{xrSession=null;stopTv()});await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
+ xrSession=session;depthSensingOn=!!(session.enabledFeatures&&session.enabledFeatures.includes&&session.enabledFeatures.includes('depth-sensing'));
+ session.addEventListener('end',()=>{xrSession=null;depthSensingOn=false;stopTv()});await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
 $('arBtn').onclick=()=>enter('immersive-ar');$('vrBtn').onclick=()=>enter('immersive-vr');
 
 // Controllers and picking: solid plane buttons (sprites can be missed by XR rays)
@@ -1668,7 +1684,7 @@ const FISH_SPECIES={
   col:(z,y)=>y>.15?0x00c2ff:(z<0?0xef4444:0xe2e8f0)},
 };
 function fishBodyGeo(sp){
- const g=new THREE.SphereGeometry(1,28,20),pos=g.attributes.position,cols=[];
+ const g=new THREE.SphereGeometry(1,36,26),pos=g.attributes.position,cols=[];
  const c=new THREE.Color();
  for(let i=0;i<pos.count;i++){
   let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i); // head +z
@@ -1693,28 +1709,29 @@ function dorsalGeo(sp){
  const sh=new THREE.Shape(),L=sp.len;
  sh.moveTo(L*.28,0);sh.quadraticCurveTo(L*.05,sp.h*.42,-L*.30,sp.h*.30);
  sh.quadraticCurveTo(-L*.42,sp.h*.10,-L*.44,0);sh.lineTo(L*.28,0);
- const g=new THREE.ShapeGeometry(sh,10);g.rotateY(Math.PI/2);return g;
+ const g=new THREE.ShapeGeometry(sh,10);g.rotateY(-Math.PI/2);return g; // +x shape -> +z head, dorsal sweeps back
 }
 const fishes=[];
 function makeFish(kind,home){
  const sp=FISH_SPECIES[kind],g=new THREE.Group();
  const body=new THREE.Mesh(fishBodyGeo(sp),
   new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.32,metalness:.08,
-   clearcoat:.9,clearcoatRoughness:.25,emissive:0x111111,emissiveIntensity:.25}));
+   clearcoat:.9,clearcoatRoughness:.25,emissive:0x000000,emissiveIntensity:0}));
  g.add(body);
  const finMat=new THREE.MeshPhysicalMaterial({color:sp.fin,roughness:.4,transparent:true,
-  opacity:.82,side:THREE.DoubleSide,clearcoat:.6,emissive:sp.fin,emissiveIntensity:.18});
+  opacity:.62,side:THREE.DoubleSide,clearcoat:.6,emissive:sp.fin,emissiveIntensity:.07});
  const tailPivot=new THREE.Group();tailPivot.position.z=-sp.len/2+.01;g.add(tailPivot);
  const tail=new THREE.Mesh(finShapeGeo(sp.len*(kind==='guppy'?.75:.42),sp.h*1.15,kind==='goldfish'?.1:.4),
-  new THREE.MeshPhysicalMaterial({color:sp.tail,roughness:.4,transparent:true,opacity:.9,
-   side:THREE.DoubleSide,clearcoat:.6,emissive:sp.tail,emissiveIntensity:.22}));
- tail.rotation.y=Math.PI/2;tailPivot.add(tail);
+  new THREE.MeshPhysicalMaterial({color:sp.tail,roughness:.4,transparent:true,opacity:.78,
+   side:THREE.DoubleSide,clearcoat:.6,emissive:sp.tail,emissiveIntensity:.08}));
+ tail.rotation.y=-Math.PI/2;tailPivot.add(tail); // fin shape extends -x; -90deg maps it to -z, behind the body (was reversed)
  const dorsal=new THREE.Mesh(dorsalGeo(sp),finMat);dorsal.position.y=sp.h*.34;g.add(dorsal);
+ const anal=new THREE.Mesh(dorsalGeo(sp),finMat);anal.scale.set(1,-.55,1);anal.position.y=-sp.h*.34;g.add(anal);
  const pecs=[];
  [-1,1].forEach(side=>{
   const pec=new THREE.Mesh(finShapeGeo(sp.len*.28,sp.h*.55,.1),finMat);
   pec.position.set(side*sp.w*.55,-sp.h*.08,sp.len*.16);
-  pec.rotation.set(0,side*1.15,side*.5);g.add(pec);pecs.push(pec);
+  pec.rotation.set(0,side*1.15-.5,side*.5);g.add(pec);pecs.push(pec);
   const eye=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.008,sp.h*.075),12,10),
    new THREE.MeshPhysicalMaterial({color:0x05070a,roughness:.15,clearcoat:1}));
   eye.position.set(side*sp.w*.42,sp.h*.16,sp.len*.36);g.add(eye);
@@ -1725,7 +1742,7 @@ function makeFish(kind,home){
  const mouth=new THREE.Mesh(new THREE.TorusGeometry(sp.h*.10,sp.h*.025,8,18),
   new THREE.MeshPhysicalMaterial({color:0xff9db0,roughness:.5,clearcoat:.5}));
  mouth.position.z=sp.len/2-.004;g.add(mouth);
- g.position.copy(home);g.scale.setScalar(1.5);aquariumGroup.add(g);
+ g.position.copy(home);g.scale.setScalar(1.12);aquariumGroup.add(g);
  const f={g,kind,sp,tailPivot,pecs,body,
   vel:new THREE.Vector3((Math.random()-.5),0,(Math.random()-.5)).normalize().multiplyScalar(sp.speed),
   target:home.clone(),phase:Math.random()*20,home:home.clone()};
@@ -1740,15 +1757,15 @@ const tetraSchool=[];
 for(let i=0;i<9;i++)tetraSchool.push(makeFish('tetra',
  new THREE.Vector3(-.4+i*.09,1.05+Math.sin(i)*.06,-2.0-Math.cos(i)*.08)));
 // bubbles: instanced, rise + wobble, respawn at coral/floor
-const BUBBLES=90,bubbleMesh=new THREE.InstancedMesh(
+const BUBBLES=46,bubbleMesh=new THREE.InstancedMesh(
  new THREE.SphereGeometry(1,12,10),
- new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.20,depthWrite:false}),BUBBLES);
+ new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.13,depthWrite:false}),BUBBLES);
 bubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);aquariumGroup.add(bubbleMesh);
 const bubbleData=Array.from({length:BUBBLES},()=>({
  x:(Math.random()-.5)*5.4,y:Math.random()*2.6,z:-3.3+Math.random()*4.6,
  r:.012+Math.random()*.035,s:.14+Math.random()*.3,ph:Math.random()*20}));
 // plankton sparkle
-const plankton=(()=>{const n=380,pos=new Float32Array(n*3);
+const plankton=(()=>{const n=170,pos=new Float32Array(n*3);
  for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*6.4;pos[i*3+1]=Math.random()*2.9;
   pos[i*3+2]=-3.6+Math.random()*5.4}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -1757,7 +1774,7 @@ const plankton=(()=>{const n=380,pos=new Float32Array(n*3);
  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(165,243,252,.8)');
  gr.addColorStop(1,'rgba(165,243,252,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);
  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xa5f3fc,size:.05,
-  map:new THREE.CanvasTexture(cv),transparent:true,opacity:.8,depthWrite:false,
+  map:new THREE.CanvasTexture(cv),transparent:true,opacity:.45,depthWrite:false,
   blending:THREE.AdditiveBlending}));
  aquariumGroup.add(pts);return pts})();
 // caustic light dancing on the real floor
@@ -1882,7 +1899,7 @@ const _fv=new THREE.Vector3(),_fv2=new THREE.Vector3(),_fm=new THREE.Matrix4(),
 function fishTick(dt,t){
  if(!aquariumGroup.visible||!fishOn)return;
  caustics.material.uniforms.t.value=t;
- godRays.forEach((r,i)=>r.material.opacity=.016+.013*Math.sin(t*.5+i*1.7)**2);
+ godRays.forEach((r,i)=>r.material.opacity=.008+.007*Math.sin(t*.5+i*1.7)**2);
  plankton.rotation.y=t*.012;plankton.position.y=Math.sin(t*.3)*.05;
  swayers.forEach((s,i)=>{s.rotation.z=Math.sin(t*1.1+(s.userData.ph||i))*.13;
   s.rotation.x=Math.cos(t*.9+(s.userData.ph||i))*.08});
@@ -1934,13 +1951,19 @@ function fishTick(dt,t){
   // soft room bounds + gentle current
   desired.x+=Math.sin(t*.6+f.phase)*.10;
   desired.y+=Math.sin(t*.8+f.phase*1.3)*.06;
-  if(p.x>2.75)desired.x-=1.4;if(p.x<-2.75)desired.x+=1.4;
-  if(p.y>2.55)desired.y-=1.2;if(p.y<.42)desired.y+=1.2;
-  if(p.z>-0.15)desired.z-=1.4;if(p.z<-3.45)desired.z+=1.4;
+  const B=roomBounds;
+  if(p.x>B.maxX-.3)desired.x-=1.6;if(p.x<B.minX+.3)desired.x+=1.6;
+  if(p.y>B.ceilY-.25)desired.y-=1.3;if(p.y<B.floorY+.42)desired.y+=1.3;
+  if(p.z>B.maxZ-.3)desired.z-=1.6;if(p.z<B.minZ+.3)desired.z+=1.6;
+  for(const sf of B.surfaces){ // swim around/over real table/couch/bed
+   if(sf.horiz&&['table','couch','bed'].includes(sf.label)&&
+      Math.hypot(p.x-sf.x,p.z-sf.z)<1.05&&p.y<sf.y+.55)desired.y+=1.5;}
   desired.normalize().multiplyScalar(f.sp.speed*(bestFood?1.9:1));
   f.vel.lerp(desired,Math.min(1,dt*(bestFood?2.6:1.15)));
   p.addScaledVector(f.vel,dt);
-  p.y=Math.max(.34,Math.min(2.68,p.y));
+  p.y=Math.max(roomBounds.floorY+.34,Math.min(roomBounds.ceilY,p.y));
+  p.x=THREE.MathUtils.clamp(p.x,roomBounds.minX,roomBounds.maxX);
+  p.z=THREE.MathUtils.clamp(p.z,roomBounds.minZ,roomBounds.maxZ);
   // orient along velocity with banking, tail wag + body undulation
   if(f.vel.lengthSq()>.0004){
    _fm.lookAt(_fv.set(0,0,0),f.vel,new THREE.Vector3(0,1,0));
@@ -1961,6 +1984,165 @@ function toggleFish(){
  say(fishOn?'Crazy Fish aquarium on. Tropical fish are swimming through your room. Point at the floor and pull trigger to feed them.'
   :'Aquarium off. Plain pretty room.',true);
 }
+
+
+// --- QA10 POOL SYNTHETIC VISION: automatic scene understanding ---
+// LIVE ID scans camera pixels for a large turquoise water region (pool water
+// is the one big cyan surface in a home scene). Sustained detection anchors a
+// caustic water surface over the real pool with people swimming laps, wakes
+// and splashes. POOL button places it where you look if auto-detection misses
+// (grayscale camera, shade, cover). Swimmers are smooth stylized people, not
+// boxes: cap, goggles, freestyle arms, kicking legs, wake rings.
+const poolGroup=new THREE.Group();poolGroup.visible=false;scene.add(poolGroup);
+const swimmers=[];let poolOn=false,poolAutoCount=0,poolPlacedAt=0;
+const previewPool=new URLSearchParams(location.search).has('pool');
+{
+ const water=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  uniforms:{t:{value:0}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 vUv;uniform float t;
+   void main(){vec2 p=vUv*30.;
+    float c=sin(p.x+sin(p.y+t*.9)*1.7+t*.6)*sin(p.y+sin(p.x-t*.7)*1.7-t*.5);
+    c=pow(max(c,0.),3.);
+    float edge=smoothstep(.5,.42,length(vUv-.5));
+    vec3 col=mix(vec3(.02,.45,.62),vec3(.25,.85,.92),c);
+    gl_FragColor=vec4(col,(.52+.30*c)*edge);}`}));
+ water.rotation.x=-Math.PI/2;water.scale.set(2.7,1.55,1);water.position.y=.02;
+ water.renderOrder=4;water.name='poolWater';poolGroup.add(water);
+ const bottom=new THREE.Mesh(new THREE.CircleGeometry(1,64),
+  new THREE.MeshStandardMaterial({color:0x0b5e7d,roughness:.35}));
+ bottom.rotation.x=-Math.PI/2;bottom.scale.set(2.7,1.55,1);bottom.position.y=-.22;poolGroup.add(bottom);
+ [-0.62,0,0.62].forEach(z=>{const lane=new THREE.Mesh(new THREE.BoxGeometry(4.6,.012,.07),
+  new THREE.MeshBasicMaterial({color:0x0a2e4a}));lane.position.set(0,-.20,z);poolGroup.add(lane)});
+ const coping=new THREE.Mesh(new THREE.TorusGeometry(1,.045,10,72),
+  new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.8}));
+ coping.rotation.x=Math.PI/2;coping.scale.set(2.72,1.57,1);coping.position.y=.035;poolGroup.add(coping);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),
+  new THREE.MeshPhysicalMaterial({color:0xff5d5d,roughness:.25,clearcoat:1}));
+ ball.position.set(1.55,.10,.72);ball.name='beachBall';poolGroup.add(ball);
+ const stripe=new THREE.Mesh(new THREE.TorusGeometry(.171,.028,8,32),
+  new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.3,clearcoat:1}));
+ stripe.position.copy(ball.position);stripe.rotation.x=.7;poolGroup.add(stripe);
+ const lab=textPanel('🏊 Pool',0x22d3ee,.16,'synthetic swimmers · laps');
+ lab.position.set(0,.55,-1.62);poolGroup.add(lab);
+}
+function makeSwimmer(lane,skin,suit,cap,speed,phase){
+ const g=new THREE.Group();g.position.set(0,0,lane);poolGroup.add(g);
+ const skinMat=new THREE.MeshPhysicalMaterial({color:skin,roughness:.55,clearcoat:.5});
+ const suitMat=new THREE.MeshPhysicalMaterial({color:suit,roughness:.4,clearcoat:.7});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.42,6,14),suitMat);
+ torso.rotation.z=Math.PI/2;torso.position.y=.015;g.add(torso);
+ const hips=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.20,6,14),skinMat);
+ hips.rotation.z=Math.PI/2;hips.position.set(-.36,0,0);g.add(hips);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),skinMat);
+ head.position.set(.40,.075,0);g.add(head);
+ const capM=new THREE.Mesh(new THREE.SphereGeometry(.112,20,12,0,Math.PI*2,0,Math.PI*.55),
+  new THREE.MeshPhysicalMaterial({color:cap,roughness:.35,clearcoat:.8}));
+ capM.position.copy(head.position);capM.position.y+=.012;capM.rotation.z=-.5;g.add(capM);
+ const gog=new THREE.Mesh(new THREE.TorusGeometry(.085,.016,8,24),
+  new THREE.MeshBasicMaterial({color:0x111827}));
+ gog.position.set(.435,.085,0);gog.rotation.y=Math.PI/2;g.add(gog);
+ const arms=[],legs=[];
+ [-1,1].forEach(side=>{
+  const pivot=new THREE.Group();pivot.position.set(.26,.05,side*.15);g.add(pivot);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.038,.34,4,10),skinMat);
+  arm.position.y=.20;pivot.add(arm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),skinMat);
+  hand.position.y=.42;pivot.add(hand);arms.push(pivot);
+  const legPivot=new THREE.Group();legPivot.position.set(-.48,0,side*.07);g.add(legPivot);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.40,4,10),skinMat);
+  leg.rotation.z=Math.PI/2;leg.position.x=-.24;legPivot.add(leg);legs.push(legPivot);
+ });
+ const wakes=[];
+ for(let i=0;i<3;i++){const w=new THREE.Mesh(new THREE.TorusGeometry(.22,.012,6,36),
+  new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.5,depthWrite:false}));
+  w.rotation.x=Math.PI/2;w.position.y=.035;w.renderOrder=5;poolGroup.add(w);wakes.push(w)}
+ const splashN=36,splashPos=new Float32Array(splashN*3);
+ const splashGeo=new THREE.BufferGeometry();
+ splashGeo.setAttribute('position',new THREE.BufferAttribute(splashPos,3));
+ const splash=new THREE.Points(splashGeo,new THREE.PointsMaterial({color:0xe8fbff,size:.035,
+  transparent:true,opacity:.85,depthWrite:false}));
+ splash.renderOrder=6;poolGroup.add(splash);
+ const sw={g,arms,legs,wakes,splash,splashPos,lane,speed,phase,x:(Math.random()-.5)*3,dir:phase%2?1:-1};
+ swimmers.push(sw);return sw;
+}
+makeSwimmer(-.62,0xc68863,0x2563eb,0xfacc15,.52,0);
+makeSwimmer(0,0x8d5524,0xe11d48,0x22d3ee,.44,1);
+makeSwimmer(.62,0xf1c27d,0x0f766e,0xff7ad9,.60,2);
+function placePool(center,yaw,auto=false){
+ poolGroup.position.copy(center);poolGroup.position.y=Math.min(center.y,.05);
+ poolGroup.rotation.y=yaw;poolGroup.visible=true;poolOn=true;poolPlacedAt=performance.now();
+ arPlayGroup.visible=true;arPlayOn=true;
+ say(auto?'Pool detected. Synthetic swimmers are doing laps in your real pool, with wakes and splashes. POOL button moves or hides it.'
+         :'Pool placed where you are looking. People are swimming laps with wakes and splashes. Tap POOL again to hide it.',true);
+}
+function togglePool(){
+ if(poolOn){poolOn=false;poolGroup.visible=false;say('Pool swimmers off.',true);return}
+ const head=new THREE.Vector3(),dir=new THREE.Vector3();
+ camera.getWorldPosition(head);camera.getWorldDirection(dir);
+ let center=head.clone().add(dir.clone().multiplyScalar(4.4));center.y=roomBounds.floorY+.02;
+ if(arReticle.visible)center=arReticle.position.clone();
+ placePool(center,Math.atan2(-dir.x,-dir.z),false);
+}
+window.__poolScan=(ctx,W,H)=>{
+ if(poolOn||performance.now()-poolPlacedAt<20000)return;
+ try{
+  const px=ctx.getImageData(0,0,W,H).data;let hit=0,total=0,sx=0,sy=0,minX=1,maxX=0,minY=1,maxY=0;
+  for(let y=Math.floor(H*.28);y<H;y+=4)for(let x=0;x<W;x+=4){
+   const i=(y*W+x)*4,r=px[i],g=px[i+1],b=px[i+2];total++;
+   if(b>85&&g>105&&r<125&&g>r+22&&b>r+16){hit++;sx+=x/W;sy+=y/H;
+    minX=Math.min(minX,x/W);maxX=Math.max(maxX,x/W);minY=Math.min(minY,y/H);maxY=Math.max(maxY,y/H)}}
+  const frac=hit/Math.max(total,1),wide=maxX-minX,tall=maxY-minY;
+  if(frac>.20&&wide>.42&&tall>.16){
+   poolAutoCount++;
+   if(poolAutoCount>=3){
+    poolAutoCount=0;
+    const cx=sx/hit,cy=sy/hit,head=new THREE.Vector3(),hq=new THREE.Quaternion();
+    camera.getWorldPosition(head);camera.getWorldQuaternion(hq);
+    const dir=new THREE.Vector3(Math.tan((cx-.5)*1.25),Math.tan((.5-cy)*.95),-1).normalize().applyQuaternion(hq);
+    let center;
+    if(dir.y<-.07){const d=Math.min(9,(head.y-.02)/-dir.y);center=head.clone().add(dir.multiplyScalar(d))}
+    else center=head.clone().add(dir.multiplyScalar(4.4));
+    center.y=roomBounds.floorY+.02;
+    placePool(center,Math.atan2(-dir.x,-dir.z),true);
+   }
+  }else poolAutoCount=0;
+ }catch(e){}
+};
+function poolTick(dt,t){
+ if(!poolGroup.visible||!poolOn)return;
+ const water=poolGroup.getObjectByName('poolWater');
+ if(water)water.material.uniforms.t.value=t;
+ const ball=poolGroup.getObjectByName('beachBall');
+ if(ball){ball.position.y=.10+Math.sin(t*1.4)*.035;ball.rotation.y=t*.3;ball.rotation.z=Math.sin(t*.8)*.2}
+ for(const sw of swimmers){
+  sw.x+=sw.dir*sw.speed*dt;
+  if(sw.x>1.95){sw.x=1.95;sw.dir=-1}if(sw.x<-1.95){sw.x=-1.95;sw.dir=1}
+  const targetYaw=sw.dir>0?0:Math.PI;
+  let dy=targetYaw-sw.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  sw.g.rotation.y+=dy*Math.min(1,dt*2.2); // flip turn at the wall
+  sw.g.position.set(sw.x,.015+Math.sin(t*2.2+sw.phase)*.018,sw.lane);
+  sw.g.rotation.z=Math.sin(t*2.6+sw.phase)*.10; // body roll
+  const stroke=t*(3.4+sw.speed*2)+sw.phase*2;
+  sw.arms[0].rotation.z=stroke;sw.arms[1].rotation.z=stroke+Math.PI;
+  sw.legs[0].rotation.z=Math.sin(t*9+sw.phase)*.22;
+  sw.legs[1].rotation.z=Math.sin(t*9+sw.phase+Math.PI)*.22;
+  sw.wakes.forEach((w,i)=>{
+   const k=((t*.55+i/3+sw.phase*.13)%1);
+   const local=new THREE.Vector3(sw.x-sw.dir*(.55+k*1.1),.035,sw.lane);
+   w.position.copy(local);const sc=.7+k*2.4;w.scale.set(sc,sc*.62,1);
+   w.material.opacity=.42*(1-k);});
+  for(let i=0;i<36;i++){
+   const k=((t*1.7+i/36)%1),a=i*2.399;
+   sw.splashPos[i*3]=sw.x-sw.dir*(.75+Math.cos(a)*.16*k);
+   sw.splashPos[i*3+1]=.04+Math.sin(k*Math.PI)*(.10+((i*37)%10)*.012);
+   sw.splashPos[i*3+2]=sw.lane+Math.sin(a)*.16*k;
+  }
+  sw.splash.geometry.attributes.position.needsUpdate=true;
+ }
+}
+
 
 // --- Music visualizer: visualized music with options (bars / tunnel / galaxy / wave) ---
 let analyser=null,vizMode=0,vizTempo=1,vizHue=.75;
@@ -2109,6 +2291,7 @@ cockpitButton('👁 LIVE ID',0x22c55e,identifyFlow,'Labels in real time',['menu'
 cockpitButton('🎨 COLOR',0xf59e0b,()=>setColorize(!colorizeOn),'Room color',['menu','ar']);
 cockpitButton('🎷 MUSIC',0xa78bfa,toggleJazz,'Ambient jazz',['menu','ar']);
 cockpitButton('🐠 FISH',0x06b6d4,toggleFish,'Crazy Fish aquarium',['menu','ar']);
+cockpitButton('🏊 POOL',0x22d3ee,togglePool,'Swimmers in real pool',['menu','ar']);
 cockpitButton('🎵 MUSIC',0xec4899,()=>{menuOpen=false;setMode('music')},'Visualizer',['menu']);
 cockpitButton('VIZ ▶',0xa78bfa,()=>{vizMode=(vizMode+1)%VIZ_MODES.length;
  vizGroup.remove(vizLabel);const nl=textPanel('🎵 MUSIC',0xa78bfa,.8,VIZ_MODES[vizMode]+' · VIZ changes it');
@@ -2266,7 +2449,7 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
  blobShadow.material.opacity=THREE.MathUtils.clamp(.46-(plane.position.y+8)*.004,.06,.46);
  const bs=1+Math.max(0,plane.position.y)*.012;blobShadow.scale.set(bs,bs,1);
  beacon.material.color.setHex((t%1.1)<.12?0xff6655:0x7a150c);
- physicsTick(dt,t);fishTick(dt,t);
+ physicsTick(dt,t);fishTick(dt,t);poolTick(dt,t);
  navL.visible=navR.visible=(t%1.6)>.18;
  // Dynamic resolution: protect Quest 2 frame rate, step framebuffer down/up slowly
  dynRes.acc+=dt;dynRes.n++;
@@ -2389,6 +2572,8 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
    rig.position.lerp(desired,flight.cockpit?1:dt*2.2);rig.rotation.y=-flight.heading;
  } else if(renderer.xr.isPresenting){
    rig.position.set(0,0,0);rig.rotation.set(0,0,0);
+ } else if(previewPool&&!renderer.xr.isPresenting){
+   camera.position.set(0,2.1,1.4);camera.lookAt(0,0,-4.6);
  } else if(previewFish&&!renderer.xr.isPresenting){
    camera.position.set(0,1.65,1.9);camera.lookAt(0,1.15,-2.5);
  } else if(appMode==='tv'){
@@ -2608,7 +2793,8 @@ function qa5Tick(dt,t){
   tr.g.position.y+=tr.vs/60*dt/55;}
 }
 
+if(previewPool){arPlayGroup.visible=true;arPlayOn=true;world.visible=false;sky.visible=false;ground.visible=false;scene.background=new THREE.Color(0x0a2436);['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});placePool(new THREE.Vector3(0,0,-4.6),0,false);camera.position.set(0,2.0,1.2);camera.lookAt(0,0,-4.6)}
 if(previewFish){arPlayGroup.visible=true;arPlayOn=true;world.visible=false;sky.visible=false;ground.visible=false;scene.background=new THREE.Color(0x07304a);['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});dropFood(new THREE.Vector3(0,1.0,-2.2))}
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,physicsOrbs,spawnPhysicsOrb,physicsTick,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},get liveOn(){return liveOn},get liveScans(){return liveScans},get liveCount(){return liveTracks.size},startLiveIdentify,stopLiveIdentify,debugLive:(items)=>{liveOn=true;liveWanted=true;liveGroup.visible=true;roomPlanes.visible=true;return updateLiveDetections(items,416,312)},liveGroup,liveTracks,CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,fishes,aquariumGroup,toggleFish,dropFood,foodPellets,get fishOn(){return fishOn},get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,physicsOrbs,spawnPhysicsOrb,physicsTick,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},get liveOn(){return liveOn},get liveScans(){return liveScans},get liveCount(){return liveTracks.size},startLiveIdentify,stopLiveIdentify,debugLive:(items)=>{liveOn=true;liveWanted=true;liveGroup.visible=true;roomPlanes.visible=true;return updateLiveDetections(items,416,312)},liveGroup,liveTracks,CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,fishes,aquariumGroup,toggleFish,dropFood,foodPellets,get fishOn(){return fishOn},poolGroup,swimmers,togglePool,placePool,poolTick,get poolOn(){return poolOn},roomBounds,get depthSensingOn(){return depthSensingOn},get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
