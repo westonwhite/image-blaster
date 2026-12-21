@@ -38,7 +38,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Red EXIT button is in front of you in VR. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake. Colorize adds a color overlay, tinted room labels, and colored object tags over grayscale passthrough. Quest 2 cameras themselves are black-and-white, so true camera color is not possible in the browser. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Red EXIT is in the button bar that follows you in AR and VR, with PLANES, TV, IDENTIFY, and COLOR. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize adds a color overlay, tinted room labels, and colored object tags over grayscale passthrough. Quest 2 cameras themselves are black-and-white, so true camera color is not possible in the browser. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -468,9 +468,9 @@ async function selectPlane(a){
     <a target="_blank" href="https://globe.adsbexchange.com/?icao=${a.hex}">Track live</a></span>`;
    new THREE.TextureLoader().load(ph.thumbnail_large.src,tex=>{
     tex.colorSpace=THREE.SRGBColorSpace;
-    const panel=new THREE.Mesh(new THREE.PlaneGeometry(7,4.7),
+    const panel=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.4),
      new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,depthTest:false}));
-    panel.position.set(0,4.5,-12);panel.renderOrder=25;panel.userData.action=()=>window.open(ph.link,'_blank');
+    panel.position.set(0,2.3,-6);panel.renderOrder=25;panel.userData.action=()=>window.open(ph.link,'_blank');
     skyGroup.add(panel);skyPick.push(panel);
     setTimeout(()=>{skyGroup.remove(panel);skyPick=skyPick.filter(x=>x!==panel)},45000);
    });
@@ -492,12 +492,12 @@ async function refreshSky(){
   const type=a.desc||TYPE_NAMES[a.t]||a.t||'Airplane';
   const name=a.flight||a.r||a.hex;
   const elev=Math.atan2(Math.max(a.alt,500)/6076,Math.max(a.dist,1));
-  const az=a.bearing*Math.PI/180,R=55;
+  const az=a.bearing*Math.PI/180,R=34;
   const g=miniPlane(a.dist<10?0xfacc15:0xffffff);
   g.position.set(Math.sin(az)*Math.cos(elev)*R,Math.sin(elev)*R+1.6,-Math.cos(az)*Math.cos(elev)*R);
   g.rotation.y=-(a.track||0)*Math.PI/180;g.scale.setScalar(a.dist<10?1.6:1.1);
   g.userData.skyPlane=true;skyGroup.add(g);
-  const label=textPanel(`${name} ${a.t}`,a.dist<10?0xfacc15:0x38bdf8,.62,
+  const label=textPanel(`${name} ${a.t}`,a.dist<10?0xfacc15:0x38bdf8,1.35,
    `${Math.round(a.dist)}nm ${compass(a.bearing)} · ${Math.round(a.alt/100)*100}ft · hdg ${Math.round(a.track||0)}°`);
   label.position.copy(g.position);label.position.y+=1.5;label.lookAt(0,1.6,0);
   label.userData.skyPlane=true;label.userData.action=()=>selectPlane(a);
@@ -603,26 +603,37 @@ function addUiButton(text,x,y,z,color,action,sub=''){
  const b=textPanel(text,color,.82,sub);b.position.set(x,y,z);b.userData.action=action;
  world.add(b);uiButtons.push(b);return b;
 }
-addUiButton('◀ TV',-6.4,-.7,-14,0x38bdf8,()=>{tvOffset=(tvOffset-1+CHANNELS.length)%CHANNELS.length;layoutChannels();say('TV channels scrolled back.')});
-addUiButton('TV ▶',6.4,-.7,-14,0x38bdf8,()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels();say('TV channels scrolled forward.')});
-addUiButton('Stop TV',0,-.7,-14,0xf43f5e,stopTv);
-addUiButton('Autopilot',-6.4,6.8,-14,0xf59e0b,()=>$('autoBtn').click());
-addUiButton('Cockpit / chase',0,6.8,-14,0xa78bfa,()=>$('camModeBtn').click());
-addUiButton('Reset flight',6.4,6.8,-14,0x22c55e,resetFlight);
-addUiButton('✈ Real planes',0,9.2,-14,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
-// Cockpit buttons travel with you in VR/AR so Exit/Gear are always reachable
-const cockpitUi=new THREE.Group();cockpitUi.position.set(0,.55,-2.6);rig.add(cockpitUi);
-function cockpitButton(text,x,color,action,sub=''){
- const b=textPanel(text,color,.52,sub);b.position.set(x,0,0);b.userData.action=action;
- cockpitUi.add(b);uiButtons.push(b);return b;
+addUiButton('◀ TV',-6.4,2.8,-23,0x38bdf8,()=>{tvOffset=(tvOffset-1+CHANNELS.length)%CHANNELS.length;layoutChannels();say('TV channels scrolled back.')});
+addUiButton('TV ▶',6.4,2.8,-23,0x38bdf8,()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels();say('TV channels scrolled forward.')});
+addUiButton('Stop TV',0,2.8,-23,0xf43f5e,stopTv);
+addUiButton('Autopilot',-6.4,4.6,-23,0xf59e0b,()=>$('autoBtn').click());
+addUiButton('Cockpit / chase',0,4.6,-23,0xa78bfa,()=>$('camModeBtn').click());
+addUiButton('Reset flight',6.4,4.6,-23,0x22c55e,resetFlight);
+addUiButton('✈ Real planes',0,6.4,-23,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
+// AR/VR HUD: scene-anchored bar that follows your headset (see updateHud in loop).
+// Panels are small and spaced apart with larger invisible hit proxies, because the old
+// .52-scale panels were 2.5m wide, overlapped each other, and sat at knee height in AR,
+// so rays hit the wrong button or none at all while TV channels (in view) worked.
+const cockpitUi=new THREE.Group();cockpitUi.position.set(0,1,-2.3);scene.add(cockpitUi);
+const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+function addHitProxy(parent,mesh,w,h){
+ const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hitMat);
+ hit.position.copy(mesh.position);hit.position.z+=.01;hit.rotation.copy(mesh.rotation);
+ hit.userData.action=mesh.userData.action;hit.userData.label=mesh.userData.label;
+ hit.userData.isHitProxy=true;hit.renderOrder=21;parent.add(hit);uiButtons.push(hit);return hit;
 }
-cockpitButton('EXIT',-.95,0xdc2626,exitFlight,'Leave flight sim');
-cockpitButton('GEAR',-.32,0xf59e0b,toggleGear,'Up / down');
-cockpitButton('CAMERA',.32,0xa78bfa,()=>$('camModeBtn').click(),'Cockpit / chase');
-cockpitButton('RESET',.95,0x22c55e,resetFlight,'Tarpon Springs');
-cockpitButton('👁 IDENTIFY',-.62,0x22c55e,()=>{showTab('ai');$('snapBtn').click()},'What do I see?');
-cockpitButton('🎨 COLOR',.62,0xf59e0b,()=>setColorize(!colorizeOn),'Colorize B/W');
-uiButtons.slice(-2).forEach(b=>b.position.y=-.42);
+function cockpitButton(text,x,y,color,action,sub='',scale=.17){
+ const b=textPanel(text,color,scale,sub);b.position.set(x,y,0);b.userData.action=action;b.renderOrder=22;
+ cockpitUi.add(b);uiButtons.push(b);addHitProxy(cockpitUi,b,.92,.5);return b;
+}
+cockpitButton('EXIT',-1.35,.22,0xdc2626,exitFlight,'Leave AR / flight',.2);
+cockpitButton('✈ PLANES',-.45,.22,0x38bdf8,()=>startSky(true),'Real sky');
+cockpitButton('TV ▶',.45,.22,0x38bdf8,()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels();say('TV channels scrolled forward.')},'Scroll channels');
+cockpitButton('STOP TV',1.35,.22,0xf43f5e,stopTv,'Audio off');
+cockpitButton('👁 IDENTIFY',-1.35,-.3,0x22c55e,()=>{showTab('ai');$('snapBtn').click()},'What do I see?');
+cockpitButton('🎨 COLOR',-.45,-.3,0xf59e0b,()=>setColorize(!colorizeOn),'Colorize B/W');
+cockpitButton('GEAR',.45,-.3,0xf59e0b,toggleGear,'Up / down');
+cockpitButton('RESET',1.35,-.3,0x22c55e,resetFlight,'Tarpon Springs');
 function pickTargets(){return [...channelMeshes,...uiButtons,screen,...skyPick]}
 function controllerRay(c){
  const m=new THREE.Matrix4().identity().extractRotation(c.matrixWorld);
@@ -630,16 +641,27 @@ function controllerRay(c){
  raycaster.ray.direction.set(0,0,-1).applyMatrix4(m);
  return raycaster.intersectObjects(pickTargets(),false);
 }
-let lastPress=0;
+let lastPress=0,lastPressObj=null;
 function pressObject(o){
- const now=performance.now();if(now-lastPress<250)return;lastPress=now;
+ const now=performance.now();
+ if(now-lastPress<300||(o===lastPressObj&&now-lastPress<900))return;
+ lastPress=now;lastPressObj=o;
  if(o.userData.action){o.userData.action();return}
  if(o===screen&&currentChannel>=0)say('Playing '+CHANNELS[currentChannel][0],true);
 }
+const gazeRaycaster=new THREE.Raycaster();gazeRaycaster.camera=camera;
+function gazeHits(){
+ const origin=new THREE.Vector3(),dir=new THREE.Vector3();
+ camera.getWorldPosition(origin);camera.getWorldDirection(dir);
+ gazeRaycaster.ray.origin.copy(origin);gazeRaycaster.ray.direction.copy(dir);
+ return gazeRaycaster.intersectObjects(pickTargets(),false);
+}
 function onSelect(e){
+ // Controller ray first; if it misses (common in AR), fall back to where you are looking.
  const hits=controllerRay(e.target);
  if(hits.length)pressObject(hits[0].object);
- else say('Point the blue ray at a channel or button, then pull the trigger.');
+ else{const g=gazeHits();if(g.length)pressObject(g[0].object);
+  else say('Point the blue ray or look straight at a button, then pull the trigger. Red EXIT is in the bar in front of you.');}
 }
 const controllerLines=[];
 for(let i=0;i<2;i++){
@@ -648,8 +670,10 @@ for(let i=0;i<2;i++){
  c.addEventListener('selectstart',onSelect);
  c.addEventListener('select',onSelect);
  c.addEventListener('squeezestart',e=>{
-   // Grip is throttle in flight; if the ray is on a button, grip also presses it.
-   const hits=controllerRay(e.target);if(hits.length)pressObject(hits[0].object);
+   // Grip presses a button under the ray or gaze; otherwise it is throttle in flight.
+   const hits=controllerRay(e.target);
+   if(hits.length)pressObject(hits[0].object);
+   else{const g=gazeHits();if(g.length)pressObject(g[0].object)}
  });
  const line=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,30),
   new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.8,depthTest:false}));
@@ -659,8 +683,17 @@ for(let i=0;i<2;i++){
  dot.position.z=-2;dot.renderOrder=31;c.add(dot);
  controllerLines.push({c,line,dot});rig.add(c);
 }
+let gazeTarget=null,gazeSince=0;
 function updateHover(){
  let hovered=new Set();
+ const g=gazeHits();
+ if(g.length){
+  hovered.add(g[0].object);
+  const o=g[0].object,isHud=o.parent===cockpitUi;
+  if(isHud&&o!==gazeTarget){gazeTarget=o;gazeSince=performance.now()}
+  else if(isHud&&performance.now()-gazeSince>1400){pressObject(o);gazeSince=performance.now()+60000}
+  if(!isHud)gazeTarget=null;
+ }else gazeTarget=null;
  for(const {c,line,dot} of controllerLines){
   if(!renderer.xr.isPresenting)break;
   const hits=controllerRay(c);
@@ -777,7 +810,18 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
  $('spd').textContent=Math.round(flight.speed);$('alt').textContent=Math.round((plane.position.y+8)*55);
  $('hdg').textContent=String(Math.round(((flight.heading*180/Math.PI)%360+360)%360)).padStart(3,'0');
  $('thr').textContent=Math.round(flight.throttle*100);$('gear').textContent=flight.gear>.95?'DOWN':flight.gear<.05?'UP':'MOVING';}
- cockpitUi.visible=renderer.xr.isPresenting;if(renderer.xr.isPresenting&&frameNo%3===0)updateHover();renderer.render(scene,camera)});
-window.__quest={flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,layoutChannels,get tvOffset(){return tvOffset},CHANNELS};
+ cockpitUi.visible=renderer.xr.isPresenting;
+ if(renderer.xr.isPresenting){
+  const cp=new THREE.Vector3(),cd=new THREE.Vector3();
+  camera.getWorldPosition(cp);camera.getWorldDirection(cd);cd.y=0;
+  if(cd.lengthSq()>.001){cd.normalize();
+   const target=cp.clone().addScaledVector(cd,2.3);target.y=cp.y-.68;
+   cockpitUi.position.lerp(target,.22);
+   cockpitUi.rotation.y=Math.atan2(-cd.x,-cd.z);
+  }
+  if(frameNo%2===0)updateHover();
+ }
+ renderer.render(scene,camera)});
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,startSky,layoutChannels,get tvOffset(){return tvOffset},CHANNELS};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
