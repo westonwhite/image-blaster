@@ -35,10 +35,10 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="camBtn">AI camera scan</button>
 <button id="nearBtn">What is near me?</button>
 <button id="skyBtn">✈ AR sky: real planes</button>
-<button id="voiceBtn">🎙 Voice commands</button>
+<button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Red EXIT button is in front of you in VR. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Red EXIT button is in front of you in VR. Point at a 3D button and pull trigger to press it. Desktop: WASD, Shift throttle, Space brake. Colorize adds a color overlay, tinted room labels, and colored object tags over grayscale passthrough. Quest 2 cameras themselves are black-and-white, so true camera color is not possible in the browser. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -53,7 +53,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 </div>
 <div id="tab-ai" hidden>
 <h2>AI vicinity</h2>
-<video id="cam" autoplay playsinline muted></video>
+<div style="position:relative"><video id="cam" autoplay playsinline muted></video><canvas id="camBox" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></div><div id="aiStatus" class="card"><b>Detector</b><span>Tap AI camera scan. Model loads once, then Identify is fast.</span></div>
 <div><button id="snapBtn" class="primary">Identify what I see</button><label class="card" style="display:block;cursor:pointer">Upload a photo instead<input id="photo" type="file" accept="image/*" hidden></label></div>
 <div class="list" id="aiList"><div class="card"><b>On-device AI</b><span>Object detection runs in this page. No key to manage and no photo is uploaded by this page.</span></div></div>
 </div>
@@ -292,6 +292,43 @@ function playChannel(i){
  .catch(()=>say('Tap '+name+' again to allow audio playback.'));
 }
 
+// Colorize + room-scale: colored overlay/labels over grayscale Quest 2 passthrough.
+// Honest limit: Quest 2 passthrough cameras are black-and-white; this re-adds color as
+// 3D tint, glow panels, floor grid, and colored AI tags, not true camera color.
+const colorGroup=new THREE.Group();colorGroup.visible=false;scene.add(colorGroup);
+{
+ const wash=new THREE.Mesh(new THREE.SphereGeometry(30,18,12),
+  new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.10,side:THREE.BackSide,depthWrite:false}));
+ wash.position.y=2;colorGroup.add(wash);
+ const grid=new THREE.GridHelper(8,16,0x22c55e,0x0ea5e9);
+ grid.material.transparent=true;grid.material.opacity=.55;grid.position.y=.02;colorGroup.add(grid);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.035,8,64),
+  new THREE.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.85}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.04;colorGroup.add(ring);
+ [['COLORIZE ON',0xf59e0b,0,2.5,-3.4,'Color overlay over B/W passthrough'],
+  ['Walk around me',0x22c55e,-2.4,1.5,-2.6,'Room-scale AR'],
+  ['TV + AI labels',0x38bdf8,2.4,1.5,-2.6,'Point + trigger'],
+  ['Real planes in sky',0xa78bfa,0,3.1,-4.2,'Look up']].forEach(([t,c,x,y,z,sub])=>{
+   const l=textPanel(t,c,.62,sub);l.position.set(x,y,z);l.lookAt(0,1.6,0);colorGroup.add(l)});
+ // soft colored light panels around room edges
+ [[-3,1.4,-2,0x22c55e],[3,1.4,-2,0xf97316],[-3,1.4,2,0x38bdf8],[3,1.4,2,0xa78bfa]].forEach(([x,y,z,c])=>{
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.4),
+   new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+  panel.position.set(x,y,z);panel.lookAt(0,1.4,0);colorGroup.add(panel)});
+}
+let colorizeOn=false,roomScaleOn=false;
+function setColorize(on){
+ colorizeOn=on;colorGroup.visible=on;
+ say(on?'Colorize on. Color overlay, floor grid, and colored labels are over the black-and-white passthrough. Quest 2 cameras are grayscale, so this is added 3D color, not true camera color.'
+       :'Colorize off. Plain passthrough.',true);
+}
+$('colorBtn').onclick=()=>setColorize(!colorizeOn);
+$('roomBtn').onclick=()=>{
+ roomScaleOn=!roomScaleOn;colorGroup.visible=roomScaleOn||colorizeOn;
+ if(roomScaleOn){world.scale.setScalar(.32);world.position.set(0,-.4,4.5);setColorize(true);
+  say('Room-scale walk on. Enter AR passthrough, clear a safe area, then physically walk around the TV wall, labels, and Comanche. The floor grid marks your play area.',true)}
+ else{world.scale.setScalar(1);world.position.set(0,0,0);say('Room-scale walk off. World back to full size.',true)}
+};
 // AI vicinity
 let detector=null,stream=null,aiLabels=[],detectorLoading=null;
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('script failed '+src));document.head.append(sc)})}
@@ -299,12 +336,12 @@ async function loadDetector(){
  if(detector)return detector;
  if(detectorLoading)return detectorLoading;
  detectorLoading=(async()=>{
-  say('Loading lightweight object detection for Quest 2…');
+  say('Loading lightweight object detection for Quest 2…');$('aiStatus').innerHTML='<b>Loading detector…</b><span>First load only. Keep the page open; this should not freeze the world.</span>';
   if(!window.tf)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
   if(!window.cocoSsd)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
   try{await tf.setBackend('webgl')}catch(e){try{await tf.setBackend('cpu')}catch(_){}}
   await tf.ready();
-  detector=await cocoSsd.load({base:'lite_mobilenet_v2'});
+  detector=await cocoSsd.load({base:'lite_mobilenet_v2'});$('aiStatus').innerHTML='<b>Detector ready</b><span>Tap Identify what I see.</span>';
   say('AI detector ready. Point your head at the room and tap Identify what I see.');
   return detector;
  })().catch(e=>{detectorLoading=null;throw e});
@@ -335,7 +372,13 @@ async function identify(source,label='photo'){
   const d=await loadDetector();say('AI is looking at the '+label+'…');
   const raw=await Promise.race([d.detect(source,12,.32),
    new Promise((_,rej)=>setTimeout(()=>rej(new Error('detector timed out after 45 seconds')),45000))]);
-  const out=raw.map(x=>({label:x.class,score:x.score})).sort((a,b)=>b.score-a.score);
+  const out=raw.map(x=>({label:x.class,score:x.score,bbox:x.bbox})).sort((a,b)=>b.score-a.score);
+  const bc=$('camBox'),bx=bc.getContext('2d');bc.width=source.width||416;bc.height=source.height||312;bx.clearRect(0,0,bc.width,bc.height);
+  bx.lineWidth=3;bx.font='bold 16px system-ui';
+  out.slice(0,10).forEach(it=>{if(!it.bbox)return;const [x,y,w,h]=it.bbox;
+   bx.strokeStyle='#22c55e';bx.strokeRect(x,y,w,h);bx.fillStyle='#22c55e';
+   bx.fillText(it.label+' '+Math.round(it.score*100)+'%',x+3,Math.max(16,y-4))});
+  $('aiStatus').innerHTML='<b>Detector ready</b><span>'+out.length+' objects found. Boxes are drawn on the camera preview and labels float in AR.</span>';
   showAi(out,'I can see');
  }catch(e){say('Object detection failed: '+(e.message||e)+'. Check Wi-Fi, reload westonwhite.github.io/q, then AI camera scan again. Photo upload uses the same detector.',true)}
 }
@@ -343,7 +386,7 @@ $('snapBtn').onclick=async()=>{
  if(!stream&&!await startCamera())return;
  const v=$('cam');
  if(!v.videoWidth){say('Camera frame is not ready yet. Wait two seconds and tap Identify again. If the preview stays black, re-allow Headset cameras.',true);return}
- const scale=Math.min(1,640/v.videoWidth);
+ const scale=Math.min(1,416/v.videoWidth);
  const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
  const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
  const px=x.getImageData(0,0,Math.min(32,c.width),Math.min(32,c.height)).data;
@@ -546,7 +589,7 @@ $('exitBtn').onclick=exitFlight;
 async function enter(mode){try{const session=await navigator.xr.requestSession(mode,{
  optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking']});
  sky.visible=mode!=='immersive-ar';ground.visible=mode!=='immersive-ar';
- world.scale.setScalar(mode==='immersive-ar'?.5:1);world.position.set(0,mode==='immersive-ar'?-.5:0,mode==='immersive-ar'?7:0);
+ world.scale.setScalar(mode==='immersive-ar'?(roomScaleOn?.32:.5):1);world.position.set(0,mode==='immersive-ar'?-.5:0,mode==='immersive-ar'?(roomScaleOn?4.5:7):0);if(mode==='immersive-ar')setColorize(true);
  if(mode==='immersive-ar'){rig.position.set(0,0,0);say('AR passthrough on. Your real room is behind the TV, AI labels, phone panel, and flight world.',true)}
  else say('Flight sim VR on. You are flying the Comanche over Florida.',true);
  session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0)});
@@ -577,6 +620,9 @@ cockpitButton('EXIT',-.95,0xdc2626,exitFlight,'Leave flight sim');
 cockpitButton('GEAR',-.32,0xf59e0b,toggleGear,'Up / down');
 cockpitButton('CAMERA',.32,0xa78bfa,()=>$('camModeBtn').click(),'Cockpit / chase');
 cockpitButton('RESET',.95,0x22c55e,resetFlight,'Tarpon Springs');
+cockpitButton('👁 IDENTIFY',-.62,0x22c55e,()=>{showTab('ai');$('snapBtn').click()},'What do I see?');
+cockpitButton('🎨 COLOR',.62,0xf59e0b,()=>setColorize(!colorizeOn),'Colorize B/W');
+uiButtons.slice(-2).forEach(b=>b.position.y=-.42);
 function pickTargets(){return [...channelMeshes,...uiButtons,screen,...skyPick]}
 function controllerRay(c){
  const m=new THREE.Matrix4().identity().extractRotation(c.matrixWorld);
