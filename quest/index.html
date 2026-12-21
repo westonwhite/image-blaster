@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA7 Stable Menu Real Planes · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA8 Live Identify Pretty Room · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -39,7 +39,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. IDENTIFY leaves AR for a moment because Quest Browser only gives the headset camera outside AR, scans automatically, then you tap Enter AR to go back. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. LIVE ID keeps scanning about every second and populates labels, color boxes, and glow rings on fixtures in real time. Start it once outside AR so Headset cameras permission is granted, then Enter AR and it keeps running if Quest Browser keeps the camera stream alive; if the stream freezes in AR, detected floor/wall/table/couch/door/window surfaces still label and colorize live, and last object labels stay anchored for a few seconds. Quest 2 passthrough is grayscale and the browser cannot recolor those pixels, so color is added as translucent geometry over the real fixture. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -55,7 +55,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="tab-ai" hidden>
 <h2>AI vicinity</h2>
 <div style="position:relative"><video id="cam" autoplay playsinline muted></video><canvas id="camBox" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></div><div id="aiStatus" class="card"><b>Detector</b><span>Tap AI camera scan. Model loads once, then Identify is fast.</span></div>
-<div><button id="snapBtn" class="primary">Identify what I see</button><label class="card" style="display:block;cursor:pointer">Upload a photo instead<input id="photo" type="file" accept="image/*" hidden></label></div>
+<div><button id="snapBtn" class="primary">Live identify: labels in my room</button><label class="card" style="display:block;cursor:pointer">Upload a photo instead<input id="photo" type="file" accept="image/*" hidden></label></div>
 <div class="list" id="aiList"><div class="card"><b>On-device AI</b><span>Object detection runs in this page. No key to manage and no photo is uploaded by this page.</span></div></div>
 </div>
 <div id="tab-phone" hidden>
@@ -92,7 +92,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA7 Stable Menu Real Planes Dec 21 2026';
+const BUILD='QA8 Live Identify Pretty Room Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -935,17 +935,18 @@ const colorGroup=new THREE.Group();colorGroup.visible=false;scene.add(colorGroup
   panel.position.set(x,y,z);panel.lookAt(0,1.4,0);colorGroup.add(panel)});
 }
 let colorizeOn=false,roomScaleOn=false,planesSeen=0,colorizeWarned=false,colorizeAt=0;
+let liveOn=false,liveWanted=false,liveBusy=false,liveFrozenWarned=false,liveScans=0,liveLastCount=0;
 const roomPlanes=new THREE.Group();scene.add(roomPlanes);
 const planeMeshes=new Map();
 function setColorize(on,quiet=false){
- colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on;if(window.__setArPlay)window.__setArPlay(on);
+ colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on||liveOn;if(window.__setArPlay)window.__setArPlay(on);
  if(on){colorizeAt=performance.now();colorizeWarned=false}
  if(!quiet)say(on?'Colorize on. Floors, walls, and tables the headset detects get surface color. If the headset reports no surfaces in a few seconds, I will say so plainly instead of faking it. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels.'
        :'Colorize off. Plain passthrough.',true);
 }
 const SEMANTIC_COLORS={floor:0xb45309,wall:0x7c9fc4,ceiling:0xe2e8f0,table:0x92400e,couch:0x0f766e,bed:0x60a5fa,door:0xa16207,window:0x38bdf8};
 function updateRoomPlanes(frame){
- if(!colorizeOn)return;
+ if(!colorizeOn&&!liveOn)return;
  if(renderer.xr.isPresenting&&!colorizeWarned&&performance.now()-colorizeAt>6000&&planesSeen===0){
   colorizeWarned=true;
   say('Honest check: the headset has reported no detected floors or walls yet, so Colorize can only show its overlay grid right now, not real surface color. Look slowly around the room so it can map surfaces, and keep spatial data allowed. If nothing appears, plane detection is not available in this session.',true);
@@ -997,8 +998,8 @@ async function loadDetector(){
   if(!window.cocoSsd)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
   try{await tf.setBackend('webgl')}catch(e){try{await tf.setBackend('cpu')}catch(_){}}
   await tf.ready();
-  detector=await cocoSsd.load({base:'lite_mobilenet_v2'});$('aiStatus').innerHTML='<b>Detector ready</b><span>Tap Identify what I see.</span>';
-  say('AI detector ready. Point your head at the room and tap Identify what I see.');
+  detector=await cocoSsd.load({base:'lite_mobilenet_v2'});$('aiStatus').innerHTML='<b>Detector ready</b><span>Tap Live identify: labels in my room.</span>';
+  say('AI detector ready. Point your head at the room and tap Live identify: labels in my room.');
   return detector;
  })().catch(e=>{detectorLoading=null;throw e});
  return detectorLoading;
@@ -1009,7 +1010,7 @@ async function startCamera(){
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}},audio:false});
   const v=$('cam');v.srcObject=stream;await v.play();
   await new Promise(r=>{if(v.videoWidth)return r();v.onloadedmetadata=r;setTimeout(r,2500)});
-  say('Camera is on ('+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+'). Point your head at the room, then tap Identify what I see. If it is black, tick Headset cameras in the permission dialog.');
+  say('Camera is on ('+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+'). Point your head at the room, then tap Live identify: labels in my room. If it is black, tick Headset cameras in the permission dialog.');
   loadDetector().catch(()=>{});
   return true;
  }catch(e){say('Camera did not start: '+(e.name||e.message||e)+'. In Quest Browser allow Headset cameras, not only Virtual cameras. Upload a photo still works.');return false}
@@ -1043,30 +1044,165 @@ async function identify(source,label='photo'){
   showAi(out,'I can see');
  }catch(e){say('Object detection failed: '+(e.message||e)+'. Check Wi-Fi, reload westonwhite.github.io/q, then AI camera scan again. Photo upload uses the same detector.',true)}
 }
-async function identifyFlow(){
- showTab('ai');
- if(renderer.xr.isPresenting){
-  say('Identify needs the headset camera, which Quest Browser only gives outside AR. Leaving AR, opening the camera, and scanning automatically. Tap Enter AR passthrough to go back in.',true);
-  if(xrSession){try{await xrSession.end()}catch(e){}}
-  await new Promise(r=>setTimeout(r,700));
- }
- if((!stream||!stream.active)&&!await startCamera()){say('Camera did not start, so Identify cannot scan. Allow Headset cameras, then tap AI camera scan. Tap Enter AR passthrough when you want back in AR.',true);return}
- await new Promise(r=>setTimeout(r,900));
- $('snapBtn').click();
- setTimeout(()=>say('Scan done or still working above. Tap Enter AR passthrough to go back into your room.',true),12000);
+
+// --- QA8 LIVE IDENTIFY: continuous labels/color on real fixtures ---
+// Honest Quest 2 limit: WebXR passthrough pixels are not readable inside immersive AR.
+// So we pre-acquire the headset camera via getUserMedia (Headset cameras permission)
+// BEFORE entering AR and keep scanning ~1/sec; if Quest Browser keeps that stream
+// alive in AR, labels populate in real time on what Weston is looking at. If the
+// stream freezes in AR, live semantic plane labels (floor/wall/table/couch/door/
+// window) still populate from plane-detection, and last object labels stay anchored
+// briefly instead of vanishing. Color is translucent geometry over the fixture,
+// because grayscale passthrough pixels themselves cannot be recolored by the page.
+const liveGroup=new THREE.Group();liveGroup.visible=false;scene.add(liveGroup);
+const liveTracks=new Map();
+const PRETTY={tv:'TV',couch:'Couch',chair:'Chair','dining table':'Table',bed:'Bed','potted plant':'Plant',clock:'Clock',refrigerator:'Fridge',oven:'Oven',sink:'Sink',toilet:'Toilet',laptop:'Laptop',person:'Person',dog:'Dog',cat:'Cat',bottle:'Bottle',cup:'Cup',book:'Book',bicycle:'Bike',car:'Car'};
+function disposeLiveTrack(tr){
+ liveGroup.remove(tr.g);
+ tr.g.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
 }
-$('snapBtn').onclick=async()=>{
- if((!stream||!stream.active)&&!await startCamera())return;
- const v=$('cam');
- if(!v.videoWidth){say('Camera frame is not ready yet. Wait two seconds and tap Identify again. If the preview stays black, re-allow Headset cameras.',true);return}
- const scale=Math.min(1,416/v.videoWidth);
- const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
- const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
- const px=x.getImageData(0,0,c.width,c.height).data;
- let bright=0,samples=0;for(let i=0;i<px.length;i+=4*97){bright+=px[i]+px[i+1]+px[i+2];samples++}
- if(bright/samples<18){say('That camera frame is nearly black. Tick Headset cameras in the Quest permission dialog, not only Virtual cameras, then scan again.',true);return}
- identify(c,'headset camera snapshot');
-};
+function makeLiveTrack(it){
+ const col=OBJECT_COLORS[it.label]||0x22c55e;
+ const g=new THREE.Group();g.renderOrder=25;
+ const fill=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+ fill.renderOrder=23;g.add(fill);
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),
+  new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.95,depthTest:false}));
+ edge.renderOrder=26;g.add(edge);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.012,8,48),
+  new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthTest:false}));
+ ring.renderOrder=26;g.add(ring);
+ const name=PRETTY[it.label]||it.label;
+ const lab=textPanel(name,col,.13,Math.round(it.score*100)+'% · live');
+ lab.renderOrder=27;g.add(lab);
+ // sparkle halo: pretty points around the fixture
+ const n=26,pos=new Float32Array(n*3);
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos[i*3]=Math.cos(a)*.55;pos[i*3+1]=Math.sin(a)*.55;pos[i*3+2]=.02}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const spark=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:.022,transparent:true,opacity:.55,depthTest:false}));
+ spark.renderOrder=26;g.add(spark);
+ liveGroup.add(g);
+ return{g,fill,edge,ring,lab,spark,target:new THREE.Vector3(),quat:new THREE.Quaternion(),
+  w:1,h:1,lastSeen:performance.now(),score:it.score,label:it.label,born:performance.now()};
+}
+function updateLiveDetections(items,W,H){
+ const headPos=new THREE.Vector3(),headQuat=new THREE.Quaternion();
+ camera.getWorldPosition(headPos);camera.getWorldQuaternion(headQuat);
+ const seen=new Set();
+ items.filter(x=>x.score>=.34&&x.bbox).slice(0,8).forEach(it=>{
+  const[x,y,w,h]=it.bbox,cx=(x+w/2)/W,cy=(y+h/2)/H;
+  const key=it.label+'@'+Math.round(cx*4)+','+Math.round(cy*4);
+  seen.add(key);
+  let tr=liveTracks.get(key);if(!tr){tr=makeLiveTrack(it);liveTracks.set(key,tr);
+   tr.g.position.copy(headPos).add(new THREE.Vector3(0,0,-2.4).applyQuaternion(headQuat));}
+  const area=(w*h)/(W*H);
+  const dist=THREE.MathUtils.clamp(3.3-area*3.2,1.7,3.4);
+  const dir=new THREE.Vector3(Math.tan((cx-.5)*1.25),Math.tan((.5-cy)*.95),-1).normalize().applyQuaternion(headQuat);
+  tr.target.copy(headPos).add(dir.multiplyScalar(dist));
+  tr.quat.copy(headQuat);tr.score=it.score;tr.lastSeen=performance.now();
+  tr.w=THREE.MathUtils.clamp(w/W*dist*1.55,.38,1.9);
+  tr.h=THREE.MathUtils.clamp(h/H*dist*1.25,.34,1.7);
+ });
+ liveLastCount=seen.size;
+ return seen.size;
+}
+function liveTick(dt,t){
+ if(!liveGroup.visible)return;
+ const now=performance.now();
+ for(const[key,tr]of liveTracks){
+  const age=now-tr.lastSeen;
+  if(age>7000){disposeLiveTrack(tr);liveTracks.delete(key);continue}
+  const k=Math.min(1,dt*5);
+  tr.g.position.lerp(tr.target,k);
+  tr.g.quaternion.slerp(tr.quat,k);
+  tr.fill.scale.set(tr.w,tr.h,1);tr.edge.scale.set(tr.w,tr.h,1);
+  tr.ring.scale.set(tr.w*1.08,tr.h*1.08,1);
+  tr.ring.rotation.z=t*.7;
+  tr.spark.scale.set(tr.w,tr.h,1);tr.spark.rotation.z=-t*.45;
+  tr.lab.position.set(0,tr.h/2+.20,.03);
+  const fade=age<4500?1:Math.max(0,1-(age-4500)/2500);
+  const pulse=.82+.18*Math.sin(t*3.2+tr.born*.001);
+  tr.fill.material.opacity=.13*fade*pulse;
+  tr.edge.material.opacity=.95*fade;
+  tr.ring.material.opacity=.70*fade*pulse;
+  tr.spark.material.opacity=.5*fade;
+  if(tr.lab.material)tr.lab.material.opacity=fade;
+ }
+ // semantic surfaces breathe gently so the room feels alive, not static paint
+ for(const mesh of planeMeshes.values()){
+  if(mesh.visible&&mesh.material)mesh.material.opacity=.26+.08*Math.sin(t*1.7+mesh.position.x);
+ }
+}
+async function liveLoop(){
+ if(liveBusy)return;liveBusy=true;
+ const c=document.createElement('canvas');
+ while(liveOn){
+  try{
+   const v=$('cam');
+   if(!stream||!stream.active||!v.videoWidth)throw new Error('camera stream not active');
+   const scale=Math.min(1,416/v.videoWidth);
+   c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+   const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+   const px=x.getImageData(0,0,c.width,c.height).data;
+   let bright=0,samples=0;for(let i=0;i<px.length;i+=4*97){bright+=px[i]+px[i+1]+px[i+2];samples++}
+   if(bright/samples<18){
+    if(renderer.xr.isPresenting&&!liveFrozenWarned){liveFrozenWarned=true;
+     say('Live camera froze inside AR, so object labels are holding from the last scan while floor, wall, table, couch, door, and window surfaces keep labeling live. Exit AR, tap Live identify once, then re-enter AR to restart the camera stream.',true)}
+    await new Promise(r=>setTimeout(r,1400));continue;
+   }
+   liveFrozenWarned=false;
+   const d=await loadDetector();
+   const raw=await Promise.race([d.detect(c,12,.34),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('detector timeout')),20000))]);
+   const out=raw.map(z=>({label:z.class,score:z.score,bbox:z.bbox})).sort((a,b)=>b.score-a.score);
+   const n=updateLiveDetections(out,c.width,c.height);
+   liveScans++;
+   $('aiStatus').innerHTML='<b>Live identify on</b><span>'+n+' fixture'+(n===1?'':'s')+
+    ' labeled in real time · scan '+liveScans+' · look around slowly, labels follow what you see.</span>';
+   const bc=$('camBox'),bx=bc.getContext('2d');bc.width=c.width;bc.height=c.height;bx.clearRect(0,0,bc.width,bc.height);
+   bx.lineWidth=3;bx.font='bold 16px system-ui';
+   out.slice(0,8).forEach(it=>{if(!it.bbox)return;const[bx0,by0,bw,bh]=it.bbox;
+    bx.strokeStyle='#22c55e';bx.strokeRect(bx0,by0,bw,bh);bx.fillStyle='#22c55e';
+    bx.fillText((PRETTY[it.label]||it.label)+' '+Math.round(it.score*100)+'%',bx0+3,Math.max(16,by0-4))});
+  }catch(e){
+   $('aiStatus').innerHTML='<b>Live identify waiting</b><span>'+(e.message||e)+
+    '. Allow Headset cameras, then tap Live identify again.</span>';
+   await new Promise(r=>setTimeout(r,1800));
+  }
+  await new Promise(r=>setTimeout(r,850));
+ }
+ liveBusy=false;
+}
+async function startLiveIdentify(){
+ liveWanted=true;showTab('ai');
+ if(liveOn){say('Live identify is already on. Labels populate on fixtures as you look around.',true);return true}
+ if((!stream||!stream.active)){
+  if(renderer.xr.isPresenting){
+   say('Live identify needs the headset camera granted once outside AR. Leaving AR, opening the camera, then tap Enter AR passthrough and labels will populate in your room.',true);
+   if(xrSession){try{await xrSession.end()}catch(e){}}
+   await new Promise(r=>setTimeout(r,700));
+  }
+  if(!await startCamera()){say('Camera did not start. Allow Headset cameras, not only Virtual cameras, then tap Live identify again.',true);return false}
+ }
+ liveOn=true;liveGroup.visible=true;roomPlanes.visible=true;
+ if(!colorizeOn)setColorize(true,true);
+ say('Live identify on. Look slowly around your real room. Fixtures get a label, color box, glow ring, and sparkles in real time. Enter AR passthrough to see it over your room.',true);
+ liveLoop();
+ return true;
+}
+function stopLiveIdentify(){
+ liveOn=false;liveWanted=false;liveGroup.visible=false;
+ for(const tr of liveTracks.values())disposeLiveTrack(tr);
+ liveTracks.clear();
+ $('aiStatus').innerHTML='<b>Live identify off</b><span>Tap Live identify to populate labels in real time again.</span>';
+ say('Live identify off.',true);
+}
+async function identifyFlow(){
+ if(liveOn)stopLiveIdentify();else await startLiveIdentify();
+}
+
+$('snapBtn').onclick=()=>identifyFlow();
 $('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const scale=Math.min(1,800/img.width);const c=document.createElement('canvas');
   c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
@@ -1374,7 +1510,7 @@ async function enter(mode){if(xrSession){say('Already in AR or flight. Press EXI
  menuOpen=mode==='immersive-ar';menuHideAt=performance.now()+5000;
  setMode(mode==='immersive-ar'?'ar':'flight');
  if(mode==='immersive-ar'){rig.position.set(0,0,0);rig.rotation.set(0,0,0);setColorize(true);
-  say('AR passthrough on, build '+BUILD+'. Your real room, colorized surfaces, and a small menu bar. IDENTIFY scans the room with the headset camera.',true)}
+  say('AR passthrough on, build '+BUILD+'. '+(liveOn?'Live identify is populating labels and color on your fixtures in real time. Look slowly around.':'Tap LIVE ID in the menu and fixtures will label and colorize in real time.'),true);if(liveWanted&&stream&&stream.active&&!liveOn){liveOn=true;liveGroup.visible=true;liveLoop()}}
  else say('Flight sim VR on, build '+BUILD+'. Clean cockpit, no TV in your way. MENU at the bottom opens TV, planes, identify, and color.',true);
  session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0);menuOpen=false;setColorize(false,true);planesSeen=0;setMode('flight')});
  xrSession=session;session.addEventListener('end',()=>{xrSession=null;stopTv()});await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
@@ -1395,7 +1531,7 @@ addUiButton('Cockpit / chase',0,4.6,-23,0xa78bfa,()=>$('camModeBtn').click());
 addUiButton('Reset flight',6.4,4.6,-23,0x22c55e,resetFlight);
 addUiButton('✈ Real planes',0,6.4,-23,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
 
-// --- AR play layer: illuminated stop sign, jazzy lights + music, interactive objects ---
+// --- Colorful reality physics + ambient jazz (no fake furniture) ---
 const arPlayGroup=new THREE.Group();arPlayGroup.visible=false;scene.add(arPlayGroup);
 const arPick=[],arPulses=[],jazzBulbMats=[],musicNotes=[];
 let arPlayOn=false,jazzOn=false,audioCtx=null,masterGain=null,jazzTimer=null,jazzStep=0;
@@ -1422,14 +1558,6 @@ function noiseBurst(dur=.3,vol=.4,fFrom=400,fTo=2400,delay=0){
  const g=ctx.createGain();g.gain.value=vol;
  src.connect(f);f.connect(g);g.connect(masterGain);src.start(t0);
 }
-const COOL_NOISES={
- stop:()=>{tone(392,.28,'square',.22);tone(311,.4,'square',.22,null,.16);noiseBurst(.5,.18,3200,900,.05)},
- lamp:()=>{tone(1200,.06,'square',.15);tone(120,.7,'sine',.12);tone(660,.5,'triangle',.25,null,.08)},
- plant:()=>{noiseBurst(.7,.3,900,2600);[523,659,784].forEach((f,i)=>tone(f,.4,'sine',.22,null,i*.09))},
- couch:()=>{tone(90,.45,'sine',.6,55);noiseBurst(.25,.2,300,120)},
- tv:()=>{noiseBurst(.45,.28,1800,4200);tone(880,.3,'triangle',.2,1320,.1)},
- speaker:()=>{tone(160,.7,'sine',.65,42);[262,330,392,523].forEach((f,i)=>tone(f,.32,'triangle',.25,null,.12+i*.1))},
-};
 function jazzChord(step){
  // Dm9 - G13 - Cmaj9 - A7alt, walking bass + ride ping + brush noise. All synthesized, no files.
  const roots=[73.4,98,65.4,55],chords=[[293.7,349.2,440,523.3],[246.9,349.2,440,659.3],
@@ -1444,104 +1572,68 @@ function setJazz(on){
  jazzOn=on;
  if(on){ensureAudio();if(jazzTimer)clearInterval(jazzTimer);
   jazzTimer=setInterval(()=>jazzChord(jazzStep++),470);jazzChord(jazzStep++);
-  say('Jazzy lights and music on. Point at the stop sign, lamp, plant, couch, TV, or speaker and pull trigger. Each one lights up and makes its own cool noise.',true)}
- else{if(jazzTimer)clearInterval(jazzTimer);jazzTimer=null;say('Jazz music off. Lights stay pretty.',true)}
+  say('Ambient jazz on. Real fixtures label and colorize live, and the colorful orbs bounce off your real floor and tables.',true)}
+ else{if(jazzTimer)clearInterval(jazzTimer);jazzTimer=null;say('Ambient jazz off.',true)}
 }
-function arObject(name,sub,color,x,z,build,noiseKey){
- const g=new THREE.Group();g.position.set(x,0,z);g.lookAt(0,0,0);build(g);arPlayGroup.add(g);
- const label=textPanel(name,color,.34,sub);label.position.set(0,2.15,.15);g.add(label);
- const hit=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.3),
-  new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
- hit.position.set(0,1.15,.18);hit.userData.label=name;hit.userData.visual=g;
- hit.userData.action=()=>{
-  COOL_NOISES[noiseKey]();
-  arPulses.push({g,at:performance.now()});
-  const pl=new THREE.PointLight(color,14,5.5,1.6);pl.position.set(0,1.6,.5);g.add(pl);
-  setTimeout(()=>g.remove(pl),1400);
-  say(name+'. '+sub+'. It lit up and played its sound.',true);
- };
- g.add(hit);arPick.push(hit);return g;
+// QA8: NO fake furniture / stop-sign child game. Reality itself is the content:
+// live-identified real fixtures + semantic surfaces get labels and color, and
+// colorful physics orbs bounce off the real floor/tables/walls the headset detects.
+const physicsOrbs=[];
+function spawnPhysicsOrb(origin=null,vel=null){
+ const cols=[0xff5d5d,0xffb84d,0xffe066,0x6ee7a0,0x4dc9ff,0xc792ff,0xff7ad9];
+ const col=cols[physicsOrbs.length%cols.length];
+ const r=.07+Math.random()*.06;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),
+  new THREE.MeshPhysicalMaterial({color:col,roughness:.18,metalness:.05,clearcoat:1,clearcoatRoughness:.12,
+   emissive:col,emissiveIntensity:.35,transparent:true,opacity:.92}));
+ m.position.copy(origin||new THREE.Vector3((Math.random()-.5)*2.4,1.9+Math.random()*.7,-2.2-Math.random()));
+ m.castShadow=true;arPlayGroup.add(m);
+ const orb={m,r,vel:vel?vel.clone():new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*.8,(Math.random()-.5)*1.6),
+  spin:new THREE.Vector3(Math.random()*4,Math.random()*4,Math.random()*4)};
+ physicsOrbs.push(orb);
+ if(physicsOrbs.length>28){const old=physicsOrbs.shift();arPlayGroup.remove(old.m);old.m.geometry.dispose();old.m.material.dispose()}
+ return orb;
 }
-const std=(c,r=.7,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-arObject('STOP sign','Illuminated. Tap for horn + brakes',0xdc2626,-2.35,-1.9,g=>{
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.1,8),std(0x9aa5b1,.4,.7));
- pole.position.y=1.05;g.add(pole);
- const c=document.createElement('canvas');c.width=c.height=256;const cx=c.getContext('2d');
- cx.fillStyle='#c81e1e';cx.beginPath();
- for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,px=128+Math.cos(a)*122,py=128+Math.sin(a)*122;i?cx.lineTo(px,py):cx.moveTo(px,py)}
- cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=10;cx.stroke();
- cx.fillStyle='#fff';cx.font='bold 74px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('STOP',128,132);
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.CircleGeometry(.42,8),
-  new THREE.MeshStandardMaterial({map:tex,emissive:0xff2a1a,emissiveMap:tex,emissiveIntensity:.85,roughness:.35}));
- sign.position.y=1.95;sign.rotation.z=Math.PI/8;g.add(sign);g.userData.signMat=sign.material;
- const glow=new THREE.PointLight(0xff3524,5,4.5,1.7);glow.position.set(0,1.95,.45);g.add(glow);
-},'stop');
-arObject('Lamp','Warm light + soft hum',0xf59e0b,2.35,-1.9,g=>{
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,1.45,8),std(0x374151,.4,.6));pole.position.y=.72;g.add(pole);
- const shade=new THREE.Mesh(new THREE.ConeGeometry(.34,.42,18,1,true),
-  new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb84d,emissiveIntensity:1.1,side:THREE.DoubleSide}));
- shade.position.y=1.62;g.add(shade);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xfff3c4}));
- bulb.position.y=1.52;g.add(bulb);
- const pl=new THREE.PointLight(0xffc37a,7,5,1.6);pl.position.y=1.55;g.add(pl);
-},'lamp');
-arObject('Plant','Rustle + chime arpeggio',0x22c55e,-3.05,.35,g=>{
- const pot=new THREE.Mesh(new THREE.CylinderGeometry(.26,.2,.42,14),std(0xb45309,.85));pot.position.y=.21;g.add(pot);
- for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.95,6),std(i%2?0x2f8f4e:0x3fae5f,.9));
-  const a=i/9*6.283;leaf.position.set(Math.cos(a)*.16,.85,Math.sin(a)*.16);
-  leaf.rotation.set(Math.sin(a)*.55,0,Math.cos(a)*.55);g.add(leaf)}
-},'plant');
-arObject('Couch','Deep thump. Very comfy',0x0f766e,3.05,.35,g=>{
- const base=new THREE.Mesh(new THREE.BoxGeometry(1.5,.42,.72),std(0x0f766e,.95));base.position.y=.38;g.add(base);
- const back=new THREE.Mesh(new THREE.BoxGeometry(1.5,.62,.2),std(0x115e59,.95));back.position.set(0,.78,-.28);g.add(back);
- [-.68,.68].forEach(ax=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,.34,.72),std(0x0d9488,.95));
-  arm.position.set(ax,.68,0);g.add(arm)});
- [-.36,.36].forEach(ax=>{const cush=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.6),std(0x14b8a6,.95));
-  cush.position.set(ax,.64,.02);g.add(cush)});
-},'couch');
-arObject('TV','Static burst + channel chime',0x38bdf8,-1.55,-3.05,g=>{
- const frame=new THREE.Mesh(new THREE.BoxGeometry(1.45,.86,.07),std(0x111827,.35,.3));frame.position.y=1.25;g.add(frame);
- const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.74),
-  new THREE.MeshStandardMaterial({color:0x0b2a4a,emissive:0x1d7fd1,emissiveIntensity:.9}));
- scr.position.set(0,1.25,.045);g.add(scr);g.userData.screenMat=scr.material;
- const stand=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.3),std(0x1f2937));stand.position.y=.78;g.add(stand);
- const leg=new THREE.Mesh(new THREE.BoxGeometry(.09,.75,.09),std(0x1f2937));leg.position.y=.4;g.add(leg);
-},'tv');
-arObject('Speaker','Bass drop + jazz riff',0xa78bfa,1.55,-3.05,g=>{
- const box=new THREE.Mesh(new THREE.BoxGeometry(.62,1.05,.5),std(0x1c1c22,.6));box.position.y=.62;g.add(box);
- [[.82,.2],[.38,.14]].forEach(([wy,r])=>{
-  const cone=new THREE.Mesh(new THREE.CircleGeometry(r,20),std(0x3b3b46,.5));
-  cone.position.set(0,wy,.26);g.add(cone);
-  const dust=new THREE.Mesh(new THREE.CircleGeometry(r*.42,16),
-   new THREE.MeshStandardMaterial({color:0x8b5cf6,emissive:0x7c3aed,emissiveIntensity:.7}));
-  dust.position.set(0,wy,.265);g.add(dust)});
-},'speaker');
-// Jazzy string lights: two sagging arcs of coloured bulbs + floating music notes
-{
- const bulbCols=[0xff5d5d,0xffb84d,0xffe066,0x6ee7a0,0x4dc9ff,0xc792ff];
- bulbCols.forEach(c=>jazzBulbMats.push(new THREE.MeshBasicMaterial({color:c})));
- const bulbGeo=new THREE.SphereGeometry(.045,10,8);
- const wireMat=new THREE.LineBasicMaterial({color:0x222222,transparent:true,opacity:.65});
- [[-3.2,2.75,-2.6,3.2,2.75,-2.6],[-3.4,2.6,.6,3.4,2.6,.6]].forEach(([x1,y1,z1,x2,y2,z2],arc)=>{
-  const pts=[];
-  for(let i=0;i<=36;i++){const t=i/36,sag=Math.sin(t*Math.PI)*.5;
-   pts.push(new THREE.Vector3(x1+(x2-x1)*t,y1+(y2-y1)*t-sag,z1+(z2-z1)*t))}
-  arPlayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
-  for(let i=1;i<18;i++){const p=pts[i*2];
-   const b=new THREE.Mesh(bulbGeo,jazzBulbMats[(i+arc*3)%6]);
-   b.position.set(p.x,p.y-.07,p.z);arPlayGroup.add(b)}
- });
- for(let i=0;i<10;i++){
-  const note=textPanel(i%2?'♪':'♫',[0xf59e0b,0x38bdf8,0xa78bfa,0x22c55e][i%4],.16);
-  note.position.set(-2.6+i*.58,2.15+Math.sin(i*1.7)*.28,-2.9+(i%3)*.5);
-  note.userData.phase=i*.8;arPlayGroup.add(note);musicNotes.push(note);
- }
-}
+for(let i=0;i<14;i++)spawnPhysicsOrb();
 window.__setArPlay=on=>{arPlayOn=on;arPlayGroup.visible=on;if(!on&&jazzOn)setJazz(false)};
-function toggleJazz(){
- if(!arPlayGroup.visible){arPlayOn=true;arPlayGroup.visible=true}
- setJazz(!jazzOn);
+function toggleJazz(){setJazz(!jazzOn)}
+function physicsTick(dt,t){
+ if(!arPlayGroup.visible)return;
+ // detected horizontal surfaces (floor/table/couch/bed) act as real colliders
+ const surfaces=[];
+ for(const mesh of planeMeshes.values()){
+  if(mesh.visible)surfaces.push({y:mesh.position.y,x:mesh.position.x,z:mesh.position.z});
+ }
+ for(const o of physicsOrbs){
+  o.vel.y-=3.6*dt;                       // gentle real gravity, room scale
+  o.vel.multiplyScalar(Math.max(0,1-.12*dt)); // air drag
+  o.m.position.addScaledVector(o.vel,dt);
+  let floorY=o.r;
+  for(const sf of surfaces){
+   if(Math.hypot(o.m.position.x-sf.x,o.m.position.z-sf.z)<2.6&&sf.y+o.r>floorY&&sf.y<1.6)floorY=sf.y+o.r;
+  }
+  if(o.m.position.y<floorY){o.m.position.y=floorY;
+   if(o.vel.y<0)o.vel.y=-o.vel.y*.78;    // bounce, energy loss
+   o.vel.x*=.94;o.vel.z*=.94;}
+  // room bounds: bounce off walls instead of leaving reality
+  for(const ax of['x','z']){
+   const lim=ax==='x'?3.3:3.6;
+   if(Math.abs(o.m.position[ax])>lim){o.m.position[ax]=Math.sign(o.m.position[ax])*lim;o.vel[ax]*=-.82}
+  }
+  if(o.m.position.y>3.1){o.m.position.y=3.1;o.vel.y=-Math.abs(o.vel.y)*.7}
+  o.m.rotation.x+=o.spin.x*dt;o.m.rotation.y+=o.spin.y*dt;
+  o.m.material.emissiveIntensity=.30+.18*Math.sin(t*2.4+o.m.position.x*3);
+ }
+ // orb-orb soft collisions
+ for(let i=0;i<physicsOrbs.length;i++)for(let j=i+1;j<physicsOrbs.length;j++){
+  const a=physicsOrbs[i],b=physicsOrbs[j],d=a.m.position.distanceTo(b.m.position),min=a.r+b.r;
+  if(d>0&&d<min){
+   const n=b.m.position.clone().sub(a.m.position).normalize();
+   const push=(min-d)/2;a.m.position.addScaledVector(n,-push);b.m.position.addScaledVector(n,push);
+   const rel=b.vel.clone().sub(a.vel).dot(n);
+   if(rel<0){a.vel.addScaledVector(n,rel*.8);b.vel.addScaledVector(n,-rel*.8)}
+  }
+ }
 }
 // AR/VR HUD: scene-anchored bar that follows your headset (see updateHud in loop).
 
@@ -1630,9 +1722,12 @@ function updateArHitTest(frame){
 }
 function placeArPlayAtReticle(){
  if(!arReticle.visible)return false;
- arPlayGroup.position.copy(arReticle.position);
  arPlayGroup.visible=true;arPlayOn=true;
- say('Placed the interactive set on your real floor. Point at the stop sign, lamp, plant, couch, TV, or speaker and pull trigger.',true);
+ const head=new THREE.Vector3();camera.getWorldPosition(head);
+ const dir=arReticle.position.clone().sub(head).normalize();
+ spawnPhysicsOrb(head.clone().add(dir.clone().multiplyScalar(.5)).add(new THREE.Vector3(0,-.15,0)),
+  dir.multiplyScalar(2.6).add(new THREE.Vector3(0,1.5,0)));
+ say('Threw a physics orb. It bounces off your real floor, tables, and walls.',true);
  return true;
 }
 
@@ -1679,14 +1774,14 @@ function layoutHud(){hudLastActive=performance.now();
 }
 cockpitButton('EXIT',0xdc2626,exitFlight,'Leave AR / flight',['always'],.16);
 cockpitButton('MENU',0x64748b,()=>{menuOpen=!menuOpen;menuHideAt=performance.now()+5000;layoutHud();
- say(menuOpen?'Menu open. TV, planes, identify, color, gear, and reset. It hides itself in flight.':'Menu hidden. Clean flight view.',true)},'Show / hide',['always']);
+ say(menuOpen?'Menu open. TV, planes, live identify, color, gear, and reset. It hides itself in flight.':'Menu hidden. Clean flight view.',true)},'Show / hide',['always']);
 cockpitButton('✈ FLIGHT',0xf59e0b,()=>{menuOpen=false;setMode('flight');say('Flight sim. TV is off and out of your way.',true)},'Comanche',['menu']);
 cockpitButton('📺 TV',0x38bdf8,()=>{menuOpen=false;setMode('tv');menuHideAt=performance.now()+12000;
  say('TV wall. Point at a channel and pull trigger. Only that channel has audio. FLIGHT in the menu goes back to flying.',true)},'Channels',['menu']);
 cockpitButton('✈ PLANES',0x38bdf8,()=>{menuOpen=false;setMode('planes');startSky(true)},'Real sky',['menu']);
-cockpitButton('👁 IDENTIFY',0x22c55e,identifyFlow,'What do I see?',['menu','ar']);
+cockpitButton('👁 LIVE ID',0x22c55e,identifyFlow,'Labels in real time',['menu','ar']);
 cockpitButton('🎨 COLOR',0xf59e0b,()=>setColorize(!colorizeOn),'Room color',['menu','ar']);
-cockpitButton('🎷 JAZZ',0xa78bfa,toggleJazz,'Lights + music',['menu','ar']);
+cockpitButton('🎷 MUSIC',0xa78bfa,toggleJazz,'Ambient jazz',['menu','ar']);
 cockpitButton('🎵 MUSIC',0xec4899,()=>{menuOpen=false;setMode('music')},'Visualizer',['menu']);
 cockpitButton('VIZ ▶',0xa78bfa,()=>{vizMode=(vizMode+1)%VIZ_MODES.length;
  vizGroup.remove(vizLabel);const nl=textPanel('🎵 MUSIC',0xa78bfa,.8,VIZ_MODES[vizMode]+' · VIZ changes it');
@@ -1838,21 +1933,13 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
   for(const b of hudButtons)if(b.material)b.material.opacity=hudOpacity;
   cockpitUi.visible=hudOpacity>.04||!renderer.xr.isPresenting;}
  if(vizGroup.visible)updateViz(t,dt);
- updateArHitTest(frame);
+ updateArHitTest(frame);liveTick(dt,t);
  for(const cs of cloudShadows){cs.sh.position.x=cs.cl.position.x+18;cs.sh.position.z=cs.cl.position.z+10}
  blobShadow.position.set(plane.position.x+6,-7.68,plane.position.z+4);
  blobShadow.material.opacity=THREE.MathUtils.clamp(.46-(plane.position.y+8)*.004,.06,.46);
  const bs=1+Math.max(0,plane.position.y)*.012;blobShadow.scale.set(bs,bs,1);
  beacon.material.color.setHex((t%1.1)<.12?0xff6655:0x7a150c);
- if(arPlayGroup.visible){
-  jazzBulbMats.forEach((m,i)=>{const k=jazzOn?.72+.55*Math.abs(Math.sin(t*3.4+i*1.05)):.85;
-   m.color.setHSL((i/6+t*(jazzOn?.03:0))%1,.85,.42*k+.18)});
-  musicNotes.forEach(n=>{n.position.y+=Math.sin(t*1.6+n.userData.phase)*dt*.14;
-   n.material.opacity=jazzOn?.95:.35;n.material.transparent=true});
-  for(let i=arPulses.length-1;i>=0;i--){const pu=arPulses[i],age=(performance.now()-pu.at)/650;
-   if(age>=1){pu.g.scale.setScalar(1);arPulses.splice(i,1)}
-   else pu.g.scale.setScalar(1+Math.sin(age*Math.PI)*.14)}
- }
+ physicsTick(dt,t);
  navL.visible=navR.visible=(t%1.6)>.18;
  // Dynamic resolution: protect Quest 2 frame rate, step framebuffer down/up slowly
  dynRes.acc+=dt;dynRes.n++;
@@ -2192,6 +2279,6 @@ function qa5Tick(dt,t){
   tr.g.position.y+=tr.vs/60*dt/55;}
 }
 
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,physicsOrbs,spawnPhysicsOrb,physicsTick,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},get liveOn(){return liveOn},get liveScans(){return liveScans},get liveCount(){return liveTracks.size},startLiveIdentify,stopLiveIdentify,debugLive:(items)=>{liveOn=true;liveWanted=true;liveGroup.visible=true;roomPlanes.visible=true;return updateLiveDetections(items,416,312)},liveGroup,liveTracks,CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
