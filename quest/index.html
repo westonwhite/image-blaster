@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA5 Cockpit Weather Traffic · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA6 Comanche Menu Fix · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -39,7 +39,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. IDENTIFY leaves AR for a moment because Quest Browser only gives the headset camera outside AR, scans automatically, then you tap Enter AR to go back. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. IDENTIFY leaves AR for a moment because Quest Browser only gives the headset camera outside AR, scans automatically, then you tap Enter AR to go back. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -92,7 +92,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA5 Cockpit Weather Traffic Dec 21 2026';
+const BUILD='QA6 Comanche Menu Fix Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -568,67 +568,263 @@ try{ // PMREM environment from the sky: PBR reflections on paint, glass, buildin
  scene.environment=pmrem.fromScene(envScene,.04).texture;
 }catch(e){}
 
-// Comanche model
+// ===== QA6 Comanche: lofted PA-24 airframe, photoreal PBR materials =====
+// Real PA-24 proportions (36 ft span / 24 ft 9 in length), low laminar wing,
+// stabilator tail, two-blade Hartzell, twin cowling intakes, retractable gear.
+// Paint/panel/rivet detail is procedural canvas texture + clearcoat PBR, lit by
+// the PMREM sky environment, so it reads as painted aluminium, not primitives.
 const plane=new THREE.Group();world.add(plane);
-const paint=new THREE.MeshStandardMaterial({color:0xf8fafc,metalness:.25,roughness:.35});
-const trim=new THREE.MeshStandardMaterial({color:0x0369a1,metalness:.3,roughness:.3});
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,3.4,8,16),paint);body.rotation.x=Math.PI/2;plane.add(body);
-const cabin=new THREE.Mesh(new THREE.SphereGeometry(.62,20,14),new THREE.MeshStandardMaterial({color:0x0f2f4a,metalness:.5,roughness:.15}));
-cabin.scale.set(.9,.75,1.7);cabin.position.set(0,.42,-.25);plane.add(cabin);
-const wing=new THREE.Mesh(new THREE.BoxGeometry(7.6,.12,1.15),trim);wing.position.set(0,-.08,.25);plane.add(wing);
-const tail=new THREE.Mesh(new THREE.BoxGeometry(2.7,.1,.75),trim);tail.position.set(0,.25,2.25);plane.add(tail);
-const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.85),trim);fin.position.set(0,.65,2.25);plane.add(fin);
-const prop=new THREE.Group();prop.position.set(0,0,-2.35);
-for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.16,2.15,.05),new THREE.MeshStandardMaterial({color:0x111827}));b.rotation.z=i*Math.PI*2/3;prop.add(b)}
-plane.add(prop);
-// Comanche details: tapered cowling, spinner, 2-blade prop look, stripe, windows, registration
-const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,1.15,16),paint);cowl.rotation.x=Math.PI/2;cowl.position.z=-1.85;plane.add(cowl);
-const spinner=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,16),trim);spinner.rotation.x=-Math.PI/2;spinner.position.z=-2.55;plane.add(spinner);
-[-1,1].forEach(side=>{
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,3.7),trim);stripe.position.set(side*.56,-.12,.25);plane.add(stripe);
- const tip=new THREE.Mesh(new THREE.BoxGeometry(.55,.13,1.18),new THREE.MeshStandardMaterial({color:0xf59e0b}));tip.position.set(side*3.65,-.08,.25);plane.add(tip);
- const win=new THREE.Mesh(new THREE.BoxGeometry(.03,.34,.62),cabin.material);win.position.set(side*.57,.38,-.55);plane.add(win);
- const win2=win.clone();win2.position.z=.18;plane.add(win2);
+function paintCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;
+ draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+let _seed=7236;const _rnd=()=>{_seed=(_seed*1103515245+12345)&0x7fffffff;return _seed/0x7fffffff};
+// Fuselage UV: u around the body (0/+x side, .25 top, .5/-x side, .75 belly), v nose->tail
+const fuseTex=paintCanvas(1024,1024,(x,w,h)=>{
+ const g=x.createLinearGradient(0,0,w,0);
+ g.addColorStop(0,'#eef1f4');g.addColorStop(.25,'#ffffff');g.addColorStop(.5,'#edf0f3');
+ g.addColorStop(.75,'#c9ced4');g.addColorStop(1,'#eef1f4');x.fillStyle=g;x.fillRect(0,0,w,h);
+ // subtle aluminium mottling + grime streaks running nose->tail
+ for(let i=0;i<2600;i++){x.fillStyle=`rgba(${120+_rnd()*80|0},${130+_rnd()*80|0},${140+_rnd()*80|0},${.025+_rnd()*.05})`;
+  x.fillRect(_rnd()*w,_rnd()*h,2+_rnd()*22,1+_rnd()*3)}
+ for(let i=0;i<130;i++){x.fillStyle=`rgba(70,72,70,${.03+_rnd()*.07})`;
+  const sx=_rnd()*w;x.fillRect(sx,_rnd()*h*.7,1.5,40+_rnd()*180)}
+ // blue cheatline + gold pinstripe on both flanks (u=0 and u=.5), sweeping up at tail
+ for(const cx of[0,w/2,w])for(const[off,col,wid]of[[26,'#0b4f86',34],[48,'#c8a24a',7],[6,'#0b4f86',10]]){
+  x.fillStyle=col;x.beginPath();
+  x.moveTo(cx+off- wid/2,h*.10);x.lineTo(cx+off+wid/2,h*.10);
+  x.lineTo(cx+off+wid/2-14,h*.86);x.quadraticCurveTo(cx+off+wid/2-30,h*.97,cx+off-40,h);
+  x.lineTo(cx+off-wid/2-40,h);x.quadraticCurveTo(cx+off-wid/2-16,h*.9,cx+off-wid/2-8,h*.8);
+  x.closePath();x.fill()}
+ // cowling split lines + cooling louvers near nose (v small = nose)
+ x.strokeStyle='rgba(40,48,58,.55)';x.lineWidth=3;
+ x.beginPath();x.moveTo(0,h*.055);x.lineTo(w,h*.055);x.moveTo(0,h*.16);x.lineTo(w,h*.16);x.stroke();
+ x.fillStyle='rgba(30,36,44,.75)';
+ for(const cx of[w*.06,w*.56])for(let i=0;i<7;i++)x.fillRect(cx,h*.085+i*11,54,5);
+ // panel lines (stations) + rivet rows
+ x.strokeStyle='rgba(90,100,112,.4)';x.lineWidth=2;
+ for(let i=1;i<14;i++){x.beginPath();x.moveTo(0,h*i/14);x.lineTo(w,h*i/14);x.stroke()}
+ x.fillStyle='rgba(80,90,102,.55)';
+ for(let i=1;i<14;i++)for(let rx=4;rx<w;rx+=16){x.beginPath();x.arc(rx,h*i/14-5,1.7,0,7);x.fill()}
+ for(const lx of[w*.13,w*.38,w*.63,w*.88]){x.beginPath();x.moveTo(lx,0);x.lineTo(lx,h);x.stroke();
+  for(let ry=6;ry<h;ry+=18){x.beginPath();x.arc(lx+5,ry,1.6,0,7);x.fill()}}
+ // door outline on right flank + baggage door left, handles
+ x.strokeStyle='rgba(50,60,72,.65)';x.lineWidth=3;
+ x.strokeRect(w*.015,h*.30,86,h*.24);x.strokeRect(w*.515,h*.34,72,h*.17);
+ x.fillStyle='#39434e';x.fillRect(w*.015+62,h*.415,20,6);x.fillRect(w*.515+48,h*.415,18,6);
+ // exhaust soot behind cowling on belly sides
+ for(const cx of[w*.10,w*.60]){const sg=x.createLinearGradient(cx,0,cx+90,0);
+  sg.addColorStop(0,'rgba(35,32,28,.5)');sg.addColorStop(1,'rgba(35,32,28,0)');
+  x.fillStyle=sg;x.fillRect(cx,h*.13,90,h*.16)}
 });
-const reg=textSprite('N7236P',0x0369a1,.42,'PA-24 Comanche');reg.position.set(0,.9,2.35);plane.add(reg);
-// Retractable tricycle gear (animated by flight.gear 0=up, 1=down)
+const wingTex=paintCanvas(1024,512,(x,w,h)=>{
+ x.fillStyle='#f4f6f8';x.fillRect(0,0,w,h);
+ for(let i=0;i<1500;i++){x.fillStyle=`rgba(130,140,150,${.02+_rnd()*.05})`;
+  x.fillRect(_rnd()*w,_rnd()*h,2+_rnd()*18,1.5)}
+ // blue tips
+ for(const tx of[0,w-92]){x.fillStyle='#0b4f86';x.fillRect(tx,0,92,h);
+  x.fillStyle='#c8a24a';x.fillRect(tx===0?92:w-99,0,7,h)}
+ // spar + rib panel lines, rivets
+ x.strokeStyle='rgba(90,100,112,.45)';x.lineWidth=2;
+ for(const fy of[.22,.45,.70]){x.beginPath();x.moveTo(0,h*fy);x.lineTo(w,h*fy);x.stroke()}
+ for(let i=1;i<22;i++){x.beginPath();x.moveTo(w*i/22,0);x.lineTo(w*i/22,h);x.stroke()}
+ x.fillStyle='rgba(80,90,102,.5)';
+ for(const fy of[.22,.45])for(let rx=4;rx<w;rx+=15){x.beginPath();x.arc(rx,h*fy-5,1.6,0,7);x.fill()}
+ // flap/aileron hinge + gaps
+ x.strokeStyle='rgba(35,42,52,.8)';x.lineWidth=4;
+ x.beginPath();x.moveTo(0,h*.70);x.lineTo(w,h*.70);x.stroke();
+ for(const fx of[.30,.52,.70]){x.beginPath();x.moveTo(w*fx,h*.70);x.lineTo(w*fx,h);x.stroke();
+  x.beginPath();x.moveTo(w*(1-fx),h*.70);x.lineTo(w*(1-fx),h);x.stroke()}
+ // black wing-walk at root + fuel caps
+ x.fillStyle='rgba(22,24,26,.88)';x.fillRect(w*.455,h*.30,w*.09,h*.42);
+ for(const fx of[.36,.64]){x.beginPath();x.arc(w*fx,h*.38,17,0,7);
+  x.fillStyle='#d7dce1';x.fill();x.strokeStyle='#5b6672';x.lineWidth=3;x.stroke();
+  x.beginPath();x.arc(w*fx,h*.38,6,0,7);x.fillStyle='#39434e';x.fill()}
+});
+const paint=new THREE.MeshPhysicalMaterial({map:fuseTex,bumpMap:fuseTex,bumpScale:.6,
+ metalness:.08,roughness:.34,clearcoat:.65,clearcoatRoughness:.28,envMapIntensity:1.15});
+const wingPaint=new THREE.MeshPhysicalMaterial({map:wingTex,bumpMap:wingTex,bumpScale:.5,
+ metalness:.08,roughness:.36,clearcoat:.6,clearcoatRoughness:.3,envMapIntensity:1.1,side:THREE.DoubleSide});
+const trim=new THREE.MeshPhysicalMaterial({color:0x0b4f86,metalness:.15,roughness:.3,
+ clearcoat:.7,clearcoatRoughness:.25,envMapIntensity:1.2});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x10283e,metalness:.1,roughness:.06,
+ transparent:true,opacity:.80,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:2.2,side:THREE.DoubleSide});
+const darkMetal=new THREE.MeshStandardMaterial({color:0x23282e,metalness:.65,roughness:.45});
+const chrome=new THREE.MeshStandardMaterial({color:0xd9dee4,metalness:.95,roughness:.18,envMapIntensity:1.6});
+// Loft elliptical sections [z, halfWidth, halfHeight, centreY], flattened belly
+function loft(sections,radial=36){
+ const pos=[],uv=[],idx=[];
+ sections.forEach(([z,hw,hh,cy],si)=>{
+  for(let i=0;i<=radial;i++){const a=i/radial*Math.PI*2,sn=Math.sin(a);
+   pos.push(Math.cos(a)*hw,cy+sn*hh*(sn<0?.84:1),z);uv.push(i/radial,si/(sections.length-1))}});
+ for(let si=0;si<sections.length-1;si++)for(let i=0;i<radial;i++){
+  const a=si*(radial+1)+i,b=a+radial+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ // nose + tail caps
+ const cap=(si,flip)=>{const[z,, ,cy]=sections[si];const ci=pos.length/3;
+  pos.push(0,cy,z);uv.push(.25,si/(sections.length-1));
+  for(let i=0;i<radial;i++){const a=si*(radial+1)+i;
+   flip?idx.push(ci,a+1,a):idx.push(ci,a,a+1)}};
+ cap(0,false);cap(sections.length-1,true);
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ g.computeVertexNormals();return g}
+const body=new THREE.Mesh(loft([
+ [-2.52,.40,.43,0],[-2.38,.50,.53,0],[-2.05,.56,.58,.01],[-1.55,.585,.62,.03],
+ [-1.05,.60,.68,.06],[-.45,.605,.71,.08],[.15,.59,.69,.08],[.75,.545,.62,.09],
+ [1.35,.46,.52,.12],[1.95,.345,.40,.17],[2.40,.23,.29,.22],[2.68,.12,.18,.26],[2.82,.015,.04,.28]]),paint);
+plane.add(body);
+// Airfoil wing loft: taper, dihedral, slight leading-edge sweep, rounded tips
+function wingGeo(span,rootChord,tipChord,rootY,tipY,rootZ,sweep){
+ const secs=13,pts=22,pos=[],uv=[],idx=[];
+ const thick=t=>5*.12*(.2969*Math.sqrt(Math.max(t,0))-.126*t-.3516*t*t+.2843*t*t*t-.1036*t*t*t*t);
+ for(let si=0;si<secs;si++){const f=si/(secs-1),x=(f-.5)*span,af=Math.abs(f-.5)*2;
+  const chord=rootChord+(tipChord-rootChord)*Math.pow(af,1.15)*(af>.93?.72:1);
+  const y=rootY+(tipY-rootY)*af,z0=rootZ+sweep*af;
+  for(let i=0;i<=pts;i++){const ph=i/pts*Math.PI*2;
+   const t=(1-Math.cos(ph))/2,top=Math.sin(ph)>=0;
+   pos.push(x,y+(top?1:-1)*thick(t)*chord,z0+(t-.32)*chord);uv.push(f,t)}}
+ for(let si=0;si<secs-1;si++)for(let i=0;i<pts;i++){
+  const a=si*(pts+1)+i,b=a+pts+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ g.computeVertexNormals();return g}
+const wing=new THREE.Mesh(wingGeo(7.6,1.28,.74,-.30,-.04,.18,.20),wingPaint);plane.add(wing);
+// wing root fairings
+[-1,1].forEach(side=>{const fair=new THREE.Mesh(new THREE.SphereGeometry(.62,18,12),paint);
+ fair.scale.set(1.15,.34,1.25);fair.position.set(side*.55,-.30,.22);plane.add(fair)});
+// Stabilator (all-flying tail, a Comanche signature) + anti-servo tab line via wing texture
+const tail=new THREE.Mesh(wingGeo(2.95,.82,.55,.30,.34,2.42,.10),wingPaint);plane.add(tail);
+// Vertical fin + dorsal, extruded with bevel; rudder hinge + registration decals
+{
+ const sh=new THREE.Shape();
+ sh.moveTo(1.30,.30);sh.quadraticCurveTo(1.78,.62,2.02,1.16);
+ sh.quadraticCurveTo(2.10,1.30,2.30,1.31);sh.lineTo(2.58,1.26);
+ sh.quadraticCurveTo(2.72,.80,2.76,.34);sh.lineTo(2.30,.26);sh.lineTo(1.30,.30);
+ const finGeo=new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:2});
+ const fin=new THREE.Mesh(finGeo,trim);fin.rotation.y=-Math.PI/2;fin.position.x=.045;plane.add(fin);
+ const decalTex=paintCanvas(512,256,(x,w,h)=>{x.clearRect(0,0,w,h);
+  x.fillStyle='rgba(255,255,255,.92)';x.beginPath();
+  x.moveTo(30,h);x.quadraticCurveTo(w*.55,h*.25,w,h*.55);x.lineTo(w,h);x.closePath();x.fill();
+  x.fillStyle='#c8a24a';x.fillRect(0,h*.86,w,7);
+  x.fillStyle='#0b2c4a';x.font='900 74px system-ui';x.textAlign='center';
+  x.fillText('N7236P',w/2,h*.62)});
+ decalTex.wrapS=decalTex.wrapT=THREE.ClampToEdgeWrapping;
+ [-1,1].forEach(side=>{const d=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.52),
+   new THREE.MeshBasicMaterial({map:decalTex,transparent:true,side:THREE.FrontSide}));
+  d.position.set(side*.085,.82,2.34);d.rotation.y=side*Math.PI/2;
+  if(side<0)d.scale.x=-1;plane.add(d);
+  const hinge=new THREE.Mesh(new THREE.BoxGeometry(.012,.78,.02),darkMetal);
+  hinge.position.set(side*.075,.82,2.60);hinge.rotation.x=.06;plane.add(hinge)});
+}
+// Windows: framed, tinted, conforming patches + two-piece windshield
+function windowPatch(w,h){const sh=new THREE.Shape(),r=Math.min(w,h)*.32;
+ sh.moveTo(-w/2+r,-h/2);sh.lineTo(w/2-r,-h/2);sh.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+ sh.lineTo(w/2,h/2-r);sh.quadraticCurveTo(w/2,h/2,w/2-r,h/2);
+ sh.lineTo(-w/2+r,h/2);sh.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);
+ sh.lineTo(-w/2,-h/2+r);sh.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+ return new THREE.ShapeGeometry(sh,6)}
+[-1,1].forEach(side=>{
+ const frameMat=new THREE.MeshStandardMaterial({color:0x14181d,roughness:.6});
+ [[-.58,.72,.46],[.22,.60,.42]].forEach(([wz,ww,wh])=>{
+  const fr=new THREE.Mesh(windowPatch(ww+.07,wh+.07),frameMat);
+  fr.position.set(side*.588,.43,wz);fr.rotation.y=side*Math.PI/2;fr.rotation.x=0;plane.add(fr);
+  const gl=new THREE.Mesh(windowPatch(ww,wh),glassMat);
+  gl.position.set(side*.596,.43,wz);gl.rotation.y=side*Math.PI/2;plane.add(gl)});
+ const shield=new THREE.Mesh(windowPatch(.54,.52),glassMat);
+ shield.position.set(side*.28,.50,-1.06);shield.rotation.set(-.52,side*-.30,0,'YXZ');plane.add(shield);
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.035,.56,.035),trim);
+ post.position.set(side*.545,.48,-.92);post.rotation.x=-.52;plane.add(post);
+});
+{const centrePost=new THREE.Mesh(new THREE.BoxGeometry(.04,.58,.04),trim);
+ centrePost.position.set(0,.52,-1.13);centrePost.rotation.x=-.52;plane.add(centrePost)}
+// Interior seen through glass: tan leather seats, floor, rear bench
+{
+ const leather=new THREE.MeshStandardMaterial({color:0x9a7b58,roughness:.85});
+ const leatherDark=new THREE.MeshStandardMaterial({color:0x6e5638,roughness:.9});
+ const seat=(x,z)=>{const g=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.BoxGeometry(.44,.13,.46),leather);base.position.y=-.18;g.add(base);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.44,.62,.13),leather);
+  back.position.set(0,.14,.26);back.rotation.x=.16;g.add(back);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.26,.20,.11),leatherDark);
+  head.position.set(0,.55,.33);g.add(head);g.position.set(x,-.14,z);plane.add(g)};
+ seat(-.28,-.38);seat(.28,-.38);seat(-.28,.42);seat(.28,.42);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(1.02,.05,1.9),leatherDark);
+ floor.position.set(0,-.30,0);plane.add(floor);
+ const headliner=new THREE.Mesh(new THREE.BoxGeometry(.68,.05,1.7),
+  new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}));
+ headliner.position.set(0,.66,-.05);plane.add(headliner);
+}
+// Cowling: twin round intakes with rims, spinner, two-blade Hartzell with white tips
+[-1,1].forEach(side=>{
+ const intake=new THREE.Mesh(new THREE.CircleGeometry(.155,24),
+  new THREE.MeshBasicMaterial({color:0x05070a}));
+ intake.position.set(side*.245,-.10,-2.525);intake.rotation.y=Math.PI;plane.add(intake);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.155,.022,10,28),trim);
+ rim.position.copy(intake.position);plane.add(rim);
+ const exh=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.42,10),darkMetal);
+ exh.rotation.x=Math.PI/2.25;exh.position.set(side*.36,-.46,-1.78);plane.add(exh);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(.30,.035,.20),darkMetal);
+ step.position.set(side*.72,-.52,.62);plane.add(step);
+});
+const prop=new THREE.Group();prop.position.set(0,.02,-2.60);plane.add(prop);
+{
+ const bladeShape=new THREE.Shape();
+ bladeShape.moveTo(-.055,0);bladeShape.quadraticCurveTo(-.105,.45,-.075,.92);
+ bladeShape.quadraticCurveTo(-.05,1.10,0,1.12);bladeShape.quadraticCurveTo(.06,1.10,.085,.88);
+ bladeShape.quadraticCurveTo(.10,.40,.055,0);bladeShape.closePath();
+ const bladeGeo=new THREE.ExtrudeGeometry(bladeShape,{depth:.035,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1});
+ const bladeMat=new THREE.MeshPhysicalMaterial({color:0x15181c,metalness:.3,roughness:.35,clearcoat:.5});
+ for(let i=0;i<2;i++){const bg=new THREE.Group();
+  const b=new THREE.Mesh(bladeGeo,bladeMat);b.rotation.y=.42;bg.add(b);
+  const tip=new THREE.Mesh(new THREE.BoxGeometry(.13,.17,.045),
+   new THREE.MeshStandardMaterial({color:0xf5f7fa,roughness:.4}));
+  tip.position.set(.005,1.0,.018);tip.rotation.y=.42;bg.add(tip);
+  bg.rotation.z=i*Math.PI;prop.add(bg)}
+ const spinner=new THREE.Mesh(new THREE.ConeGeometry(.19,.52,28),trim);
+ spinner.rotation.x=-Math.PI/2;spinner.position.z=-.20;prop.add(spinner);
+ const backplate=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.05,28),darkMetal);
+ backplate.rotation.x=Math.PI/2;backplate.position.z=.05;prop.add(backplate);
+}
+const propDisc=new THREE.Mesh(new THREE.CircleGeometry(1.14,40),
+ new THREE.MeshBasicMaterial({color:0xe8eef4,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false}));
+propDisc.position.z=-2.62;plane.add(propDisc);
+// Retractable tricycle gear: chrome struts, torus tyres, hubs, gear doors
 const gearGroup=new THREE.Group();plane.add(gearGroup);
 const gearLegs=[];
-function gearLeg(x,z,len){
- const leg=new THREE.Group();leg.position.set(x,-.35,z);
- const strut=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,len,8),new THREE.MeshStandardMaterial({color:0xd1d5db,metalness:.7,roughness:.3}));
+function gearLeg(x,z,len,doorW){
+ const leg=new THREE.Group();leg.position.set(x,-.38,z);
+ const strut=new THREE.Mesh(new THREE.CylinderGeometry(.05,.042,len,12),chrome);
  strut.position.y=-len/2;leg.add(strut);
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,.20,14),new THREE.MeshStandardMaterial({color:0x111827,roughness:.9}));
- wheel.rotation.z=Math.PI/2;wheel.position.y=-len;leg.add(wheel);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.22,12),paint);hub.rotation.z=Math.PI/2;hub.position.y=-len;leg.add(hub);
+ const fork=new THREE.Mesh(new THREE.BoxGeometry(.05,.30,.16),darkMetal);
+ fork.position.y=-len+.05;leg.add(fork);
+ const tyre=new THREE.Mesh(new THREE.TorusGeometry(.21,.095,12,26),
+  new THREE.MeshStandardMaterial({color:0x101214,roughness:.95}));
+ tyre.rotation.y=Math.PI/2;tyre.position.y=-len;leg.add(tyre);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.13,18),
+  new THREE.MeshStandardMaterial({color:0xb9c0c8,metalness:.8,roughness:.35}));
+ hub.rotation.z=Math.PI/2;hub.position.y=-len;leg.add(hub);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(doorW,len*.92,.025),paint);
+ door.position.set(x===0?.10:Math.sign(x)*.11,-len/2,0);leg.add(door);
  gearGroup.add(leg);gearLegs.push(leg);return leg;
 }
-gearLeg(0,-1.55,.95);gearLeg(-1.35,.45,1.05);gearLeg(1.35,.45,1.05);
-
-// QA3 Comanche detail: nav lights, beacon, prop disc, antennas, exhaust, door outlines
-const navL=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff2222}));
-navL.position.set(-3.85,-.05,.25);plane.add(navL);
-const navR=navL.clone();navR.material=new THREE.MeshBasicMaterial({color:0x22ff66});navR.position.x=3.85;plane.add(navR);
-const beacon=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:0xff3322}));
-beacon.position.set(0,1.28,2.25);plane.add(beacon);
-const propDisc=new THREE.Mesh(new THREE.CircleGeometry(1.12,28),
- new THREE.MeshBasicMaterial({color:0xdfe9f2,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
-propDisc.position.z=-2.38;plane.add(propDisc);
+gearLeg(0,-1.68,.88,.20);gearLeg(-1.28,.42,.98,.30);gearLeg(1.28,.42,.98,.30);
+// Nav lights, beacon, antennas, pitot, fuel vents, tie-downs
+const navL=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:0xff2222}));
+navL.position.set(-3.82,-.02,.42);plane.add(navL);
+const navR=navL.clone();navR.material=new THREE.MeshBasicMaterial({color:0x22ff66});navR.position.x=3.82;plane.add(navR);
+const beacon=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:0xff3322}));
+beacon.position.set(0,1.36,2.34);plane.add(beacon);
 const antMat=new THREE.MeshStandardMaterial({color:0x222831,roughness:.6});
-[[0,.78,.55,.5],[0,.72,1.35,.38]].forEach(([ax,ay,az,ah])=>{
- const ant=new THREE.Mesh(new THREE.ConeGeometry(.045,ah,6),antMat);ant.position.set(ax,ay,az);ant.rotation.x=.35;plane.add(ant)});
-[-1,1].forEach(side=>{
- const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.4,8),antMat);
- exh.rotation.x=Math.PI/2.3;exh.position.set(side*.34,-.42,-1.7);plane.add(exh);
- const door=new THREE.Mesh(new THREE.BoxGeometry(.015,.72,.95),
-  new THREE.MeshBasicMaterial({color:0x9db4c6,transparent:true,opacity:.55}));
- door.position.set(side*.585,.08,-.28);plane.add(door);
- const step=new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.22),antMat);
- step.position.set(side*.78,-.52,.55);plane.add(step);
-});
-const pitot=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.55,6),antMat);
-pitot.rotation.x=Math.PI/2;pitot.position.set(-2.4,-.22,-.25);plane.add(pitot);
-plane.scale.setScalar(1.9);plane.traverse(o=>{if(o.isMesh)o.castShadow=true});{const[a,b]=geo2world(-82.754,27.977);plane.position.set(a,-4.55,b+16)}
+[[0,.80,.55,.42],[0,.70,1.30,.32]].forEach(([ax,ay,az,ah])=>{
+ const ant=new THREE.Mesh(new THREE.ConeGeometry(.035,ah,8),antMat);
+ ant.position.set(ax,ay,az);ant.rotation.x=.38;plane.add(ant)});
+const gpsAnt=new THREE.Mesh(new THREE.SphereGeometry(.11,14,8),paint);
+gpsAnt.scale.set(1,.38,1.5);gpsAnt.position.set(0,.79,-.05);plane.add(gpsAnt);
+const pitot=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.5,8),chrome);
+pitot.rotation.x=Math.PI/2;pitot.position.set(-2.35,-.24,-.18);plane.add(pitot);
+plane.scale.setScalar(1.9);plane.traverse(o=>{if(o.isMesh){o.castShadow=true}});
+propDisc.castShadow=false;{const[a,b]=geo2world(-82.754,27.977);plane.position.set(a,-4.55,b+16)}
 let flight={speed:0,alt:55,heading:0,pitch:0,roll:0,throttle:0,auto:false,cockpit:false,gear:1,gearTarget:1,landed:true,invert:-1,vy:0,fuel:100,routeIdx:0,routeT:0,stallWarned:0,bounced:false};
 function toggleGear(){flight.gearTarget=flight.gearTarget>.5?0:1;say('Landing gear '+(flight.gearTarget?'coming DOWN. Three green when locked.':'retracting UP.'),true)}
 $('gearBtn').onclick=toggleGear;
@@ -1343,7 +1539,12 @@ function placeArPlayAtReticle(){
 // Panels are small and spaced apart with larger invisible hit proxies, because the old
 // .52-scale panels were 2.5m wide, overlapped each other, and sat at knee height in AR,
 // so rays hit the wrong button or none at all while TV channels (in view) worked.
-const cockpitUi=new THREE.Group();cockpitUi.position.set(0,1,-2.3);scene.add(cockpitUi);
+const cockpitUi=new THREE.Group();cockpitUi.position.set(0,.4,-3.3);cockpitUi.rotation.order='YXZ';scene.add(cockpitUi);
+// QA6: menu parked at a fixed comfortable distance. The old bar lerped behind a
+// fast-moving flight rig, so it collapsed into Weston's face, and 4 buttons at
+// 2.3 m spanned ~90 degrees. Now distance is invariant (position is recomputed
+// from the head every frame, only yaw is smoothed/lazy) and buttons are smaller.
+const hudDir=new THREE.Vector3(0,0,-1);let hudDist=3.3,hudYOff=-1.18;
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
 function addHitProxy(parent,mesh,w,h){
  const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hitMat);
@@ -1352,10 +1553,10 @@ function addHitProxy(parent,mesh,w,h){
  hit.userData.isHitProxy=true;hit.userData.visual=mesh;hit.renderOrder=21;parent.add(hit);uiButtons.push(hit);return hit;
 }
 const hudButtons=[];let hudLastActive=performance.now(),hudOpacity=1;
-function cockpitButton(text,color,action,sub='',modes=['menu'],scale=.17){
+function cockpitButton(text,color,action,sub='',modes=['menu'],scale=.145){
  const b=textPanel(text,color,scale,sub);b.userData.action=action;b.userData.modes=modes;b.renderOrder=22;
  cockpitUi.add(b);uiButtons.push(b);
- b.userData.hit=addHitProxy(cockpitUi,b,.94,.52);b.userData.hit.userData.modes=modes;
+ b.userData.hit=addHitProxy(cockpitUi,b,.72,.40);b.userData.hit.userData.modes=modes;
  hudButtons.push(b);return b;
 }
 function layoutHud(){hudLastActive=performance.now();
@@ -1365,11 +1566,11 @@ function layoutHud(){hudLastActive=performance.now();
  const perRow=4,rows=Math.ceil(vis.length/perRow);
  vis.forEach((b,i)=>{
   const row=Math.floor(i/perRow),col=i%perRow,inRow=Math.min(perRow,vis.length-row*perRow);
-  b.position.set((col-(inRow-1)/2)*.94,(rows-1-row)*.54-.27,0);
+  b.position.set((col-(inRow-1)/2)*.78,(rows-1-row)*.44-.22,0);
   if(b.userData.hit){b.userData.hit.position.copy(b.position);b.userData.hit.position.z+=.01}
  });
 }
-cockpitButton('EXIT',0xdc2626,exitFlight,'Leave AR / flight',['always'],.2);
+cockpitButton('EXIT',0xdc2626,exitFlight,'Leave AR / flight',['always'],.16);
 cockpitButton('MENU',0x64748b,()=>{menuOpen=!menuOpen;menuHideAt=performance.now()+5000;layoutHud();
  say(menuOpen?'Menu open. TV, planes, identify, color, gear, and reset. It hides itself in flight.':'Menu hidden. Clean flight view.',true)},'Show / hide',['always']);
 cockpitButton('✈ FLIGHT',0xf59e0b,()=>{menuOpen=false;setMode('flight');say('Flight sim. TV is off and out of your way.',true)},'Comanche',['menu']);
@@ -1685,9 +1886,18 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
   const cp=_cp,cd=_cd;
   camera.getWorldPosition(cp);camera.getWorldDirection(cd);cd.y=0;
   if(cd.lengthSq()>.001){cd.normalize();
-   const target=_target.copy(cp).addScaledVector(cd,2.3);target.y=cp.y-(appMode==='flight'&&!menuOpen?1.02:.68);
-   cockpitUi.position.lerp(target,.22);
-   cockpitUi.rotation.y=Math.atan2(-cd.x,-cd.z);
+   // Lazy yaw: menu stays put while you read it, recentres only on a big turn;
+   // closed flight bar follows gently. Distance never changes with rig speed.
+   const ang=hudDir.angleTo(cd);
+   if(!menuOpen||ang>.62)hudDir.lerp(cd,1-Math.exp(-dt*(menuOpen?3.2:5.5))).normalize();
+   const wantDist=menuOpen?4.1:(appMode==='flight'?3.3:3.7);
+   const wantY=menuOpen?-.72:(appMode==='flight'?-1.18:-.92);
+   hudDist+=(wantDist-hudDist)*Math.min(1,dt*4);
+   hudYOff+=(wantY-hudYOff)*Math.min(1,dt*4);
+   cockpitUi.position.copy(cp).addScaledVector(hudDir,hudDist);
+   cockpitUi.position.y=cp.y+hudYOff;
+   cockpitUi.rotation.y=Math.atan2(-hudDir.x,-hudDir.z);
+   cockpitUi.rotation.x=-.14; // tilt face up toward the eyes
   }
   if(frameNo%2===0)updateHover();
  }
@@ -1842,6 +2052,6 @@ function qa5Tick(dt,t){
   tr.g.position.y+=tr.vs/60*dt/55;}
 }
 
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity}};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
