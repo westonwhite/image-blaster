@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weston Quest World — AR, Comanche Flight, TV, AI, Phone</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#050914;color:#eef4ff;overflow:hidden}
+#app{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;z-index:10;background:rgba(8,15,32,.82);backdrop-filter:blur(14px);border:1px solid rgba(125,211,252,.35);border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#hud{left:14px;top:14px;max-width:430px;padding:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:14px 0 8px}.sub{color:#b9c9e8;font-size:14px;line-height:1.4}
+button{border:0;border-radius:999px;padding:11px 15px;margin:4px 3px;font-weight:750;cursor:pointer;background:#12325e;color:#fff;font-size:15px}
+button.primary{background:linear-gradient(135deg,#0284c7,#2563eb)}button.gold{background:linear-gradient(135deg,#d97706,#f59e0b);color:#111}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:wait}
+#status{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.45;white-space:pre-wrap}
+#side{right:14px;top:14px;width:360px;max-height:calc(100vh - 28px);overflow:auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tab.active{background:#0ea5e9;color:#04111f}
+.list{display:grid;gap:8px}.card{padding:11px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.card b{display:block}.card span{color:#b9c9e8;font-size:13px;line-height:1.35}
+#cam{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+#flightHud{left:50%;transform:translateX(-50%);bottom:14px;padding:10px 18px;display:flex;gap:18px;font-variant-numeric:tabular-nums;font-weight:800}
+#flightHud span{color:#7dd3fc}
+a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
+@media(max-width:900px){#side{display:none}#hud{max-width:calc(100vw - 28px)}}
+</style>
+<script>addEventListener('error',e=>{const s=document.getElementById('status');if(s)s.textContent='Load error: '+(e.message||'check Wi-Fi and reload')})</script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+</head><body>
+<div id="app"></div>
+<section class="panel" id="hud">
+<h1>Weston Quest World</h1>
+<div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
+<div>
+<button class="primary" id="arBtn">Enter AR passthrough</button>
+<button class="gold" id="vrBtn">Enter flight sim VR</button>
+<button id="camBtn">AI camera scan</button>
+<button id="nearBtn">What is near me?</button>
+</div>
+<div id="status">Checking Quest browser support…</div>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: left stick pitch/roll, right stick throttle/yaw. Desktop: WASD/arrows, Shift throttle, Space brake.</small>
+</section>
+
+<aside class="panel" id="side">
+<div class="tabs">
+<button class="tab active" data-tab="tv">TV</button><button class="tab" data-tab="ai">AI vicinity</button>
+<button class="tab" data-tab="phone">Phone</button><button class="tab" data-tab="flight">Flight</button>
+</div>
+<div id="tab-tv">
+<h2>Live TV wall</h2><div class="sub">Scroll channels in the 3D arc or tap one here. Only the clicked channel plays audio. All others stay silent.</div>
+<div><button id="tvPrev">◀ Scroll</button><button id="tvNext">Scroll ▶</button><button id="tvStop">Stop TV</button></div>
+<div class="list" id="channelList"></div>
+</div>
+<div id="tab-ai" hidden>
+<h2>AI vicinity</h2>
+<video id="cam" autoplay playsinline muted></video>
+<div><button id="snapBtn" class="primary">Identify what I see</button><label class="card" style="display:block;cursor:pointer">Upload a photo instead<input id="photo" type="file" accept="image/*" hidden></label></div>
+<div class="list" id="aiList"><div class="card"><b>On-device AI</b><span>Object detection runs in this page. No key to manage and no photo is uploaded by this page.</span></div></div>
+</div>
+<div id="tab-phone" hidden>
+<h2>Phone panel</h2>
+<div class="list">
+<div class="card"><b>Notifications in Quest</b><span>Meta Horizon app on your Android phone → Devices → headset → Phone Notifications → Continue → Pair → allow notification access. Calls, messages, and app alerts then pop up in Quest.</span></div>
+<div class="card"><b>Full phone mirror and control</b><span>Spatial Phone can mirror and control an Android phone inside Quest. A web page by itself cannot mirror your phone screen.</span><a target="_blank" href="https://play.google.com/store/apps/details?id=com.butterchicken.spatialphonexr">Spatial Phone on Google Play</a></div>
+<div class="card"><b>Messages and photos in browser</b><span>Open these in another Quest browser tab and sign in with Google.</span><br><a target="_blank" href="https://messages.google.com/web/">Google Messages for web</a><br><a target="_blank" href="https://photos.google.com/">Google Photos</a></div>
+<div class="card"><b>Microsoft Phone Link</b><span>Phone Link mirrors notifications, messages, and photos to a Windows PC, not directly into Quest Browser. Use it on the Always On PC or Galaxy Book, then view that PC through Immersed or Virtual Desktop in Quest.</span></div>
+</div></div>
+<div id="tab-flight" hidden>
+<h2>Comanche N7236P over Florida</h2>
+<div class="list">
+<div class="card"><b>Route</b><span>Tarpon Springs → Crystal River KCGC → north toward Franklin 1A5. Labels, runways, coastline, and route line are in the world.</span></div>
+<div class="card"><b>Controls</b><span>Quest: left thumbstick pitch and roll, right thumbstick throttle and yaw, trigger boosts throttle. Desktop: W/S pitch, A/D roll, Q/E yaw, Shift/Ctrl throttle, Space brake, C camera, R reset.</span></div>
+<div><button id="autoBtn">Autopilot</button><button id="camModeBtn">Cockpit / chase</button><button id="resetBtn">Reset flight</button></div>
+</div></div>
+</aside>
+<div class="panel" id="flightHud"><div>SPD <span id="spd">0</span> kt</div><div>ALT <span id="alt">0</span> ft</div><div>HDG <span id="hdg">000</span>°</div><div>THR <span id="thr">0</span>%</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id), statusEl=$('status');
+const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
+const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x87b7e8,180,900);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);$('app').append(renderer.domElement);
+const rig=new THREE.Group();rig.add(camera);scene.add(rig);camera.position.set(0,1.6,4);
+scene.add(new THREE.HemisphereLight(0xffffff,0x1e3a5f,2.2));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(80,140,40);scene.add(sun);
+
+// Florida world
+const world=new THREE.Group();scene.add(world);
+function floridaTexture(){
+ const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
+ x.fillStyle='#075985';x.fillRect(0,0,1024,1024);
+ const grad=x.createLinearGradient(0,0,1024,1024);grad.addColorStop(0,'#0ea5e9');grad.addColorStop(1,'#164e7e');x.fillStyle=grad;x.fillRect(0,0,1024,1024);
+ x.fillStyle='#3f9e4d';x.strokeStyle='#fde68a';x.lineWidth=8;x.beginPath();
+ const pts=[[180,90],[850,70],[900,180],[760,250],[720,430],[760,650],[690,900],[590,980],[520,850],[470,650],[390,520],[300,430],[210,300],[150,190]];
+ pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.stroke();
+ x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<900;i++){x.fillRect(180+Math.random()*650,90+Math.random()*850,3,3)}
+ x.strokeStyle='#facc15';x.lineWidth=6;x.setLineDash([18,14]);x.beginPath();x.moveTo(330,560);x.lineTo(300,430);x.lineTo(430,180);x.lineTo(560,55);x.stroke();x.setLineDash([]);
+ const places=[['Tarpon Springs',330,560],['Tampa',355,610],['Crystal River KCGC',300,430],['Ocala',430,390],['Gainesville',470,300],['Franklin 1A5 →',560,55],['Miami',690,900],['Orlando',590,560]];
+ x.font='bold 30px system-ui';places.forEach(([n,px,py])=>{x.fillStyle='#fff';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.strokeStyle='#082f49';x.lineWidth=5;x.strokeText(n,px+16,py+8);x.fillText(n,px+16,py+8)});
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({map:floridaTexture(),roughness:.9}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-8;world.add(ground);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(950,32,16),new THREE.MeshBasicMaterial({color:0x7dd3fc,side:THREE.BackSide,transparent:true,opacity:.92}));
+world.add(sky);
+for(let i=0;i<90;i++){const cloud=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.82,roughness:1});
+ for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*7,12,8),m);s.position.set(j*5-10,Math.random()*2,Math.random()*5);s.scale.y=.45;cloud.add(s)}
+ cloud.position.set((Math.random()-.5)*700,45+Math.random()*80,(Math.random()-.5)*700);world.add(cloud)}
+function runway(x,z,rot,label){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.BoxGeometry(4,.25,42),new THREE.MeshStandardMaterial({color:0x222831}));g.add(r);
+ for(let i=-18;i<=18;i+=6){const s=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,3),new THREE.MeshBasicMaterial({color:0xffffff}));s.position.set(0,.05,i);g.add(s)}
+ g.position.set(x,-7.7,z);g.rotation.y=rot;world.add(g);addLabel(label,x,2,z,0xfacc15,1.4)}
+function textSprite(text,color=0x38bdf8,scale=1,sub=''){
+ const c=document.createElement('canvas');c.width=640;c.height=sub?220:160;const x=c.getContext('2d');
+ x.fillStyle='rgba(4,17,31,.88)';x.strokeStyle='#'+color.toString(16).padStart(6,'0');x.lineWidth=8;
+ x.beginPath();x.roundRect(8,8,624,c.height-16,34);x.fill();x.stroke();
+ x.fillStyle='#fff';x.textAlign='center';x.font='bold 52px system-ui';
+ const words=text.split(' ');let lines=[],line='';for(const w of words){if((line+' '+w).length>24){lines.push(line);line=w}else line=line?line+' '+w:w}lines.push(line);
+ lines.slice(0,2).forEach((l,i)=>x.fillText(l,320,72+i*54));
+ if(sub){x.fillStyle='#b9c9e8';x.font='34px system-ui';x.fillText(sub.slice(0,38),320,c.height-34)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+ sp.scale.set(4.8*scale,(sub?1.65:1.2)*scale,1);sp.userData.label=text;return sp;
+}
+function addLabel(text,x,y,z,color,scale=1,sub=''){const s=textSprite(text,color,scale,sub);s.position.set(x,y,z);world.add(s);return s}
+runway(-62,28,.4,'KCGC Crystal River');runway(-48,72,-.3,'Tarpon Springs');runway(28,-205,.2,'1A5 Franklin NC');
+addLabel('Comanche N7236P',0,18,-30,0xf59e0b,1.6,'Florida flight world');
+addLabel('AI Vicinity',-14,4,-16,0x22c55e,1,'Scan your room');
+addLabel('Phone',14,4,-16,0xa78bfa,1,'Notifications + mirror options');
+
+// Comanche model
+const plane=new THREE.Group();world.add(plane);
+const paint=new THREE.MeshStandardMaterial({color:0xf8fafc,metalness:.25,roughness:.35});
+const trim=new THREE.MeshStandardMaterial({color:0x0369a1,metalness:.3,roughness:.3});
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,3.4,8,16),paint);body.rotation.x=Math.PI/2;plane.add(body);
+const cabin=new THREE.Mesh(new THREE.SphereGeometry(.62,20,14),new THREE.MeshStandardMaterial({color:0x0f2f4a,metalness:.5,roughness:.15}));
+cabin.scale.set(.9,.75,1.7);cabin.position.set(0,.42,-.25);plane.add(cabin);
+const wing=new THREE.Mesh(new THREE.BoxGeometry(7.6,.12,1.15),trim);wing.position.set(0,-.08,.25);plane.add(wing);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(2.7,.1,.75),trim);tail.position.set(0,.25,2.25);plane.add(tail);
+const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.85),trim);fin.position.set(0,.65,2.25);plane.add(fin);
+const prop=new THREE.Group();prop.position.set(0,0,-2.35);
+for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.16,2.15,.05),new THREE.MeshStandardMaterial({color:0x111827}));b.rotation.z=i*Math.PI*2/3;prop.add(b)}
+plane.add(prop);
+plane.scale.setScalar(1.9);plane.position.set(-48,8,72);
+let flight={speed:38,alt:55,heading:-.5,pitch:0,roll:0,throttle:.55,auto:false,cockpit:false};
+function resetFlight(){plane.position.set(-48,8,72);Object.assign(flight,{speed:38,heading:-.5,pitch:0,roll:0,throttle:.55});say('Flight reset over Tarpon Springs. Throttle up and fly north to Crystal River.')}
+$('resetBtn').onclick=resetFlight;$('autoBtn').onclick=()=>{flight.auto=!flight.auto;say('Autopilot '+(flight.auto?'on. Flying the Florida route.':'off. You have the controls.'),true)};
+$('camModeBtn').onclick=()=>{flight.cockpit=!flight.cockpit;say(flight.cockpit?'Cockpit view.':'Chase view.')};
+
+// TV channels from Tesla Video Player list
+const CHANNELS=[
+['FOX 13 Tampa','WTVT local news','https://amg00488-foxdigital-fox13tampabaywtvt-vizious-xr5q9.amagi.tv/playlist/amg00488-foxdigital-fox13tampabaywtvt-vizious/playlist.m3u8',0xff7a59],
+['ABC Action News','WFTS Tampa Bay','https://amg01438-amg01438c12-vizio-us-10904.playouts.now.amagi.tv/playlist.m3u8',0x59b7ff],
+['Waypoint TV','Fishing and outdoors','https://waypoint-waypointtv-firetv.amagi.tv/playlist.m3u8',0x7bd88a],
+['FOX Weather','National weather','https://247wlive.foxweather.com/stream/index.m3u8',0x38bdf8],
+['AccuWeather NOW','Weather live','https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00684-accuweather-accuweather-plex/playlist.m3u8',0xf97316],
+['WeatherNation','Weather live','https://aka-live1050.delivery.roku.com/90ba101a-eef0-4c48-b464-b5ef935b5dcb/t2-origin/out/v1/live.m3u8',0x0ea5e9],
+['CBS News 24/7','National news','https://jmp2.uk/plu-6350fdd266e9ea0007bedec5.m3u8',0x8ea7ff],
+['NBC News NOW','National news','https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001',0xffd166],
+['ABC News Live','National news','https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8',0x6ee7d8],
+['LiveNOW from FOX','Breaking news','https://aka-live1050.delivery.roku.com/eaf7d889-16e0-4c14-a299-a2932df9f467/t2-origin/out/v1/live.m3u8',0xf43f5e],
+['Newsmax TV','National news','https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8',0xdc2626],
+['Scripps News','National news','https://aka-live1050.delivery.roku.com/a48b72c9-5755-4ede-9dac-9e51e4ca5cc8/t2-origin/out/v1/live.m3u8',0x22c55e],
+['Court TV','Trials and legal','https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-courttv-tablo/playlist.m3u8',0xeab308],
+['Bloomberg TV','Markets live','https://www.bloomberg.com/media-manifest/streams/us.m3u8',0xc084fc],
+['Yahoo Finance','Markets live','https://d1ewctnvcwvvvu.cloudfront.net/playlist.m3u8',0xa78bfa],
+['PBS','PBS East live','https://pbs.lls.cdn.pbs.org/est/index.m3u8',0x6366f1]];
+const tvGroup=new THREE.Group();tvGroup.position.set(0,5.2,-22);world.add(tvGroup);
+const video=document.createElement('video');video.crossOrigin='anonymous';video.playsInline=true;
+const videoTex=new THREE.VideoTexture(video);videoTex.colorSpace=THREE.SRGBColorSpace;
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(13,7.3),new THREE.MeshBasicMaterial({color:0x0b1d33}));
+screen.position.set(0,1.2,-3);tvGroup.add(screen);
+const screenLabel=textSprite('TV — click a channel',0x38bdf8,1.15,'Only clicked channel has audio');screenLabel.position.set(0,5.6,-3);tvGroup.add(screenLabel);
+let channelMeshes=[],tvOffset=0,hls=null,currentChannel=-1;
+function layoutChannels(){
+ channelMeshes.forEach(m=>tvGroup.remove(m));channelMeshes=[];
+ for(let i=0;i<7;i++){const idx=(tvOffset+i+CHANNELS.length)%CHANNELS.length;const [name,note,,color]=CHANNELS[idx];
+  const s=textSprite(name,color,.72,note);const a=(i-3)*.34;s.position.set(Math.sin(a)*15,-3.6,Math.cos(a)*-4+1);s.userData.channel=idx;tvGroup.add(s);channelMeshes.push(s)}
+}
+layoutChannels();
+CHANNELS.forEach(([name,note],i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<b>${name}</b><span>${note}</span>`;
+ d.onclick=()=>playChannel(i);$('channelList').append(d)});
+function stopTv(){video.pause();video.removeAttribute('src');video.load();if(hls){hls.destroy();hls=null}currentChannel=-1;
+ screen.material=new THREE.MeshBasicMaterial({color:0x0b1d33});say('TV stopped.')}
+$('tvStop').onclick=stopTv;
+$('tvPrev').onclick=()=>{tvOffset=(tvOffset-1+CHANNELS.length)%CHANNELS.length;layoutChannels()};
+$('tvNext').onclick=()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels()};
+function playChannel(i){
+ stopTv();currentChannel=i;const [name,note,url]=CHANNELS[i];
+ screen.material=new THREE.MeshBasicMaterial({map:videoTex});
+ tvGroup.remove(screenLabel);const nl=textSprite(name,0x22c55e,1.1,note+' · audio on');nl.position.copy(screenLabel.position);tvGroup.add(nl);
+ if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:12});hls.loadSource(url);hls.attachMedia(video);
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)say(name+' stream did not load in Quest Browser. Try another channel.')});}
+ else video.src=url;
+ video.muted=false;video.volume=1;video.play().then(()=>say('Now playing '+name+'. Only this channel has audio.',true))
+ .catch(()=>say('Tap '+name+' again to allow audio playback.'));
+}
+
+// AI vicinity
+let detector=null,stream=null,aiLabels=[];
+async function loadDetector(){if(detector)return detector;say('Loading on-device AI model. First load can take a minute on Quest 2…');
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+ env.allowLocalModels=false;detector=await pipeline('object-detection','Xenova/yolos-tiny',{quantized:true});return detector}
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+ $('cam').srcObject=stream;say('Camera is on. Point your head at the room, then tap Identify what I see. If it is black, tick Headset cameras in the permission dialog.');return true}
+ catch(e){say('Camera did not start. In Quest Browser, allow Headset cameras, not only Virtual cameras. You can also upload a photo.');return false}}
+$('camBtn').onclick=async()=>{showTab('ai');await startCamera()};
+function showAi(items,title){$('aiList').innerHTML='';aiLabels.forEach(s=>world.remove(s));aiLabels=[];
+ if(!items.length){$('aiList').innerHTML='<div class="card"><b>Nothing confident found</b><span>Try better light, get closer, or upload a clearer photo.</span></div>';say('I could not confidently identify anything. Try better light or get closer.',true);return}
+ const names=[...new Set(items.map(x=>x.label))];
+ items.slice(0,10).forEach((it,i)=>{const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<b>${it.label}</b><span>${Math.round(it.score*100)}% confident</span>`;$('aiList').append(d);
+  const s=textSprite(it.label,0x22c55e,.8,Math.round(it.score*100)+'% confident');
+  const a=(i-(Math.min(items.length,10)-1)/2)*.38;s.position.set(Math.sin(a)*13,3.2+((i%3)-1)*1.4,-Math.cos(a)*13);world.add(s);aiLabels.push(s)});
+ say(title+': '+names.join(', ')+'.',true)}
+async function identify(source){try{const d=await loadDetector();say('AI is looking…');
+ const out=await d(source,{threshold:.32,percentage:false});showAi(out,'I can see')}catch(e){say('AI model failed to load or run. Check Wi-Fi and try again, or upload a photo.')}}
+$('snapBtn').onclick=async()=>{if(!stream&&!await startCamera())return;const v=$('cam');
+ const c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+ c.getContext('2d').drawImage(v,0,0,c.width,c.height);identify(c.toDataURL('image/jpeg',.85))};
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>identify(r.result);r.readAsDataURL(f)};
+$('nearBtn').onclick=()=>{showTab('ai');if(!navigator.geolocation)return say('Location is not available in this browser.');
+ say('Finding places near you…');navigator.geolocation.getCurrentPosition(async p=>{
+  const {latitude:la,longitude:lo}=p.coords;
+  const q=`[out:json][timeout:20];(node(around:900,${la},${lo})[amenity];node(around:900,${la},${lo})[shop];node(around:900,${la},${lo})[tourism];);out body 30;`;
+  try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
+   const j=await r.json();const items=(j.elements||[]).filter(e=>e.tags?.name).map(e=>{
+    const d=Math.round(111320*Math.hypot(e.lat-la,(e.lon-lo)*Math.cos(la*Math.PI/180)));
+    return{label:e.tags.name,score:Math.max(.4,1-d/1500),dist:d}}).sort((a,b)=>a.dist-b.dist).slice(0,10);
+   showAi(items,'Near you');items.forEach((it,i)=>{const d=$('aiList').children[i];if(d)d.querySelector('span').textContent=it.dist+' meters away'});
+  }catch(e){say('Nearby places lookup failed. AI camera scan still works.')}
+ },()=>say('Location permission was not granted. AI camera scan still works.'))};
+
+// Tabs
+function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ ['tv','ai','phone','flight'].forEach(t=>$('tab-'+t).hidden=t!==name)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+// XR sessions
+async function support(){let ar=false,vr=false;
+ if(navigator.xr){try{ar=await navigator.xr.isSessionSupported('immersive-ar')}catch{}try{vr=await navigator.xr.isSessionSupported('immersive-vr')}catch{}}
+ $('arBtn').disabled=!ar;$('vrBtn').disabled=!vr;
+ say(`Ready. AR passthrough: ${ar?'supported, grayscale on Quest 2':'not reported by this browser'}. Flight VR: ${vr?'supported':'not reported'}. Desktop preview is running either way.`)}
+support();
+async function enter(mode){try{const session=await navigator.xr.requestSession(mode,{
+ optionalFeatures:['local-floor','bounded-floor','hit-test','plane-detection','anchors','hand-tracking']});
+ sky.visible=mode!=='immersive-ar';ground.visible=mode!=='immersive-ar';
+ if(mode==='immersive-ar'){rig.position.set(0,0,0);say('AR passthrough on. Your real room is behind the TV, AI labels, phone panel, and flight world.',true)}
+ else say('Flight sim VR on. You are flying the Comanche over Florida.',true);
+ session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;rig.position.set(0,0,0)});
+ await renderer.xr.setSession(session)}catch(e){say('Could not start '+mode+'. Open this page in Meta Quest Browser over HTTPS and allow spatial data.')}}
+$('arBtn').onclick=()=>enter('immersive-ar');$('vrBtn').onclick=()=>enter('immersive-vr');
+
+// Controllers and picking
+const raycaster=new THREE.Raycaster(),tempMatrix=new THREE.Matrix4();
+function onSelect(e){const c=e.target;tempMatrix.identity().extractRotation(c.matrixWorld);
+ raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMatrix);
+ const hits=raycaster.intersectObjects([...channelMeshes,screen,...aiLabels],false);
+ if(hits.length){const o=hits[0].object;if(o.userData.channel!==undefined)playChannel(o.userData.channel);
+  else if(o===screen&&currentChannel>=0)say('Playing '+CHANNELS[currentChannel][0],true);
+  else if(o.userData.label)say(o.userData.label,true)}}
+for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener('selectstart',onSelect);
+ const line=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,8),new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.65}));
+ line.rotation.x=Math.PI/2;line.position.z=-4;c.add(line);rig.add(c)}
+renderer.domElement.addEventListener('click',e=>{const p=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(p,camera);const hits=raycaster.intersectObjects(channelMeshes,false);
+ if(hits.length)playChannel(hits[0].object.userData.channel)});
+addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>8){tvOffset=(tvOffset+(e.deltaY>0?1:-1)+CHANNELS.length)%CHANNELS.length;layoutChannels()}},{passive:true});
+
+// Flight input and loop
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let drag=null;renderer.domElement.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);
+addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(!drag||renderer.xr.isPresenting)return;
+ rig.rotation.y-=(e.clientX-drag[0])*.004;camera.rotation.x=Math.max(-.7,Math.min(.7,camera.rotation.x-(e.clientY-drag[1])*.003));drag=[e.clientX,e.clientY]});
+const clock=new THREE.Clock();let tvScrollCooldown=0;
+function axes(i){const s=renderer.xr.getSession();if(!s)return[0,0,0];
+ const src=[...s.inputSources].filter(x=>x.gamepad)[i];if(!src)return[0,0,0];
+ const a=src.gamepad.axes,b=src.gamepad.buttons;return[a[2]||a[0]||0,a[3]||a[1]||0,b[0]?.value||0]}
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ prop.rotation.z+=dt*(8+flight.throttle*55);
+ const [lx,ly]=axes(0),[rx,ry,trig]=axes(1);
+ if(flight.auto){flight.throttle=.68;flight.roll=Math.sin(t*.25)*.18;flight.pitch=Math.sin(t*.4)*.04;
+  flight.heading+=Math.sin(t*.12)*dt*.05}
+ else{
+  flight.roll+=(((keys.a?-0.7:0)+(keys.d?0.7:0)+lx*.8)-flight.roll)*dt*4;
+  flight.pitch+=(((keys.w?-0.28:0)+(keys.s?0.28:0)-ly*.32)-flight.pitch)*dt*4;
+  flight.heading+=((keys.q?.45:0)+(keys.e?-.45:0)-rx*.55-flight.roll*.55)*dt;
+  if(keys.shift)flight.throttle=Math.min(1,flight.throttle+dt*.45);
+  if(keys.control)flight.throttle=Math.max(0,flight.throttle-dt*.45);
+  if(trig>.1)flight.throttle=Math.min(1,flight.throttle+dt*trig*.5);
+  if(keys[' '])flight.throttle=Math.max(0,flight.throttle-dt*.8);
+ }
+ const target=18+flight.throttle*105;flight.speed+=(target-flight.speed)*dt*.55;
+ const climb=Math.sin(flight.pitch)*flight.speed*.09+(flight.speed-42)*.012;
+ plane.position.x+=Math.sin(flight.heading)*flight.speed*dt*.16;
+ plane.position.z-=Math.cos(flight.heading)*flight.speed*dt*.16;
+ plane.position.y=Math.max(-5,Math.min(150,plane.position.y+climb*dt*8));
+ plane.rotation.set(flight.pitch,-flight.heading,flight.roll,'YXZ');
+ if(renderer.xr.isPresenting&&sky.visible){
+   const back=flight.cockpit?0:17,up=flight.cockpit?1.1:5;
+   const desired=new THREE.Vector3(plane.position.x-Math.sin(flight.heading)*back,plane.position.y+up,plane.position.z+Math.cos(flight.heading)*back);
+   rig.position.lerp(desired,flight.cockpit?1:dt*2.2);rig.rotation.y=-flight.heading;
+ } else if(!renderer.xr.isPresenting){
+   camera.position.set(plane.position.x-Math.sin(flight.heading)*24,plane.position.y+8,plane.position.z+Math.cos(flight.heading)*24);
+   camera.lookAt(plane.position);
+ }
+ tvScrollCooldown-=dt;
+ if(Math.abs(rx)>.82&&tvScrollCooldown<=0){tvOffset=(tvOffset+(rx>0?1:-1)+CHANNELS.length)%CHANNELS.length;layoutChannels();tvScrollCooldown=.45}
+ $('spd').textContent=Math.round(flight.speed);$('alt').textContent=Math.round((plane.position.y+8)*55);
+ $('hdg').textContent=String(Math.round(((flight.heading*180/Math.PI)%360+360)%360)).padStart(3,'0');
+ $('thr').textContent=Math.round(flight.throttle*100);
+ renderer.render(scene,camera)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
