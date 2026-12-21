@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA2 · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA3 Realism · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -91,38 +91,121 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA2 Dec 21 2026';
+const BUILD='QA3 Realism Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
-const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x87b7e8,180,900);
+const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xbcd9ee,240,1150); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
 const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(1);if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(.65);if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(.72);if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);renderer.setSize(innerWidth,innerHeight);
 renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);$('app').append(renderer.domElement);
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);camera.position.set(0,1.6,4);
-scene.add(new THREE.HemisphereLight(0xffffff,0x1e3a5f,2.2));
-const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(80,140,40);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x8a7a5a,1.55)); // sky bounce + warm sand/ground bounce, GTA-style coloured shadows
+const bounce=new THREE.DirectionalLight(0x9fd8e8,.55);bounce.position.set(-90,35,-70);scene.add(bounce); // water/sky fill from Gulf side
+const sun=new THREE.DirectionalLight(0xfff1d6,2.9);sun.position.set(-150,190,90); // late-afternoon Florida sunscene.add(sun);
 
 // Florida world
 const world=new THREE.Group();scene.add(world);
 function floridaTexture(){
- const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
- x.fillStyle='#075985';x.fillRect(0,0,1024,1024);
- const grad=x.createLinearGradient(0,0,1024,1024);grad.addColorStop(0,'#0ea5e9');grad.addColorStop(1,'#164e7e');x.fillStyle=grad;x.fillRect(0,0,1024,1024);
- x.fillStyle='#3f9e4d';x.strokeStyle='#fde68a';x.lineWidth=8;x.beginPath();
- const pts=[[180,90],[850,70],[900,180],[760,250],[720,430],[760,650],[690,900],[590,980],[520,850],[470,650],[390,520],[300,430],[210,300],[150,190]];
- pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.stroke();
- x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<900;i++){x.fillRect(180+Math.random()*650,90+Math.random()*850,3,3)}
- x.strokeStyle='#facc15';x.lineWidth=6;x.setLineDash([18,14]);x.beginPath();x.moveTo(330,560);x.lineTo(300,430);x.lineTo(430,180);x.lineTo(560,55);x.stroke();x.setLineDash([]);
- // Pinellas peninsula + Tampa Bay bite
- x.fillStyle='#3f9e4d';x.beginPath();x.moveTo(300,545);x.lineTo(345,565);x.lineTo(338,665);x.lineTo(305,720);x.lineTo(282,650);x.lineTo(288,575);x.closePath();x.fill();x.stroke();
- x.fillStyle='#0b6fa8';x.beginPath();x.ellipse(365,650,42,78,.25,0,7);x.fill();
- const places=[['Tarpon Springs',330,560],['Clearwater Exec KCLW',250,650],['Tampa',390,620],['Crystal River KCGC',300,430],['Ocala',430,390],['Gainesville',470,300],['Franklin 1A5 →',560,55],['Miami',690,900],['Orlando',590,560]];
- x.font='bold 30px system-ui';places.forEach(([n,px,py])=>{x.fillStyle='#fff';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.strokeStyle='#082f49';x.lineWidth=5;x.strokeText(n,px+16,py+8);x.fillText(n,px+16,py+8)});
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d');
+ let seed=7236;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ // Ocean: deep Gulf/Atlantic -> turquoise shallows (GTA Leonida water read)
+ const og=x.createRadialGradient(1024,1024,200,1024,1024,1450);
+ og.addColorStop(0,'#1b7fa8');og.addColorStop(.55,'#0d5f8c');og.addColorStop(1,'#083a63');
+ x.fillStyle=og;x.fillRect(0,0,2048,2048);
+ for(let i=0;i<1300;i++){x.fillStyle=`rgba(255,255,255,${.012+rnd()*.03})`;
+  x.fillRect(rnd()*2048,rnd()*2048,8+rnd()*46,1.6)} // sun glitter flecks on water
+ const land=[[360,180],[1700,140],[1800,360],[1520,500],[1440,860],[1520,1300],[1380,1800],[1180,1960],[1040,1700],[940,1300],[780,1040],[600,860],[420,600],[300,380]];
+ const path=(pts,scale=1,cx=1024,cy=1024)=>{x.beginPath();pts.forEach((q,i)=>{const px=cx+(q[0]-cx)*scale,py=cy+(q[1]-cy)*scale;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()};
+ // shallow shelf halo around coast
+ path(land,1.045);x.fillStyle='rgba(64,196,205,.55)';x.fill();
+ path(land,1.02);x.fillStyle='rgba(140,225,215,.5)';x.fill();
+ // sand beach rim
+ path(land,1.008);x.fillStyle='#e8d9ae';x.fill();
+ // land base with north-south vegetation shift
+ path(land);const lg=x.createLinearGradient(0,120,0,1980);
+ lg.addColorStop(0,'#4a7c43');lg.addColorStop(.45,'#55854a');lg.addColorStop(.8,'#5d8a52');lg.addColorStop(1,'#476f4e');
+ x.fillStyle=lg;x.fill();
+ x.save();path(land);x.clip();
+ // patchwork: fields, pine flatwoods, suburbs, wetlands (MSFS autogen read from altitude)
+ const patchCols=['#5f9153','#6da05c','#4c7d46','#7fae62','#93b06a','#c2b280','#a9a06b','#3f6d43','#86a860','#d6c491'];
+ for(let i=0;i<5200;i++){const px=260+rnd()*1560,py=120+rnd()*1880,w=14+rnd()*70,h=10+rnd()*52;
+  x.fillStyle=patchCols[(rnd()*patchCols.length)|0];x.globalAlpha=.5+rnd()*.5;
+  x.save();x.translate(px,py);x.rotate((rnd()-.5)*.5);x.fillRect(-w/2,-h/2,w,h);x.restore()}
+ x.globalAlpha=1;
+ // Everglades + Big Cypress dark wetland south
+ x.fillStyle='rgba(38,77,52,.75)';x.beginPath();x.ellipse(1180,1680,330,300,.4,0,7);x.fill();
+ for(let i=0;i<700;i++){x.fillStyle=`rgba(120,180,140,${.12+rnd()*.25})`;
+  x.fillRect(880+rnd()*620,1400+rnd()*560,3+rnd()*22,2)}
+ // lakes: Okeechobee + central lakes chain
+ const lake=(px,py,rx,ry)=>{x.fillStyle='#2e7fa8';x.beginPath();x.ellipse(px,py,rx,ry,.3,0,7);x.fill();
+  x.strokeStyle='rgba(232,217,174,.8)';x.lineWidth=5;x.stroke()};
+ lake(1210,1330,150,118);lake(1080,1010,52,38);lake(990,930,40,30);lake(1160,900,34,46);lake(900,760,36,26);lake(760,560,30,22);
+ // rivers
+ x.strokeStyle='rgba(46,127,168,.85)';x.lineCap='round';
+ [[1210,1330,1420,1420,1560,1500],[1210,1330,1050,1560,980,1820],[980,700,860,900,820,1120],[700,420,620,640,600,860]].forEach(r=>{
+  x.lineWidth=9;x.beginPath();x.moveTo(r[0],r[1]);x.quadraticCurveTo(r[2],r[3],r[4],r[5]);x.stroke()});
+ // urban/suburban grey-pastel clusters (Tampa, Orlando, Miami, Jax, Sarasota, Ft Myers, WPB)
+ const city=(px,py,r,dens)=>{for(let i=0;i<dens;i++){const a=rnd()*6.283,d=Math.pow(rnd(),.6)*r;
+   const bx=px+Math.cos(a)*d,by=py+Math.sin(a)*d*.78;
+   x.fillStyle=['#b9b3a4','#c9c2b2','#a8a294','#d8cfc0','#9aa3a8','#cbb9a6'][(rnd()*6)|0];
+   x.globalAlpha=.55+rnd()*.45;x.fillRect(bx,by,5+rnd()*15,4+rnd()*11)}x.globalAlpha=1};
+ city(1060,1220,120,1500);city(1240,1120,160,1400);city(1330,1760,150,1700);city(1520,380,130,900);
+ city(990,1430,100,700);city(1080,1580,95,650);city(1390,1520,100,800);city(760,880,85,500);
+ // road network: interstates pale with warm tint
+ x.strokeStyle='rgba(226,220,200,.9)';
+ const road=(pts,w)=>{x.lineWidth=w;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()};
+ road([[1560,300],[1300,760],[1180,1120],[1300,1400],[1400,1780]],11);      // I-95-ish east coast
+ road([[620,240],[640,700],[700,1220],[800,1520],[980,1760]],11);          // I-75 Gulf side
+ road([[700,1220],[1180,1120],[1420,1080]],10);                             // I-4
+ road([[560,300],[980,280],[1560,320]],9);                                  // I-10 panhandle
+ road([[980,1760],[1180,1900],[1400,1780]],9);                              // Alligator Alley / keys approach
+ x.strokeStyle='rgba(210,204,186,.55)';
+ for(let i=0;i<130;i++){const px=320+rnd()*1400,py=180+rnd()*1760,a=rnd()*6.283,l=60+rnd()*260;
+  x.lineWidth=3;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+ // tree speckle
+ for(let i=0;i<9000;i++){x.fillStyle=`rgba(30,70,34,${.25+rnd()*.5})`;
+  x.beginPath();x.arc(300+rnd()*1480,150+rnd()*1820,2+rnd()*5,0,7);x.fill()}
+ x.restore();
+ // Pinellas peninsula + Tampa Bay
+ x.fillStyle='#5d8a52';x.beginPath();
+ [[845,1090],[925,1130],[912,1330],[855,1440],[810,1300],[822,1150]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));
+ x.closePath();x.fill();x.strokeStyle='#e8d9ae';x.lineWidth=7;x.stroke();
+ x.fillStyle='#17779f';x.beginPath();x.ellipse(968,1300,72,150,.25,0,7);x.fill();
+ // Florida Keys chain
+ for(let i=0;i<26;i++){const t=i/25,kx=1180-t*430,ky=1960+Math.sin(t*3)*26-t*40;
+  x.fillStyle='#e8d9ae';x.beginPath();x.ellipse(kx,ky,20-t*9,7,0.5,0,7);x.fill();
+  x.fillStyle='#5d8a52';x.beginPath();x.ellipse(kx,ky-2,13-t*6,4.5,.5,0,7);x.fill()}
+ // route Tarpon -> KCGC -> Franklin
+ x.strokeStyle='#facc15';x.lineWidth=9;x.setLineDash([26,20]);x.beginPath();
+ x.moveTo(880,1120);x.lineTo(760,860);x.lineTo(860,360);x.lineTo(1120,110);x.stroke();x.setLineDash([]);
+ const places=[['Tarpon Springs',880,1120],['Clearwater Exec KCLW',835,1300],['Tampa',1010,1240],['Crystal River KCGC',760,860],['Ocala',860,780],['Gainesville',940,600],['Franklin 1A5 →',1120,110],['Miami',1380,1800],['Orlando',1180,1120]];
+ places.forEach(([n,px,py])=>{x.fillStyle='#fff';x.beginPath();x.arc(px,py,11,0,7);x.fill();x.strokeStyle='rgba(8,47,73,.9)';x.lineWidth=4;x.stroke()}); // dots only: 3D labels carry names, giant ground text killed realism
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
 }
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({map:floridaTexture(),roughness:.9}));
+const groundGeo=new THREE.PlaneGeometry(700,700,110,110);
+{const pos=groundGeo.attributes.position;
+ for(let i=0;i<pos.count;i++){const gx=pos.getX(i),gy=pos.getY(i); // gy+ = north after rotation
+  let h=Math.sin(gx*.045)*Math.cos(gy*.05)*.35;                    // gentle Florida undulation
+  const north=THREE.MathUtils.smoothstep(gy,215,350);              // Appalachian rise to Franklin
+  h+=north*north*(16+9*Math.sin(gx*.06+gy*.04)+6*Math.cos(gx*.11));
+  pos.setZ(i,h)}
+ groundGeo.computeVertexNormals()}
+const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({map:floridaTexture(),roughness:.94,metalness:0}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-8;world.add(ground);
-const sky=new THREE.Mesh(new THREE.SphereGeometry(950,16,10),new THREE.MeshBasicMaterial({color:0x7dd3fc,side:THREE.BackSide,transparent:true,opacity:.92}));
+const sky=new THREE.Mesh(new THREE.SphereGeometry(950,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{sunDir:{value:new THREE.Vector3(-.55,.62,.33).normalize()}},
+ vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 vDir;uniform vec3 sunDir;
+  void main(){float h=clamp(vDir.y,-.08,1.);
+   vec3 zen=vec3(.13,.38,.72),mid=vec3(.42,.68,.90),hor=vec3(.86,.92,.96);
+   vec3 col=mix(hor,mid,smoothstep(0.,.16,h));col=mix(col,zen,smoothstep(.14,.65,h));
+   float s=max(dot(normalize(vDir),sunDir),0.);
+   col+=vec3(1.,.82,.55)*pow(s,340.)*2.6;          // sun disc
+   col+=vec3(1.,.75,.45)*pow(s,18.)*.20;           // warm forward scatter
+   col+=vec3(.95,.97,1.)*pow(1.-abs(vDir.y),9.)*.20; // humid horizon haze
+   gl_FragColor=vec4(col,1.);}`}));
+sky.renderOrder=-10;
 world.add(sky);
 const cloudGeo=new THREE.SphereGeometry(6,7,5),cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.72,roughness:1});
 // Realistic clouds: soft billboard puffs with a flat base, grey-blue underside and
@@ -184,12 +267,12 @@ function cumulonimbus(x,z,scale=1){
 }
 cumulonimbus(-150,-90,1.15);cumulonimbus(150,-150,1.35);cumulonimbus(210,90,.95);cumulonimbus(-220,150,1.05);
 // Franklin NC Appalachian mountains around 1A5
-const mtnMat=new THREE.MeshStandardMaterial({color:0x386641,roughness:1,flatShading:true});
-const mtnMat2=new THREE.MeshStandardMaterial({color:0x52796f,roughness:1,flatShading:true});
+const mtnMat=new THREE.MeshStandardMaterial({color:0x4a7263,roughness:1,flatShading:true});
+const mtnMat2=new THREE.MeshStandardMaterial({color:0x648a7c,roughness:1,flatShading:true});
 const mtnGeo=new THREE.ConeGeometry(1,1,7);
 [[-55,-245,70,58],[-15,-265,85,72],[35,-260,78,64],[82,-238,66,52],[-72,-205,58,44],[88,-198,60,47],[0,-300,110,84],[58,-292,92,70]].forEach(([x,z,r,h],i)=>{
- const m=new THREE.Mesh(mtnGeo,i%2?mtnMat2:mtnMat);m.position.set(x,-8+h/2,z);m.scale.set(r,h,r*.72);m.rotation.y=i*.7;world.add(m);
- const cap=new THREE.Mesh(mtnGeo,cloudMat);cap.position.set(x,-8+h*.88,z);cap.scale.set(r*.24,h*.24,r*.18);world.add(cap);
+ const m=new THREE.Mesh(mtnGeo,i%2?mtnMat2:mtnMat);m.position.set(x,-8+h/2,z);m.scale.set(r,h*.55,r*.72);m.rotation.y=i*.7;world.add(m);
+ const cap=new THREE.Mesh(mtnGeo,cloudMat);cap.position.set(x,-8+h*.5,z);cap.scale.set(r*.24,h*.13,r*.18);world.add(cap);
 });
 function runway(x,z,rot,label){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.BoxGeometry(4,.25,42),new THREE.MeshStandardMaterial({color:0x222831}));g.add(r);
  for(let i=-18;i<=18;i+=6){const s=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,3),new THREE.MeshBasicMaterial({color:0xffffff}));s.position.set(0,.05,i);g.add(s)}
@@ -220,6 +303,85 @@ addLabel('Cumulonimbus',150,96,-150,0xfde047,1.1,'Lightning + rain — turbulenc
 addLabel('Comanche N7236P',0,18,-30,0xf59e0b,1.6,'Florida flight world');
 addLabel('AI Vicinity',-14,4,-16,0x22c55e,1,'Scan your room');
 addLabel('Phone',14,4,-16,0xa78bfa,1,'Notifications + mirror options');
+
+// --- QA3 realism scenery: instanced cities/trees/palms, water sun-glint, cloud shadows ---
+// Canvas->world mapping for the 700-unit ground plane (canvas top = north = -Z).
+const c2w=(px,py)=>[(px/2048-.5)*700,(py/2048-.5)*700];
+let seed2=99173;const srnd=()=>{seed2=(seed2*1103515245+12345)&0x7fffffff;return seed2/0x7fffffff};
+{ // Buildings: one InstancedMesh, pastel/glass instance colours, Tampa/Orlando/Miami/Jax clusters
+ const cities=[[1060,1220,85,240],[1240,1120,125,220],[1330,1760,125,260],[1520,380,100,140],[990,1430,80,100],[1390,1520,85,120]];
+ const total=cities.reduce((a,c)=>a+c[3],0);
+ const bld=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+  new THREE.MeshStandardMaterial({roughness:.65,metalness:.12}),total);
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),col=new THREE.Color();
+ const palette=[0xf2e8d8,0xe8dcc8,0xd9e2e8,0xbcd0dc,0xf0d9c8,0xcfe0d8,0xe6e0f0,0x9fb6c4];
+ let bi=0;
+ for(const [cx,cy,r,n] of cities)for(let i=0;i<n;i++){
+  const a=srnd()*6.283,d=Math.pow(srnd(),.62)*r;
+  const [wx,wz]=c2w(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.78);
+  const downtown=Math.max(0,1-d/r),h=.8+Math.pow(srnd(),2.2)*(2+downtown*6.5);
+  e.set(0,srnd()*3.14,0);q.setFromEuler(e);
+  m4.compose(v.set(wx,-8+h/2,wz),q,sc.set(.8+srnd()*1.6,h,.8+srnd()*1.6));
+  bld.setMatrixAt(bi,m4);bld.setColorAt(bi,col.setHex(palette[(srnd()*palette.length)|0]));bi++;
+ }
+ bld.instanceMatrix.needsUpdate=true;if(bld.instanceColor)bld.instanceColor.needsUpdate=true;
+ world.add(bld);
+}
+{ // Trees: instanced crowns + trunks, denser near coasts/cities; palms as tilted crowns
+ const N=1100;
+ const crowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),N);
+ const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.14,1,5),
+  new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:1}),N);
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),col=new THREE.Color();
+ const greens=[0x2f6b33,0x3d7d3a,0x4c8a44,0x5d9a4e,0x6fa855,0x2a5d3f];
+ for(let i=0;i<N;i++){
+  // rejection-sample roughly inside Florida land band
+  let px,py,tries=0;
+  do{px=380+srnd()*1300;py=220+srnd()*1680;tries++}
+  while(tries<12&&((py>700&&px<820)||(py<=700&&px<560)||px>1560||(py>1620&&px<950)||(py>1500&&px>1480)));
+  const [wx,wz]=c2w(px,py),s=.55+srnd()*1.05,palm=srnd()<.22;
+  e.set(palm?.16:0,srnd()*3.14,palm?.1:0);q.setFromEuler(e);
+  m4.compose(v.set(wx,-8+s*(palm?2.3:1.55),wz),q,sc.set(s*(palm?1.25:1),s*(palm?.55:1.15),s*(palm?1.25:1)));
+  crowns.setMatrixAt(i,m4);crowns.setColorAt(i,col.setHex(greens[(srnd()*greens.length)|0]));
+  m4.compose(v.set(wx,-8+s*.75,wz),q,sc.set(1,s*1.5,1));trunks.setMatrixAt(i,m4);
+ }
+ crowns.instanceMatrix.needsUpdate=true;trunks.instanceMatrix.needsUpdate=true;
+ if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;
+ world.add(crowns);world.add(trunks);
+}
+{ // Animated water sun-glint overlay (alpha only over ocean via land-shape mask)
+ const mc=document.createElement('canvas');mc.width=mc.height=512;const mx=mc.getContext('2d');
+ mx.fillStyle='#fff';mx.fillRect(0,0,512,512);mx.fillStyle='#000';mx.beginPath();
+ [[360,180],[1700,140],[1800,360],[1520,500],[1440,860],[1520,1300],[1380,1800],[1180,1960],[1040,1700],[940,1300],[780,1040],[600,860],[420,600],[300,380]]
+ .forEach((q,i)=>i?mx.lineTo(q[0]/4,q[1]/4):mx.moveTo(q[0]/4,q[1]/4));mx.closePath();mx.fill();
+ const mask=new THREE.CanvasTexture(mc);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+  uniforms:{t:{value:0},mask:{value:mask}},
+  vertexShader:'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`varying vec2 vUv;varying vec3 vW;uniform float t;uniform sampler2D mask;
+   void main(){float a=texture2D(mask,vUv).r;if(a<.03)discard;
+    float w1=sin(vW.x*1.7+t*1.6+sin(vW.z*1.3-t)*2.)*.5+.5;
+    float w2=sin(vW.x*4.3-t*2.2+vW.z*3.1)*.5+.5;
+    float glint=pow(w1*w2,7.)*.75;                       // sun sparkle
+    vec3 col=mix(vec3(.05,.42,.58),vec3(.25,.75,.78),w1*.35)+vec3(1.,.9,.7)*glint;
+    gl_FragColor=vec4(col,a*.24);}`}));
+ water.rotation.x=-Math.PI/2;water.position.y=-7.82;water.renderOrder=1;world.add(water);
+ window.__waterMat=water.material;
+}
+// Soft cloud shadows drifting over the ground (MSFS cloud-shadow read, near-free)
+const cloudShadows=[];
+for(const cl of clouds.slice(0,12)){
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(46,29),
+  new THREE.MeshBasicMaterial({map:puffTex,color:0x1a2f45,transparent:true,opacity:.11,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.set(cl.position.x,-7.7,cl.position.z);sh.renderOrder=2;
+ world.add(sh);cloudShadows.push({sh,cl});
+}
+// Plane blob shadow so altitude reads over terrain
+const blobShadow=new THREE.Mesh(new THREE.PlaneGeometry(11,7),
+ new THREE.MeshBasicMaterial({map:puffTex,color:0x10233a,transparent:true,opacity:.4,depthWrite:false}));
+blobShadow.rotation.x=-Math.PI/2;blobShadow.renderOrder=3;world.add(blobShadow);
+
 
 // Comanche model
 const plane=new THREE.Group();world.add(plane);
@@ -257,6 +419,30 @@ function gearLeg(x,z,len){
  gearGroup.add(leg);gearLegs.push(leg);return leg;
 }
 gearLeg(0,-1.55,.95);gearLeg(-1.35,.45,1.05);gearLeg(1.35,.45,1.05);
+
+// QA3 Comanche detail: nav lights, beacon, prop disc, antennas, exhaust, door outlines
+const navL=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff2222}));
+navL.position.set(-3.85,-.05,.25);plane.add(navL);
+const navR=navL.clone();navR.material=new THREE.MeshBasicMaterial({color:0x22ff66});navR.position.x=3.85;plane.add(navR);
+const beacon=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:0xff3322}));
+beacon.position.set(0,1.28,2.25);plane.add(beacon);
+const propDisc=new THREE.Mesh(new THREE.CircleGeometry(1.12,28),
+ new THREE.MeshBasicMaterial({color:0xdfe9f2,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+propDisc.position.z=-2.38;plane.add(propDisc);
+const antMat=new THREE.MeshStandardMaterial({color:0x222831,roughness:.6});
+[[0,.78,.55,.5],[0,.72,1.35,.38]].forEach(([ax,ay,az,ah])=>{
+ const ant=new THREE.Mesh(new THREE.ConeGeometry(.045,ah,6),antMat);ant.position.set(ax,ay,az);ant.rotation.x=.35;plane.add(ant)});
+[-1,1].forEach(side=>{
+ const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.4,8),antMat);
+ exh.rotation.x=Math.PI/2.3;exh.position.set(side*.34,-.42,-1.7);plane.add(exh);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.015,.72,.95),
+  new THREE.MeshBasicMaterial({color:0x9db4c6,transparent:true,opacity:.55}));
+ door.position.set(side*.585,.08,-.28);plane.add(door);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.22),antMat);
+ step.position.set(side*.78,-.52,.55);plane.add(step);
+});
+const pitot=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.55,6),antMat);
+pitot.rotation.x=Math.PI/2;pitot.position.set(-2.4,-.22,-.25);plane.add(pitot);
 plane.scale.setScalar(1.9);plane.position.set(-48,8,72);
 let flight={speed:92,alt:55,heading:-.5,pitch:0,roll:0,throttle:.62,auto:false,cockpit:false,gear:1,gearTarget:1,landed:false,invert:-1,vy:0};
 function toggleGear(){flight.gearTarget=flight.gearTarget>.5?0:1;say('Landing gear '+(flight.gearTarget?'coming DOWN. Three green when locked.':'retracting UP.'),true)}
@@ -370,7 +556,7 @@ let colorizeOn=false,roomScaleOn=false,planesSeen=0,colorizeWarned=false,coloriz
 const roomPlanes=new THREE.Group();scene.add(roomPlanes);
 const planeMeshes=new Map();
 function setColorize(on,quiet=false){
- colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on;
+ colorizeOn=on;colorGroup.visible=on;roomPlanes.visible=on;if(window.__setArPlay)window.__setArPlay(on);
  if(on){colorizeAt=performance.now();colorizeWarned=false}
  if(!quiet)say(on?'Colorize on. Floors, walls, and tables the headset detects get surface color. If the headset reports no surfaces in a few seconds, I will say so plainly instead of faking it. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels.'
        :'Colorize off. Plain passthrough.',true);
@@ -721,6 +907,155 @@ addUiButton('Autopilot',-6.4,4.6,-23,0xf59e0b,()=>$('autoBtn').click());
 addUiButton('Cockpit / chase',0,4.6,-23,0xa78bfa,()=>$('camModeBtn').click());
 addUiButton('Reset flight',6.4,4.6,-23,0x22c55e,resetFlight);
 addUiButton('✈ Real planes',0,6.4,-23,0x38bdf8,()=>startSky(true),'Live ADS-B sky');
+
+// --- AR play layer: illuminated stop sign, jazzy lights + music, interactive objects ---
+const arPlayGroup=new THREE.Group();arPlayGroup.visible=false;scene.add(arPlayGroup);
+const arPick=[],arPulses=[],jazzBulbMats=[],musicNotes=[];
+let arPlayOn=false,jazzOn=false,audioCtx=null,masterGain=null,jazzTimer=null,jazzStep=0;
+function ensureAudio(){
+ if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.16;masterGain.connect(audioCtx.destination)}
+ if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;
+}
+function tone(freq,dur=.35,type='sine',vol=.5,slideTo=null,delay=0){
+ const ctx=ensureAudio();if(!ctx)return;const t0=ctx.currentTime+delay;
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t0);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t0+dur);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);
+ g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+ o.connect(g);g.connect(masterGain);o.start(t0);o.stop(t0+dur+.05);
+}
+function noiseBurst(dur=.3,vol=.4,fFrom=400,fTo=2400,delay=0){
+ const ctx=ensureAudio();if(!ctx)return;const t0=ctx.currentTime+delay;
+ const len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ctx.createBufferSource();src.buffer=buf;
+ const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
+ f.frequency.setValueAtTime(fFrom,t0);f.frequency.exponentialRampToValueAtTime(fTo,t0+dur);
+ const g=ctx.createGain();g.gain.value=vol;
+ src.connect(f);f.connect(g);g.connect(masterGain);src.start(t0);
+}
+const COOL_NOISES={
+ stop:()=>{tone(392,.28,'square',.22);tone(311,.4,'square',.22,null,.16);noiseBurst(.5,.18,3200,900,.05)},
+ lamp:()=>{tone(1200,.06,'square',.15);tone(120,.7,'sine',.12);tone(660,.5,'triangle',.25,null,.08)},
+ plant:()=>{noiseBurst(.7,.3,900,2600);[523,659,784].forEach((f,i)=>tone(f,.4,'sine',.22,null,i*.09))},
+ couch:()=>{tone(90,.45,'sine',.6,55);noiseBurst(.25,.2,300,120)},
+ tv:()=>{noiseBurst(.45,.28,1800,4200);tone(880,.3,'triangle',.2,1320,.1)},
+ speaker:()=>{tone(160,.7,'sine',.65,42);[262,330,392,523].forEach((f,i)=>tone(f,.32,'triangle',.25,null,.12+i*.1))},
+};
+function jazzChord(step){
+ // Dm9 - G13 - Cmaj9 - A7alt, walking bass + ride ping + brush noise. All synthesized, no files.
+ const roots=[73.4,98,65.4,55],chords=[[293.7,349.2,440,523.3],[246.9,349.2,440,659.3],
+  [261.6,329.6,493.9,587.3],[277.2,329.6,392,466.2]];
+ const bar=Math.floor(step/4)%4,beat=step%4;
+ tone(roots[bar]*(beat===2?1.5:beat===3?1.189:1),.42,'triangle',.55);
+ if(beat===0||beat===2)chords[bar].forEach((f,i)=>tone(f,.85,'triangle',.13,null,i*.035));
+ tone(6200,.09,'square',.035);noiseBurst(.07,.05,6000,9000);
+ if(beat===3)tone(chords[bar][3]*2,.3,'sine',.10,null,.24);
+}
+function setJazz(on){
+ jazzOn=on;
+ if(on){ensureAudio();if(jazzTimer)clearInterval(jazzTimer);
+  jazzTimer=setInterval(()=>jazzChord(jazzStep++),470);jazzChord(jazzStep++);
+  say('Jazzy lights and music on. Point at the stop sign, lamp, plant, couch, TV, or speaker and pull trigger. Each one lights up and makes its own cool noise.',true)}
+ else{if(jazzTimer)clearInterval(jazzTimer);jazzTimer=null;say('Jazz music off. Lights stay pretty.',true)}
+}
+function arObject(name,sub,color,x,z,build,noiseKey){
+ const g=new THREE.Group();g.position.set(x,0,z);g.lookAt(0,0,0);build(g);arPlayGroup.add(g);
+ const label=textPanel(name,color,.34,sub);label.position.set(0,2.15,.15);g.add(label);
+ const hit=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.3),
+  new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+ hit.position.set(0,1.15,.18);hit.userData.label=name;hit.userData.visual=g;
+ hit.userData.action=()=>{
+  COOL_NOISES[noiseKey]();
+  arPulses.push({g,at:performance.now()});
+  const pl=new THREE.PointLight(color,14,5.5,1.6);pl.position.set(0,1.6,.5);g.add(pl);
+  setTimeout(()=>g.remove(pl),1400);
+  say(name+'. '+sub+'. It lit up and played its sound.',true);
+ };
+ g.add(hit);arPick.push(hit);return g;
+}
+const std=(c,r=.7,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+arObject('STOP sign','Illuminated. Tap for horn + brakes',0xdc2626,-2.35,-1.9,g=>{
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.1,8),std(0x9aa5b1,.4,.7));
+ pole.position.y=1.05;g.add(pole);
+ const c=document.createElement('canvas');c.width=c.height=256;const cx=c.getContext('2d');
+ cx.fillStyle='#c81e1e';cx.beginPath();
+ for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,px=128+Math.cos(a)*122,py=128+Math.sin(a)*122;i?cx.lineTo(px,py):cx.moveTo(px,py)}
+ cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=10;cx.stroke();
+ cx.fillStyle='#fff';cx.font='bold 74px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('STOP',128,132);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.CircleGeometry(.42,8),
+  new THREE.MeshStandardMaterial({map:tex,emissive:0xff2a1a,emissiveMap:tex,emissiveIntensity:.85,roughness:.35}));
+ sign.position.y=1.95;sign.rotation.z=Math.PI/8;g.add(sign);g.userData.signMat=sign.material;
+ const glow=new THREE.PointLight(0xff3524,5,4.5,1.7);glow.position.set(0,1.95,.45);g.add(glow);
+},'stop');
+arObject('Lamp','Warm light + soft hum',0xf59e0b,2.35,-1.9,g=>{
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,1.45,8),std(0x374151,.4,.6));pole.position.y=.72;g.add(pole);
+ const shade=new THREE.Mesh(new THREE.ConeGeometry(.34,.42,18,1,true),
+  new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb84d,emissiveIntensity:1.1,side:THREE.DoubleSide}));
+ shade.position.y=1.62;g.add(shade);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xfff3c4}));
+ bulb.position.y=1.52;g.add(bulb);
+ const pl=new THREE.PointLight(0xffc37a,7,5,1.6);pl.position.y=1.55;g.add(pl);
+},'lamp');
+arObject('Plant','Rustle + chime arpeggio',0x22c55e,-3.05,.35,g=>{
+ const pot=new THREE.Mesh(new THREE.CylinderGeometry(.26,.2,.42,14),std(0xb45309,.85));pot.position.y=.21;g.add(pot);
+ for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.95,6),std(i%2?0x2f8f4e:0x3fae5f,.9));
+  const a=i/9*6.283;leaf.position.set(Math.cos(a)*.16,.85,Math.sin(a)*.16);
+  leaf.rotation.set(Math.sin(a)*.55,0,Math.cos(a)*.55);g.add(leaf)}
+},'plant');
+arObject('Couch','Deep thump. Very comfy',0x0f766e,3.05,.35,g=>{
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.5,.42,.72),std(0x0f766e,.95));base.position.y=.38;g.add(base);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.5,.62,.2),std(0x115e59,.95));back.position.set(0,.78,-.28);g.add(back);
+ [-.68,.68].forEach(ax=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,.34,.72),std(0x0d9488,.95));
+  arm.position.set(ax,.68,0);g.add(arm)});
+ [-.36,.36].forEach(ax=>{const cush=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.6),std(0x14b8a6,.95));
+  cush.position.set(ax,.64,.02);g.add(cush)});
+},'couch');
+arObject('TV','Static burst + channel chime',0x38bdf8,-1.55,-3.05,g=>{
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1.45,.86,.07),std(0x111827,.35,.3));frame.position.y=1.25;g.add(frame);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.74),
+  new THREE.MeshStandardMaterial({color:0x0b2a4a,emissive:0x1d7fd1,emissiveIntensity:.9}));
+ scr.position.set(0,1.25,.045);g.add(scr);g.userData.screenMat=scr.material;
+ const stand=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.3),std(0x1f2937));stand.position.y=.78;g.add(stand);
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.09,.75,.09),std(0x1f2937));leg.position.y=.4;g.add(leg);
+},'tv');
+arObject('Speaker','Bass drop + jazz riff',0xa78bfa,1.55,-3.05,g=>{
+ const box=new THREE.Mesh(new THREE.BoxGeometry(.62,1.05,.5),std(0x1c1c22,.6));box.position.y=.62;g.add(box);
+ [[.82,.2],[.38,.14]].forEach(([wy,r])=>{
+  const cone=new THREE.Mesh(new THREE.CircleGeometry(r,20),std(0x3b3b46,.5));
+  cone.position.set(0,wy,.26);g.add(cone);
+  const dust=new THREE.Mesh(new THREE.CircleGeometry(r*.42,16),
+   new THREE.MeshStandardMaterial({color:0x8b5cf6,emissive:0x7c3aed,emissiveIntensity:.7}));
+  dust.position.set(0,wy,.265);g.add(dust)});
+},'speaker');
+// Jazzy string lights: two sagging arcs of coloured bulbs + floating music notes
+{
+ const bulbCols=[0xff5d5d,0xffb84d,0xffe066,0x6ee7a0,0x4dc9ff,0xc792ff];
+ bulbCols.forEach(c=>jazzBulbMats.push(new THREE.MeshBasicMaterial({color:c})));
+ const bulbGeo=new THREE.SphereGeometry(.045,10,8);
+ const wireMat=new THREE.LineBasicMaterial({color:0x222222,transparent:true,opacity:.65});
+ [[-3.2,2.75,-2.6,3.2,2.75,-2.6],[-3.4,2.6,.6,3.4,2.6,.6]].forEach(([x1,y1,z1,x2,y2,z2],arc)=>{
+  const pts=[];
+  for(let i=0;i<=36;i++){const t=i/36,sag=Math.sin(t*Math.PI)*.5;
+   pts.push(new THREE.Vector3(x1+(x2-x1)*t,y1+(y2-y1)*t-sag,z1+(z2-z1)*t))}
+  arPlayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
+  for(let i=1;i<18;i++){const p=pts[i*2];
+   const b=new THREE.Mesh(bulbGeo,jazzBulbMats[(i+arc*3)%6]);
+   b.position.set(p.x,p.y-.07,p.z);arPlayGroup.add(b)}
+ });
+ for(let i=0;i<10;i++){
+  const note=textPanel(i%2?'♪':'♫',[0xf59e0b,0x38bdf8,0xa78bfa,0x22c55e][i%4],.16);
+  note.position.set(-2.6+i*.58,2.15+Math.sin(i*1.7)*.28,-2.9+(i%3)*.5);
+  note.userData.phase=i*.8;arPlayGroup.add(note);musicNotes.push(note);
+ }
+}
+window.__setArPlay=on=>{arPlayOn=on;arPlayGroup.visible=on;if(!on&&jazzOn)setJazz(false)};
+function toggleJazz(){
+ if(!arPlayGroup.visible){arPlayOn=true;arPlayGroup.visible=true}
+ setJazz(!jazzOn);
+}
 // AR/VR HUD: scene-anchored bar that follows your headset (see updateHud in loop).
 // Panels are small and spaced apart with larger invisible hit proxies, because the old
 // .52-scale panels were 2.5m wide, overlapped each other, and sat at knee height in AR,
@@ -760,6 +1095,7 @@ cockpitButton('📺 TV',0x38bdf8,()=>{menuOpen=false;setMode('tv');menuHideAt=pe
 cockpitButton('✈ PLANES',0x38bdf8,()=>{menuOpen=false;setMode('planes');startSky(true)},'Real sky',['menu']);
 cockpitButton('👁 IDENTIFY',0x22c55e,identifyFlow,'What do I see?',['menu','ar']);
 cockpitButton('🎨 COLOR',0xf59e0b,()=>setColorize(!colorizeOn),'Room color',['menu','ar']);
+cockpitButton('🎷 JAZZ',0xa78bfa,toggleJazz,'Lights + music',['menu','ar']);
 cockpitButton('TV ▶',0x38bdf8,()=>{tvOffset=(tvOffset+1)%CHANNELS.length;layoutChannels();say('TV channels scrolled forward.')},'Scroll',['tv']);
 cockpitButton('STOP TV',0xf43f5e,stopTv,'Audio off',['tv']);
 cockpitButton('GEAR',0xf59e0b,toggleGear,'Up / down',['flight','menu']);
@@ -771,7 +1107,8 @@ function pickTargets(){
  return [...(appMode==='tv'?channelMeshes:[]),
   ...uiButtons.filter(b=>isShown(b)&&!(inXr&&b.userData.worldUi)),
   ...(appMode==='tv'&&isShown(screen)?[screen]:[]),
-  ...((appMode==='planes'||appMode==='ar')?skyPick.filter(isShown):[])];
+  ...((appMode==='planes'||appMode==='ar')?skyPick.filter(isShown):[]),
+  ...(arPlayGroup.visible?arPick.filter(isShown):[])];
 }
 function controllerRay(c){
  const m=_rayMat.identity().extractRotation(c.matrixWorld);
@@ -886,9 +1223,33 @@ function pad(hand){
  const dz=v=>Math.abs(v||0)<.12?0:(v||0);
  return{x:dz(a[2]??a[0]),y:dz(a[3]??a[1]),trigger:b[0]?.value||0,grip:b[1]?.value||0,stick:!!b[3]?.pressed,btnA:!!b[4]?.pressed,btnB:!!b[5]?.pressed};
 }
+const dynRes={acc:0,n:0,scale:.72};
 renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;frameNo++;
  if(frameNo%20===0)updateRoomPlanes(frame);
  for(const cl of clouds){cl.position.x+=dt*1.1;if(cl.position.x>380)cl.position.x=-380}
+ if(window.__waterMat)window.__waterMat.uniforms.t.value=t;
+ for(const cs of cloudShadows){cs.sh.position.x=cs.cl.position.x+18;cs.sh.position.z=cs.cl.position.z+10}
+ blobShadow.position.set(plane.position.x+6,-7.68,plane.position.z+4);
+ blobShadow.material.opacity=THREE.MathUtils.clamp(.46-(plane.position.y+8)*.004,.06,.46);
+ const bs=1+Math.max(0,plane.position.y)*.012;blobShadow.scale.set(bs,bs,1);
+ beacon.material.color.setHex((t%1.1)<.12?0xff6655:0x7a150c);
+ if(arPlayGroup.visible){
+  jazzBulbMats.forEach((m,i)=>{const k=jazzOn?.72+.55*Math.abs(Math.sin(t*3.4+i*1.05)):.85;
+   m.color.setHSL((i/6+t*(jazzOn?.03:0))%1,.85,.42*k+.18)});
+  musicNotes.forEach(n=>{n.position.y+=Math.sin(t*1.6+n.userData.phase)*dt*.14;
+   n.material.opacity=jazzOn?.95:.35;n.material.transparent=true});
+  for(let i=arPulses.length-1;i>=0;i--){const pu=arPulses[i],age=(performance.now()-pu.at)/650;
+   if(age>=1){pu.g.scale.setScalar(1);arPulses.splice(i,1)}
+   else pu.g.scale.setScalar(1+Math.sin(age*Math.PI)*.14)}
+ }
+ navL.visible=navR.visible=(t%1.6)>.18;
+ // Dynamic resolution: protect Quest 2 frame rate, step framebuffer down/up slowly
+ dynRes.acc+=dt;dynRes.n++;
+ if(dynRes.n>=150){const avg=dynRes.acc/dynRes.n;dynRes.acc=0;dynRes.n=0;
+  if(avg>.021&&dynRes.scale>.52){dynRes.scale=Math.max(.52,dynRes.scale-.08);
+   if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(dynRes.scale)}
+  else if(avg<.0135&&dynRes.scale<.78){dynRes.scale=Math.min(.78,dynRes.scale+.05);
+   if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(dynRes.scale)}}
  prop.rotation.z+=dt*(8+flight.throttle*55);
  const L=pad('left'),R=pad('right');
  // Headset-corrected axes: Weston reported both sticks reversed, so invert=-1 by default.
@@ -982,6 +1343,6 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
   if(frameNo%2===0)updateHover();
  }
  renderer.render(scene,camera)});
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},CHANNELS};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
