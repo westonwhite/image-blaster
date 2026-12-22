@@ -28,7 +28,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <div id="app"></div><div id="loading" style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#050914;color:#fff;font:700 22px system-ui;text-align:center;padding:24px">Loading Weston Quest World…<br><small style="font-size:15px;color:#b9c9e8">Building Florida, TV wall, and flight sim for Quest 2</small></div>
 <section class="panel" id="hud">
 <h1>Weston Quest World</h1>
-<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA11 True AR Apps · Dec 21 2026</div>
+<div id="build" style="font-weight:800;color:#facc15;font-size:14px">Build QA12 True Positions · Dec 21 2026</div>
 <div class="sub">Quest 2 browser world: grayscale passthrough AR, Comanche flight over Florida, live TV wall, AI vicinity scan, and phone panel.</div>
 <div>
 <button class="primary" id="arBtn">Enter AR passthrough</button>
@@ -39,7 +39,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <button id="voiceBtn">🎙 Voice commands</button><button id="colorBtn">🎨 Colorize passthrough</button><button id="roomBtn">🚶 Room-scale walk</button>
 </div>
 <div id="status">Checking Quest browser support…</div>
-<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. LIVE ID keeps scanning about every second and populates labels, color boxes, and glow rings on fixtures in real time. Start it once outside AR so Headset cameras permission is granted, then Enter AR and it keeps running if Quest Browser keeps the camera stream alive; if the stream freezes in AR, detected floor/wall/table/couch/door/window surfaces still label and colorize live, and last object labels stay anchored for a few seconds. Quest 2 passthrough is grayscale and the browser cannot recolor those pixels, so color is added as translucent geometry over the real fixture. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane. QA9 Crazy Fish: a beautiful tropical aquarium swims through your real room in AR, clownfish, blue and yellow tangs, angelfish, discus, guppies, goldfish, and a neon tetra school, with coral, anemones, kelp, bubbles, plankton sparkle, caustic light on the floor, and god rays. Point at the floor and pull trigger to drop food and the fish flock to it. FISH button toggles the aquarium. QA10 Synthetic Vision: fish tails point backward and swim head-first, detected walls/floors/tables/couch and identified fixtures write invisible depth so virtual fish and labels are occluded behind real furniture instead of drawing through it, and fish steer inside the detected room bounds. Look out at a pool with LIVE ID on and turquoise water is detected automatically: a caustic water surface with people swimming laps, wakes, and splashes is anchored over the real pool. POOL button places it where you look if auto-detection misses. Quest 2 passthrough is grayscale and WebXR depth-sensing is requested when the browser offers it, with plane/object occluders as the fallback. QA11 True AR Apps: each app is separate, nothing stacked on one screen. PLANES shows type-accurate 3D airplanes (ICAO type library proportions: narrowbody, widebody twin and quad, regional, bizjet rear engines, turboprop, GA, helicopter) with small transparent type and callsign tags, fading track trails behind and a short predicted path ahead, moving in real time in their actual heading between 15-second ADS-B refreshes; trigger a plane for the exact-airplane photo. POOL is only swimmers in your real pool. BED dresses your detected bed made up with duvet, pillows, throw, and warm glow. KITCHEN accents detected fridge, oven, sink, or table with LED accent walls, backsplash shimmer, pendant lights, and steam. FISH, TV, MUSIC, FLIGHT, and LIVE ID are their own apps too; switching apps hides the others. Live labels no longer shout a confidence percent or label people.</small>
+<small>Quest tip: if the AI camera is black, tick <b>Headset cameras</b> in the permission dialog, not only Virtual cameras. In AR, point a controller and pull trigger on TV, labels, or phone. Flight: RIGHT stick is primary steering (left/right bank, up/down pitch, corrected from headset test), LEFT stick left/right is yaw, right A/B also yaw, right stick-click toggles landing gear, right trigger throttle up and it sticks there, left trigger throttle down (grips fine-adjust). Pull right stick back to nose up, push forward to nose down, like an airplane stick. Flight is clean: no TV wall in your way, just a small EXIT / MENU / GEAR bar low in view, parked about 3.3 metres away so it never crowds your face; the open menu sits about 4.1 metres away. MENU opens FLIGHT, TV, PLANES, IDENTIFY, and COLOR, then hides itself. TV only appears in TV mode and stops when you go back to flying. Point a controller ray at a button and pull trigger or squeeze grip, or look straight at a bar button for a moment to press it by gaze. Desktop: WASD, Shift throttle, Space brake. Colorize paints detected floors, walls, and tables with surface color and gives identified objects their own colors. Quest 2 passthrough cameras are black-and-white and the browser cannot recolor those pixels, so it colors the real room geometry the headset detects. LIVE ID keeps scanning about every second and populates labels, color boxes, and glow rings on fixtures in real time. Start it once outside AR so Headset cameras permission is granted, then Enter AR and it keeps running if Quest Browser keeps the camera stream alive; if the stream freezes in AR, detected floor/wall/table/couch/door/window surfaces still label and colorize live, and last object labels stay anchored for a few seconds. Quest 2 passthrough is grayscale and the browser cannot recolor those pixels, so color is added as translucent geometry over the real fixture. Room-scale: clear a safe area, enter AR, and physically walk around the TV, labels, and plane. QA9 Crazy Fish: a beautiful tropical aquarium swims through your real room in AR, clownfish, blue and yellow tangs, angelfish, discus, guppies, goldfish, and a neon tetra school, with coral, anemones, kelp, bubbles, plankton sparkle, caustic light on the floor, and god rays. Point at the floor and pull trigger to drop food and the fish flock to it. FISH button toggles the aquarium. QA10 Synthetic Vision: fish tails point backward and swim head-first, detected walls/floors/tables/couch and identified fixtures write invisible depth so virtual fish and labels are occluded behind real furniture instead of drawing through it, and fish steer inside the detected room bounds. Look out at a pool with LIVE ID on and turquoise water is detected automatically: a caustic water surface with people swimming laps, wakes, and splashes is anchored over the real pool. POOL only appears after sustained turquoise-water detection; it never places where you look. Quest 2 passthrough is grayscale and WebXR depth-sensing is requested when the browser offers it, with plane/object occluders as the fallback. QA12 True Positions: each app is separate, nothing stacked on one screen. PLANES shows only real ADS-B airplanes, never invented ones: each model sits at its true bearing and true elevation angle from your location (distance is log-compressed so far jets stay visible, direction and height angle are not faked), oriented to its real track and dead-reckoned from its real latitude, longitude, altitude, and speed between 15-second refreshes, with a fading trail behind and predicted path ahead. If the feed fails or no aircraft are near, the sky stays honestly empty. One honest step: a browser page cannot read the headset compass, so look due north once and tap NORTH so true bearings line up with your room; the N marker then sits due north. KITCHEN, BED, and POOL place nothing where you happen to look: accents appear only after sustained detection of your real kitchen fixtures, bed, or pool water, anchored to that fixture and running up the real wall; until then a small status says what it is looking for. A sink alone never makes a kitchen, so a bathroom stays a bathroom. FISH, TV, MUSIC, FLIGHT, and LIVE ID are their own apps too; switching apps hides the others. Labels carry no confidence percent and never label people.</small>
 </section>
 
 <aside class="panel" id="side">
@@ -75,7 +75,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 </div></div>
 <div id="tab-sky" hidden>
 <h2>AR sky: real airplanes near you</h2>
-<div class="sub">Live ADS-B positions placed in the sky around you by bearing and height. Look around, point at a plane, pull trigger for its type, photo, and link. Refreshes every 30 seconds.</div>
+<div class="sub">Only real ADS-B airplanes, each at its true bearing and true elevation angle from you (distance log-compressed for visibility). Look due north and tap NORTH in the headset menu once so bearings line up with your room. Refreshes every 15 seconds; if the feed fails, the sky stays empty instead of inventing planes.</div>
 <div><button id="skyRefresh">Refresh planes</button><button id="starsBtn">Stars / constellations</button><button id="issBtn">Where is the ISS?</button></div>
 <div id="planeDetail" class="card"><b>No plane selected</b><span>Tap Refresh planes, then click a plane in the sky or in this list.</span></div>
 <div class="list" id="planeList"></div>
@@ -92,7 +92,7 @@ a{color:#7dd3fc}small{color:#aebfe0;line-height:1.4;display:block}
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id), statusEl=$('status');
-const BUILD='QA11 True AR Apps Dec 21 2026';
+const BUILD='QA12 True Positions Dec 21 2026';
 const say=(t,speak=false)=>{statusEl.textContent=t; if(speak&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0xc4dcee,190,980); // humid Florida aerial perspective
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,2000);
@@ -332,6 +332,34 @@ function smallTag(text,color=0x7dd3fc,sub=''){
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.55,sub?.46:.32),
   new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}));
  m.renderOrder=24;m.userData.label=text;return m;
+}
+
+// QA12 honest status tag: small, transparent, low in view. Used when an app
+// is still looking for the real room/sky evidence and has placed NOTHING,
+// instead of faking placement where the user happens to look.
+let sceneStatus={text:'',sub:'',mode:'',tag:null};
+function setSceneStatus(mode,text,sub='',color=0xfacc15){
+ if(sceneStatus.text===text&&sceneStatus.sub===sub&&sceneStatus.mode===mode)return;
+ if(sceneStatus.tag){scene.remove(sceneStatus.tag);
+  sceneStatus.tag.geometry?.dispose();sceneStatus.tag.material?.map?.dispose();sceneStatus.tag.material?.dispose();sceneStatus.tag=null}
+ sceneStatus={text,sub,mode,tag:null};
+ if(!text)return;
+ const tag=smallTag(text,color,sub);tag.scale.setScalar(.85);tag.renderOrder=28;
+ scene.add(tag);sceneStatus.tag=tag;
+}
+function clearSceneStatus(mode){
+ if(!mode||sceneStatus.mode===mode)setSceneStatus('','','');
+}
+const _statusHead=new THREE.Vector3(),_statusDir=new THREE.Vector3();
+function sceneStatusTick(){
+ const tag=sceneStatus.tag;if(!tag)return;
+ const show=sceneStatus.mode===appMode&&['planes','kitchen','bed','pool'].includes(appMode);
+ tag.visible=show;if(!show)return;
+ camera.getWorldPosition(_statusHead);camera.getWorldDirection(_statusDir);
+ _statusDir.y=Math.min(_statusDir.y,.15);_statusDir.normalize();
+ tag.position.copy(_statusHead).addScaledVector(_statusDir,3.6);
+ tag.position.y=_statusHead.y-.78;
+ tag.lookAt(_statusHead);
 }
 const RUNWAYS=[{id:'KCLW Clearwater Executive',lon:-82.754,lat:27.977,hdg:0},{id:'Tarpon Springs',lon:-82.76,lat:28.15,hdg:.3},{id:'KCGC Crystal River',lon:-82.575,lat:28.867,hdg:.5},{id:'1A5 Franklin NC',lon:-83.38,lat:35.18,hdg:.2}];
 RUNWAYS.forEach(r=>{const [rx,rz]=geo2world(r.lon,r.lat);r.x=rx;r.z=rz;runway(rx,rz,r.hdg,r.id)});
@@ -888,6 +916,7 @@ function setMode(m){
  if(typeof bedGroup!=='undefined')bedGroup.visible=(m==='bed'&&bedOn);
  if(typeof kitchenGroup!=='undefined')kitchenGroup.visible=(m==='kitchen'&&kitchenOn);
  if(typeof layoutHud==='function')layoutHud();
+ if(sceneStatus.mode&&sceneStatus.mode!==m)clearSceneStatus(sceneStatus.mode);
 }
 tvGroup.visible=false;
 const video=document.createElement('video');video.crossOrigin='anonymous';video.playsInline=true;
@@ -1055,11 +1084,12 @@ $('camBtn').onclick=async()=>{showTab('ai');await startCamera()};
 const OBJECT_COLORS={chair:0xb45309,couch:0x0f766e,'dining table':0x92400e,bed:0x60a5fa,tv:0x1e3a8a,laptop:0x64748b,person:0xf59e0b,dog:0xd97706,cat:0xea580c,'potted plant':0x16a34a,bottle:0x15803d,cup:0xf8fafc,book:0xdc2626,clock:0xeab308,refrigerator:0xcbd5e1,oven:0x334155,sink:0x38bdf8,toilet:0xe2e8f0,bicycle:0x2563eb,car:0xdc2626,airplane:0xf8fafc,boat:0x0ea5e9};
 function showAi(items,title){$('aiList').innerHTML='';aiLabels.forEach(s=>{scene.remove(s);s.geometry?.dispose();s.material?.map?.dispose();s.material?.dispose()});aiLabels=[];
  if(!items.length){$('aiList').innerHTML='<div class="card"><b>Nothing confident found</b><span>Try better light, get closer, center the object, or upload a clearer photo.</span></div>';say('I could not confidently identify anything. Try better light, get closer, or center the object.',true);return}
+ items=items.filter(x=>x.label!=='person');
  const names=[...new Set(items.map(x=>x.label))];
  items.slice(0,10).forEach((it,i)=>{const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<b>${it.label}</b><span>${Math.round(it.score*100)}% confident</span>`;$('aiList').append(d);
+  d.innerHTML=`<b>${it.label}</b><span>identified in your room</span>`;$('aiList').append(d);
   const col=OBJECT_COLORS[it.label]||0x22c55e;
-  const s=textPanel(it.label,col,.5,Math.round(it.score*100)+'% confident');
+  const s=textPanel(it.label,col,.5,'');
   const a=(i-(Math.min(items.length,10)-1)/2)*.34;
   s.position.set(Math.sin(a)*3.4,1.75+((i%3)-1)*.55,-Math.cos(a)*3.4);s.lookAt(0,1.6,0);
   scene.add(s);aiLabels.push(s);
@@ -1075,7 +1105,7 @@ async function identify(source,label='photo'){
   bx.lineWidth=3;bx.font='bold 16px system-ui';
   out.slice(0,10).forEach(it=>{if(!it.bbox)return;const [x,y,w,h]=it.bbox;
    bx.strokeStyle='#22c55e';bx.strokeRect(x,y,w,h);bx.fillStyle='#22c55e';
-   bx.fillText(it.label+' '+Math.round(it.score*100)+'%',x+3,Math.max(16,y-4))});
+   if(it.label!=='person')bx.fillText(it.label,x+3,Math.max(16,y-4))});
   $('aiStatus').innerHTML='<b>Detector ready</b><span>'+out.length+' objects found. Boxes are drawn on the camera preview and labels float in AR.</span>';
   showAi(out,'I can see');
  }catch(e){say('Object detection failed: '+(e.message||e)+'. Check Wi-Fi, reload westonwhite.github.io/q, then AI camera scan again. Photo upload uses the same detector.',true)}
@@ -1092,6 +1122,76 @@ async function identify(source,label='photo'){
 // because grayscale passthrough pixels themselves cannot be recolored by the page.
 const liveGroup=new THREE.Group();liveGroup.visible=false;scene.add(liveGroup);
 const liveTracks=new Map();
+// QA12 sustained scene evidence. A room app places NOTHING on one frame or
+// on gaze. Kitchen needs a fridge/oven held across 3 scans, or two distinct
+// kitchen fixtures (fridge/oven/sink/dining table) across 2 scans each, so
+// a bathroom sink alone can never become a kitchen. Bed needs a bed track
+// across 3 scans. Scores must clear .45, above the .34 label threshold.
+const sceneEvidence={kitchen:{},bed:{}};
+const KITCHEN_FIXTURES=['refrigerator','oven','sink','dining table'];
+const FIXTURE_NAME={refrigerator:'fridge',oven:'oven',sink:'sink','dining table':'dining table',bed:'bed',toilet:'toilet'};
+function clearSceneEvidence(kind){
+ if(kind)sceneEvidence[kind]={};else{sceneEvidence.kitchen={};sceneEvidence.bed={}}
+}
+function evidenceFresh(kind,label,now){
+ const e=sceneEvidence[kind][label];
+ return e&&now-e.last<6000?e:null;
+}
+function noteSceneEvidence(now){
+ // best fresh track per relevant label this scan
+ const best={};
+ for(const tr of liveTracks.values()){
+  if(now-tr.lastSeen>600||tr.score<.45)continue;
+  if(![...KITCHEN_FIXTURES,'bed','toilet'].includes(tr.label))continue;
+  if(!best[tr.label]||tr.score>best[tr.label].score)best[tr.label]=tr;
+ }
+ const headPos=new THREE.Vector3();camera.getWorldPosition(headPos);
+ for(const [label,tr] of Object.entries(best)){
+  const kind=label==='bed'?'bed':'kitchen';
+  const prev=sceneEvidence[kind][label];
+  const count=prev&&now-prev.last<6000?prev.count+1:1;
+  const yaw=Math.atan2(-(tr.target.x-headPos.x),-(tr.target.z-headPos.z));
+  sceneEvidence[kind][label]={count,last:now,target:tr.target.clone(),yaw,w:tr.w,score:tr.score};
+ }
+ evaluateSceneEvidence(now);
+}
+function evaluateSceneEvidence(now=performance.now()){
+ // BED: sustained bed track only
+ if(appMode==='bed'&&typeof bedOn!=='undefined'&&!bedOn){
+  const e=evidenceFresh('bed','bed',now);
+  if(e&&e.count>=3&&typeof placeBed==='function'){
+   placeBed(e.target.clone(),e.yaw,THREE.MathUtils.clamp(e.w/1.7,.8,1.35),true);
+  }else{
+   setSceneStatus('bed','Looking for your bed',
+    e?'saw a bed — hold still to confirm':'point at your real bed',0x7dd3fc);
+  }
+ }
+ // KITCHEN: strong appliance sustained, or two distinct fixtures sustained
+ if(appMode==='kitchen'&&typeof kitchenOn!=='undefined'&&!kitchenOn){
+  const ev={};let distinct=0,strong=null;
+  for(const f of KITCHEN_FIXTURES){
+   const e=evidenceFresh('kitchen',f,now);if(!e)continue;ev[f]=e;
+   if(e.count>=2)distinct++;
+   if((f==='refrigerator'||f==='oven')&&e.count>=3)strong=f;
+  }
+  const toilet=evidenceFresh('kitchen','toilet',now);
+  const bathroom=toilet&&toilet.count>=2&&!ev.refrigerator&&!ev.oven;
+  if(!bathroom&&(strong||distinct>=2)&&typeof placeKitchen==='function'){
+   const anchorLabel=['refrigerator','oven','sink','dining table']
+    .find(f=>ev[f]&&ev[f].count>=2)||strong;
+   const e=ev[anchorLabel];
+   placeKitchen(e.target.clone(),e.yaw,true,FIXTURE_NAME[anchorLabel],e.w);
+  }else if(bathroom){
+   setSceneStatus('kitchen','That looks like a bathroom',
+    'kitchen needs a fridge or oven',0xfacc15);
+  }else{
+   const seen=Object.keys(ev).map(f=>FIXTURE_NAME[f]);
+   setSceneStatus('kitchen','Looking for your kitchen',
+    seen.length?('saw a '+seen.join(' + ')+' — hold still to confirm')
+               :'point at the fridge, oven, or sink',0xf59e0b);
+  }
+ }
+}
 const PRETTY={tv:'TV',couch:'Couch',chair:'Chair','dining table':'Table',bed:'Bed','potted plant':'Plant',clock:'Clock',refrigerator:'Fridge',oven:'Oven',sink:'Sink',toilet:'Toilet',laptop:'Laptop',person:'Person',dog:'Dog',cat:'Cat',bottle:'Bottle',cup:'Cup',book:'Book',bicycle:'Bike',car:'Car'};
 function disposeLiveTrack(tr){
  liveGroup.remove(tr.g);
@@ -1144,16 +1244,8 @@ function updateLiveDetections(items,W,H){
   tr.h=THREE.MathUtils.clamp(h/H*dist*1.25,.34,1.7);
  });
  liveLastCount=seen.size;
- // QA11 scene understanding: detected bed / kitchen fixtures anchor their app
- for(const tr of liveTracks.values()){
-  if(performance.now()-tr.lastSeen>2500)continue;
-  const yaw=Math.atan2(-(tr.target.x-headPos.x),-(tr.target.z-headPos.z));
-  if(appMode==='bed'&&tr.label==='bed'&&typeof placeBed==='function')
-   placeBed(tr.target.clone(),yaw,THREE.MathUtils.clamp(tr.w/1.7,.8,1.35),true);
-  if(appMode==='kitchen'&&['refrigerator','oven','sink','dining table'].includes(tr.label)
-     &&typeof placeKitchen==='function')
-   placeKitchen(tr.target.clone(),yaw,true,tr.label);
- }
+ // QA12: sustained evidence only. One frame, one sink, or gaze places nothing.
+ noteSceneEvidence(performance.now());
  return seen.size;
 }
 function liveTick(dt,t){
@@ -1273,9 +1365,13 @@ $('nearBtn').onclick=()=>{showTab('ai');if(!navigator.geolocation)return say('Lo
 
 
 // AR sky: real airplanes (ADS-B via Weston backend proxy, direct fallbacks)
-const skyGroup=new THREE.Group();skyGroup.visible=false;rig.add(skyGroup);
+// QA12: skyGroup lives in scene space, re-centred on the head every frame and
+// rotated only by the north calibration, so a plane's direction from the eye
+// is its true bearing/elevation. It is NOT parented to the flight rig.
+const skyGroup=new THREE.Group();skyGroup.visible=false;scene.add(skyGroup);
 let skyEntries=[];
 let skyOn=false,skyTimer=null,skyPlanes=[],userLat=28.15,userLon=-82.76,stars=null;
+let userAltFt=0,northOffsetRad=0,northCalibrated=false,skyDemoMode=false;
 const TYPE_NAMES={B38M:'Boeing 737 MAX 8',B737:'Boeing 737',B738:'Boeing 737-800',B739:'Boeing 737-900',
 A320:'Airbus A320',A321:'Airbus A321',A20N:'Airbus A320neo',A21N:'Airbus A321neo',CRJ9:'Bombardier CRJ-900',
 CRJ7:'Bombardier CRJ-700',E75L:'Embraer E175',E190:'Embraer E190',C172:'Cessna 172 Skyhawk',C182:'Cessna 182',
@@ -1289,6 +1385,59 @@ function bearingDist(la1,lo1,la2,lo2){
  const y=Math.sin(dLo)*Math.cos(la2*Math.PI/180);
  const x=Math.cos(la1*Math.PI/180)*Math.sin(la2*Math.PI/180)-Math.sin(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.cos(dLo);
  return{dist,bearing:(Math.atan2(y,x)*180/Math.PI+360)%360};
+}
+// QA12 true-position math. Bearing and elevation are exact from the user's
+// location and the aircraft's real lat/lon/altitude; only the rendered range
+// is log-compressed so a jet 40 nm away stays visible. No minimum-altitude or
+// minimum-distance clamps faking the elevation angle.
+function skyTrueAngles(distNm,altFt){
+ const groundNm=Math.max(distNm,.01);
+ const elevRad=Math.atan2((altFt-userAltFt)/6076.12,groundNm);
+ return{elevRad,elevDeg:elevRad*180/Math.PI};
+}
+function skyCompressedRange(distNm){
+ return 12+10*Math.log1p(Math.max(distNm,0)); // 1nm->19, 10nm->36, 40nm->49
+}
+function projectAircraft(lat,lon,altFt){
+ const bd=bearingDist(userLat,userLon,lat,lon);
+ const ang=skyTrueAngles(bd.dist,altFt);
+ const az=bd.bearing*Math.PI/180,R=skyCompressedRange(bd.dist);
+ const pos=new THREE.Vector3(
+  Math.sin(az)*Math.cos(ang.elevRad)*R,
+  Math.sin(ang.elevRad)*R,
+  -Math.cos(az)*Math.cos(ang.elevRad)*R);
+ return{dist:bd.dist,bearing:bd.bearing,elevDeg:ang.elevDeg,elevRad:ang.elevRad,R,pos};
+}
+function advanceLatLon(lat,lon,trackDeg,gsKt,seconds){
+ const dNm=(gsKt||0)*seconds/3600,tr=(trackDeg||0)*Math.PI/180;
+ return{lat:lat+Math.cos(tr)*dNm/60,
+        lon:lon+Math.sin(tr)*dNm/(60*Math.max(.2,Math.cos(lat*Math.PI/180)))};
+}
+// A web page cannot read the Quest compass, so north is calibrated honestly:
+// look due north, tap NORTH, and the sky's local -Z (bearing 000) is rotated
+// onto that heading for this session. Until then the status tag says so
+// instead of pretending session-forward is north.
+function calibrateNorth(){
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ northOffsetRad=Math.atan2(-dir.x,-dir.z);northCalibrated=true;
+ skyGroup.rotation.y=northOffsetRad;
+ if(appMode==='planes'&&!skyDemoMode)clearSceneStatus('planes');
+ say('North set. Planes now sit at their true bearing and elevation: the N marker is due north, and each label shows bearing and degrees up.',true);
+}
+let skyCardinals=null;
+function ensureSkyCardinals(){
+ if(skyCardinals)return;skyCardinals=new THREE.Group();
+ [['N',0,0xfacc15],['E',90,0x7dd3fc],['S',180,0x7dd3fc],['W',270,0x7dd3fc]].forEach(([t,brg,col])=>{
+  const az=brg*Math.PI/180,el=2*Math.PI/180,R=38;
+  const tag=smallTag(t,col,'');tag.scale.setScalar(2.2);
+  tag.position.set(Math.sin(az)*Math.cos(el)*R,Math.sin(el)*R,-Math.cos(az)*Math.cos(el)*R);
+  tag.userData.skyCardinal=true;skyCardinals.add(tag)});
+ const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;
+  pts.push(new THREE.Vector3(Math.sin(a)*38,0,-Math.cos(a)*38))}
+ const ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+  new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.22,depthWrite:false}));
+ ring.renderOrder=17;skyCardinals.add(ring);
+ skyGroup.add(skyCardinals);
 }
 // QA7 realistic airplanes for Tarpon sky + in-world traffic: lofted fuselages,
 // airfoil swept/tapered wings, window strips, engines/props/rotors, lit PBR
@@ -1447,24 +1596,36 @@ function miniPlane(color=0xffffff,type=''){
  return g;
 }
 async function fetchPlanes(){
+ // Returns: array of real aircraft (possibly empty = feed answered, none
+ // near), or null = every feed failed. Never invents aircraft.
  const urls=[
   `https://desktop-582vb5k.tail31daf7.ts.net/scanner-api/api/sky?lat=${userLat}&lon=${userLon}&dist=60`,
   `https://api.adsb.lol/v2/point/${userLat}/${userLon}/60`,
   `https://opendata.adsb.fi/api/v2/lat/${userLat}/lon/${userLon}/dist/60`];
+ let answered=false;
  for(const u of urls){
-  try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();
-   const ac=j.ac||j.aircraft||[];
-   if(ac.length)return ac.map(a=>({hex:a.hex,flight:(a.flight||'').trim(),r:a.r||'',t:a.t||'',
-     desc:a.desc||'',lat:a.lat,lon:a.lon,alt:a.alt_baro??a.alt,gs:a.gs,track:a.track,
-     dst:a.dst,dir:a.dir,baro_rate:a.baro_rate})).filter(a=>a.lat&&a.alt!=='ground');
+  try{
+   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+   const r=await fetch(u,{signal:ctl.signal});clearTimeout(to);
+   if(!r.ok)continue;const j=await r.json();
+   const ac=j.ac||j.aircraft;if(!Array.isArray(ac))continue;
+   answered=true;
+   const mapped=ac.map(a=>({hex:a.hex,flight:(a.flight||'').trim(),r:a.r||'',t:a.t||'',
+     desc:a.desc||'',lat:a.lat,lon:a.lon,
+     alt:(typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:a.alt)),
+     gs:a.gs,track:a.track,baro_rate:a.baro_rate,
+     seenPos:(typeof a.seen_pos==='number'?a.seen_pos:0)}))
+    .filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon)
+     &&Number.isFinite(a.alt)&&a.alt>0);
+   if(mapped.length)return mapped;
   }catch(e){}
  }
- return null;
+ return answered?[]:null;
 }
 async function selectPlane(a){
  const type=a.desc||TYPE_NAMES[a.t]||a.t||'Unknown type';
  const name=a.flight||a.r||a.hex;
- const info=`${type} · ${Math.round(a.dist)} nm ${compass(a.bearing)} · ${Number(a.alt).toLocaleString()} ft · heading ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt`;
+ const info=`${type} · ${Math.round(a.dist)} nm at bearing ${Math.round(a.bearing)}° ${compass(a.bearing)}, ${Math.round(a.elevDeg||0)}° up · ${Number(a.alt).toLocaleString()} ft · track ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt`;
  say(name+': '+info,true);
  $('planeDetail').innerHTML=`<b>${name} ${a.r?'('+a.r+')':''}</b><span>${info}<br>Loading real photo of this airplane…</span>`;
  try{
@@ -1489,55 +1650,97 @@ async function selectPlane(a){
  }
 }
 function compass(d){return['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8]}
+function removeSkyPlanes(){
+ skyGroup.children.filter(o=>o.userData.skyPlane).forEach(o=>{skyGroup.remove(o);
+  o.traverse(n=>{if(n.userData.shared)return;n.geometry?.dispose();
+   if(n.material&&!n.isSprite){n.material.map?.dispose();n.material.dispose()}})});
+ skyPick=skyPick.filter(o=>!o.userData.skyPlane);
+ skyEntries=[];skyPlanes=[];
+}
+function clearSky(reason,sub){
+ removeSkyPlanes();
+ $('planeList').innerHTML='<div class="card"><b>'+reason+'</b><span>'+sub+'</span></div>';
+ $('planeDetail').innerHTML='<b>No plane selected</b><span>'+sub+'</span>';
+ setSceneStatus('planes',reason,sub,0xfacc15);
+}
 async function refreshSky(){
+ if(skyDemoMode)return; // demo data only behind ?planes=1, never live
  const ac=await fetchPlanes();
- if(!ac){say('Live airplane feed did not answer. Check Wi-Fi and tap Refresh planes again.',true);return}
+ if(ac===null){
+  clearSky('Live airplane feed did not answer',
+   'No planes shown rather than invented ones. Check Wi-Fi; retrying every 15 seconds.');
+  say('Live airplane feed did not answer, so the sky is empty rather than filled with invented planes. Retrying every fifteen seconds.',true);
+  return;
+ }
+ if(!ac.length){
+  clearSky('No aircraft near you right now',
+   'ADS-B answered and found none within 60 nautical miles. Retrying every 15 seconds.');
+  say('No ADS-B aircraft within sixty nautical miles right now. The sky stays honestly empty and keeps checking.',true);
+  return;
+ }
  renderSky(ac);
 }
-function skyTrail(color){
- const pts=[],cols=[],c=new THREE.Color(color);
- for(let i=0;i<=14;i++){pts.push(0,0,2.2+i*.62);const f=1-i/14;cols.push(c.r*f,c.g*f,c.b*f)}
+function makeSkyLine(color,points,dashed=false){
  const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(points*3),3));
+ const cols=[],c=new THREE.Color(color);
+ for(let i=0;i<points;i++){const f=dashed?.55:(i/(points-1))*.9+.1;
+  cols.push(c.r*f,c.g*f,c.b*f)}
  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
- const line=new THREE.Line(geo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75,depthWrite:false}));
- line.renderOrder=18;return line;
+ const mat=dashed
+  ?new THREE.LineDashedMaterial({vertexColors:true,transparent:true,opacity:.55,
+     dashSize:.7,gapSize:.5,depthWrite:false})
+  :new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.45,depthWrite:false});
+ const line=new THREE.Line(geo,mat);line.renderOrder=18;line.frustumCulled=false;
+ return line;
 }
-function skyPredicted(){
- const geo=new THREE.BufferGeometry().setFromPoints(
-  [new THREE.Vector3(0,0,-2.4),new THREE.Vector3(0,0,-7.5)]);
- const line=new THREE.Line(geo,new THREE.LineDashedMaterial({color:0xbae6fd,transparent:true,opacity:.4,dashSize:.55,gapSize:.4,depthWrite:false}));
- line.computeLineDistances();line.renderOrder=18;return line;
+function setSkyLine(line,pts){
+ const attr=line.geometry.attributes.position;
+ pts.forEach((pt,i)=>attr.setXYZ(i,pt.x,pt.y,pt.z));
+ attr.needsUpdate=true;
+ if(line.material.isLineDashedMaterial)line.computeLineDistances();
 }
-function renderSky(ac){
- skyGroup.children.filter(o=>o.userData.skyPlane).forEach(o=>{skyGroup.remove(o);
-  o.traverse(n=>{if(n.userData.shared)return;n.geometry?.dispose();if(n.material&&!n.isSprite){n.material.map?.dispose();n.material.dispose()}})});
- skyPick=skyPick.filter(o=>!o.userData.skyPlane);
- const list=ac.map(a=>({...a,...bearingDist(userLat,userLon,a.lat,a.lon)}))
+function renderSky(ac,opts={}){
+ const demo=!!opts.demo;skyDemoMode=demo;
+ removeSkyPlanes();ensureSkyCardinals();
+ const fetchedAt=performance.now();
+ const list=ac.map(a=>({...a,...projectAircraft(a.lat,a.lon,a.alt)}))
    .filter(a=>a.alt>0).sort((x,y)=>x.dist-y.dist).slice(0,24);
- skyPlanes=list;skyEntries=[];$('planeList').innerHTML='';
+ skyPlanes=list;$('planeList').innerHTML='';
  list.forEach(a=>{
   const type=a.desc||TYPE_NAMES[a.t]||a.t||'Airplane';
   const name=a.flight||a.r||a.hex;
-  const elev=Math.atan2(Math.max(a.alt,500)/6076,Math.max(a.dist,1));
-  const az=a.bearing*Math.PI/180,R=34;
   const g=miniPlane(a.dist<10?0xfacc15:0xffffff,a.t);
-  g.position.set(Math.sin(az)*Math.cos(elev)*R,Math.sin(elev)*R+1.6,-Math.cos(az)*Math.cos(elev)*R);
-  g.rotation.y=-(a.track||0)*Math.PI/180;g.scale.multiplyScalar(a.dist<10?2.7:2.0);
-  g.add(skyTrail(a.dist<10?0xfacc15:0x38bdf8));g.add(skyPredicted());
+  g.rotation.order='YXZ';
+  g.position.copy(a.pos);
+  g.rotation.y=-(a.track||0)*Math.PI/180;
+  const baseScale=THREE.MathUtils.clamp(a.R*.045,.85,2.3);
+  g.scale.multiplyScalar(baseScale);
   g.userData.skyPlane=true;skyGroup.add(g);
-  const label=smallTag(`${name} · ${a.t||type}`,a.dist<10?0xfacc15:0x7dd3fc,
-   `${Math.round(a.dist)}nm ${compass(a.bearing)} · ${Math.round(a.alt/100)*100}ft · ${Math.round(a.gs||0)}kt`);
-  label.scale.setScalar(1.7);label.position.copy(g.position);label.position.y+=1.9;label.lookAt(0,1.6,0);
-  skyEntries.push({g,label,a,photo:null});
-  label.userData.skyPlane=true;label.userData.action=()=>selectPlane(a);
+  const trail=makeSkyLine(a.dist<10?0xfacc15:0x38bdf8,5,false);
+  trail.userData.skyPlane=true;skyGroup.add(trail);
+  const pred=makeSkyLine(0xbae6fd,3,true);
+  pred.userData.skyPlane=true;skyGroup.add(pred);
+  const label=smallTag(`${demo?'DEMO ':''}${name} · ${a.t||type}`,
+   demo?0xff6b6b:(a.dist<10?0xfacc15:0x7dd3fc),
+   `${Math.round(a.dist)}nm ${Math.round(a.bearing)}° ${compass(a.bearing)} · ${Math.round(a.elevDeg)}° up · ${Math.round(a.alt/100)*100}ft`);
+  label.scale.setScalar(THREE.MathUtils.clamp(a.R/13,1.1,2.8));
+  label.position.copy(a.pos);label.position.y+=.9+a.R*.02;
+  label.userData.skyPlane=true;
+  label.userData.action=demo
+   ?()=>say('DEMO plane. Test data only, not real traffic. Remove planes=1 for live ADS-B.',true)
+   :()=>selectPlane(a);
   skyGroup.add(label);skyPick.push(label);
+  const en={g,label,trail,pred,a,photo:null,demo,fetchedAt,
+   seenPos:a.seenPos||0,baseR:a.R,modelBaseScale:g.scale.clone(),
+   base:{lat:a.lat,lon:a.lon,alt:a.alt,track:a.track||0,gs:a.gs||0,
+         baro:a.baro_rate||0}};
+  skyEntries.push(en);updateSkyEntry(en,fetchedAt);
   const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<b>${name} · ${type}</b><span>${a.r} · ${Math.round(a.dist)} nm ${compass(a.bearing)} · ${Number(a.alt).toLocaleString()} ft · heading ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt</span>`;
-  d.onclick=()=>selectPlane(a);$('planeList').append(d);
+  d.innerHTML=`<b>${demo?'DEMO ':''}${name} · ${type}</b><span>${a.r} · ${Math.round(a.dist)} nm at bearing ${Math.round(a.bearing)}° ${compass(a.bearing)}, ${Math.round(a.elevDeg)}° up · ${Number(a.alt).toLocaleString()} ft · track ${Math.round(a.track||0)}° · ${Math.round(a.gs||0)} kt</span>`;
+  d.onclick=demo?label.userData.action:()=>selectPlane(a);$('planeList').append(d);
  });
- // exact-airplane photo chips for the nearest few, small and transparent
- skyEntries.slice(0,6).forEach(en=>{
+ if(!demo)skyEntries.slice(0,6).forEach(en=>{
   if(!en.a.hex)return;
   fetch('https://api.planespotters.net/pub/photos/hex/'+en.a.hex)
    .then(r=>r.json()).then(j=>{
@@ -1546,45 +1749,90 @@ function renderSky(ac){
      tex.colorSpace=THREE.SRGBColorSpace;
      const chip=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.27),
       new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.92,side:THREE.DoubleSide,depthWrite:false}));
-     chip.position.copy(en.g.position);chip.position.y-=1.8;chip.lookAt(0,1.6,0);
+     chip.position.copy(en.g.position);chip.position.y-=1.8;
      chip.renderOrder=23;chip.userData.skyPlane=true;
      chip.userData.action=()=>selectPlane(en.a);
      skyGroup.add(chip);skyPick.push(chip);en.photo=chip;
     });
    }).catch(()=>{});
  });
- if(!skyAnnounced){skyAnnounced=true;
-  say(list.length+' real airplanes in your sky. Nearest is '+(list[0].flight||list[0].r)+' at '+
-     Math.round(list[0].dist)+' nautical miles '+compass(list[0].bearing)+'. Look around and pull trigger on a plane.',true)}
-}
-let skyAnnounced=false;
-// QA11 real-time motion between ADS-B refreshes: heading-true dead reckoning
-function skyTick(dt){
- if(!skyGroup.visible)return;
- for(const en of skyEntries){
-  const tr=(en.a.track||0)*Math.PI/180,sp=(en.a.gs||120)*.0019;
-  en.g.position.x+=Math.sin(tr)*sp*dt*8;
-  en.g.position.z-=Math.cos(tr)*sp*dt*8;
-  en.g.position.y+=(en.a.baro_rate||0)*dt*.00035;
-  if(en.g.userData.rotor)en.g.userData.rotor.rotation.y+=dt*28;
-  en.label.position.copy(en.g.position);en.label.position.y+=1.9;
-  en.label.lookAt(0,1.6,0);
-  if(en.photo){en.photo.position.copy(en.g.position);en.photo.position.y-=1.8;
-   en.photo.lookAt(0,1.6,0)}
+ if(demo){
+  setSceneStatus('planes','DEMO planes','test data only — not real traffic',0xff6b6b);
+  say('DEMO planes. Test data only, clearly labeled, not real traffic.',true);
+ }else if(list.length&&!skyAnnounced){
+  skyAnnounced=true;
+  say(list.length+' real airplanes at their true bearing and elevation. Nearest is '+
+     (list[0].flight||list[0].r)+' '+Math.round(list[0].dist)+' nautical miles at bearing '+
+     Math.round(list[0].bearing)+' degrees, '+Math.round(list[0].elevDeg)+' degrees up.'+
+     (northCalibrated?'':' Look due north and tap NORTH once so bearings line up with your room.'),true);
+ }
+ if(!demo&&list.length){
+  if(northCalibrated)clearSceneStatus('planes');
+  else setSceneStatus('planes','Look due north, tap NORTH',
+   'planes at true bearing + elevation',0xfacc15);
  }
 }
+// Dead-reckon one aircraft from its real ADS-B fix: advance lat/lon along its
+// real track at its real ground speed, altitude by its real vertical rate,
+// then re-project bearing/elevation. Trail and predicted path are the same
+// projection at past/future times, so they bend truthfully across the sky.
+function updateSkyEntry(en,now){
+ const elapsed=(now-en.fetchedAt)/1000+en.seenPos;
+ const at=(sec)=>{
+  const ll=advanceLatLon(en.base.lat,en.base.lon,en.base.track,en.base.gs,sec);
+  const alt=Math.max(50,en.base.alt+en.base.baro*sec/60);
+  return projectAircraft(ll.lat,ll.lon,alt);
+ };
+ const cur=at(elapsed);
+ en.a.dist=cur.dist;en.a.bearing=cur.bearing;en.a.elevDeg=cur.elevDeg;
+ en.a.alt=Math.max(50,en.base.alt+en.base.baro*elapsed/60);
+ en.g.position.copy(cur.pos);
+ en.g.rotation.y=-en.base.track*Math.PI/180;
+ en.g.rotation.x=THREE.MathUtils.clamp(
+  Math.atan2(en.base.baro,Math.max(60,en.base.gs)*101.27),-.35,.35);
+ const ratio=THREE.MathUtils.clamp(cur.R/en.baseR,.7,1.4);
+ en.g.scale.copy(en.modelBaseScale).multiplyScalar(ratio);
+ en.label.position.copy(cur.pos);en.label.position.y+=.9+cur.R*.02;
+ en.label.scale.setScalar(THREE.MathUtils.clamp(cur.R/13,1.1,2.8));
+ if(en.photo){en.photo.position.copy(cur.pos);en.photo.position.y-=1.8}
+ setSkyLine(en.trail,[-36,-24,-16,-8,0].map(o=>at(elapsed+o).pos));
+ setSkyLine(en.pred,[0,15,30].map(o=>at(elapsed+o).pos));
+ return cur;
+}
+let skyAnnounced=false;
+// QA12 real-time motion: every frame each model is re-projected from its
+// dead-reckoned real lat/lon/altitude, never drifted by an arbitrary speed.
+const _skyHead=new THREE.Vector3();
+function skyTick(dt){
+ if(!skyGroup.visible)return;
+ camera.getWorldPosition(_skyHead);
+ skyGroup.position.copy(_skyHead);
+ skyGroup.rotation.y=northOffsetRad;
+ const now=performance.now();
+ for(const en of skyEntries){
+  updateSkyEntry(en,now);
+  if(en.g.userData.rotor)en.g.userData.rotor.rotation.y+=dt*28;
+  en.label.lookAt(_skyHead);
+  if(en.photo)en.photo.lookAt(_skyHead);
+ }
+ if(skyCardinals)for(const tag of skyCardinals.children)
+  if(tag.userData.skyCardinal)tag.lookAt(_skyHead);
+}
 function startSky(announce=false){skyAnnounced=false;
- showTab('sky');
+ showTab('sky');if(appMode!=='planes')setMode('planes');
+ if(skyDemoMode){say('DEMO planes are showing. Remove planes=1 from the address for live ADS-B.',true);return}
  const go=()=>{refreshSky();loadExtras();
   if(skyTimer)clearInterval(skyTimer);skyTimer=setInterval(refreshSky,15000);skyOn=true};
  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(
-   p=>{userLat=p.coords.latitude;userLon=p.coords.longitude;go()},
-   ()=>{say('Using Tarpon Springs for the sky. Allow location for your exact spot.');go()},
-   {timeout:6000});
+   p=>{userLat=p.coords.latitude;userLon=p.coords.longitude;
+       if(Number.isFinite(p.coords.altitude))userAltFt=p.coords.altitude*3.28084;
+       go()},
+   ()=>{say('Location was not granted, so bearings are figured from Tarpon Springs instead of your exact spot. Allow location for true positions from where you stand.',true);go()},
+   {timeout:6000,maximumAge:60000,enableHighAccuracy:true});
  else go();
- if(announce)say('AR sky on. Loading real airplanes around you.',true);
+ if(announce)say('AR sky on. Loading real airplanes around you. No invented planes: if the feed fails, the sky stays empty.',true);
 }
-$('skyBtn').onclick=()=>startSky(true);
+$('skyBtn').onclick=()=>{setMode('planes');startSky(true)};
 $('skyRefresh').onclick=refreshSky;
 // Stars, ISS, weather, stocks, voice
 $('starsBtn').onclick=()=>{
@@ -1663,7 +1911,7 @@ async function enter(mode){if(xrSession){say('Already in AR or flight. Press EXI
  menuOpen=mode==='immersive-ar';menuHideAt=performance.now()+5000;
  setMode(mode==='immersive-ar'?(['pool','bed','kitchen','fish','planes'].includes(appMode)?appMode:'ar'):'flight');
  if(mode==='immersive-ar'){rig.position.set(0,0,0);rig.rotation.set(0,0,0);setColorize(true);
-  say('AR passthrough on, build '+BUILD+'. Synthetic vision occlusion is '+(depthSensingOn?'using headset depth-sensing plus':'using detected room geometry and fixture occluders, since this browser did not grant depth-sensing, plus')+' live labels. Look out at a pool and swimmers appear automatically, or tap POOL. Fish swim head-first and hide behind real furniture.',true);if(liveWanted&&stream&&stream.active&&!liveOn){liveOn=true;liveGroup.visible=true;liveLoop()}}
+  say('AR passthrough on, build '+BUILD+'. Synthetic vision occlusion is '+(depthSensingOn?'using headset depth-sensing plus':'using detected room geometry and fixture occluders, since this browser did not grant depth-sensing, plus')+' live labels. Kitchen, bed, and pool apps place nothing until they actually detect your real room. Planes sit at true bearing and elevation after you look north and tap NORTH once. Fish swim head-first and hide behind real furniture.',true);if(liveWanted&&stream&&stream.active&&!liveOn){liveOn=true;liveGroup.visible=true;liveLoop()}}
  else say('Flight sim VR on, build '+BUILD+'. Clean cockpit, no TV in your way. MENU at the bottom opens TV, planes, identify, and color.',true);
  session.addEventListener('end',()=>{sky.visible=true;ground.visible=true;world.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);rig.position.set(0,0,0);rig.rotation.set(0,0,0);menuOpen=false;setColorize(false,true);planesSeen=0;setMode('flight')});
  xrSession=session;depthSensingOn=!!(session.enabledFeatures&&session.enabledFeatures.includes&&session.enabledFeatures.includes('depth-sensing'));
@@ -2128,12 +2376,13 @@ function toggleFish(){
 // LIVE ID scans camera pixels for a large turquoise water region (pool water
 // is the one big cyan surface in a home scene). Sustained detection anchors a
 // caustic water surface over the real pool with people swimming laps, wakes
-// and splashes. POOL button places it where you look if auto-detection misses
-// (grayscale camera, shade, cover). Swimmers are smooth stylized people, not
+// and splashes. QA12: POOL never places where you look; without sustained
+// turquoise-water detection it shows an honest searching status and places
+// nothing. Swimmers are smooth stylized people, not
 // boxes: cap, goggles, freestyle arms, kicking legs, wake rings.
 const poolGroup=new THREE.Group();poolGroup.visible=false;scene.add(poolGroup);
 const swimmers=[];let poolOn=false,poolAutoCount=0,poolPlacedAt=0;
-const previewPool=new URLSearchParams(location.search).has('pool');
+const previewPool=new URLSearchParams(location.search).get('pool')==='1'; // explicit DEMO preview only
 {
  const water=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.ShaderMaterial({
   transparent:true,depthWrite:false,
@@ -2208,22 +2457,24 @@ function makeSwimmer(lane,skin,suit,cap,speed,phase){
 makeSwimmer(-.62,0xc68863,0x2563eb,0xfacc15,.52,0);
 makeSwimmer(0,0x8d5524,0xe11d48,0x22d3ee,.44,1);
 makeSwimmer(.62,0xf1c27d,0x0f766e,0xff7ad9,.60,2);
-function placePool(center,yaw,auto=false){
+function placePool(center,yaw,auto=false,demo=false){
+ if(!auto&&!demo){ // QA12 guard: gaze/manual placement does not exist
+  setSceneStatus('pool','Looking for your pool',
+   'point at the turquoise water',0x22d3ee);return false}
  poolGroup.position.copy(center);poolGroup.position.y=Math.min(center.y,.05);
  poolGroup.rotation.y=yaw;poolGroup.visible=true;poolOn=true;poolPlacedAt=performance.now();
- say(auto?'Pool detected. Synthetic swimmers are doing laps in your real pool, with wakes and splashes. POOL button moves or hides it.'
-         :'Pool placed where you are looking. People are swimming laps with wakes and splashes. Tap POOL again to hide it.',true);
+ clearSceneStatus('pool');
+ say(demo?'DEMO pool. Test preview only.'
+     :'Pool detected. Synthetic swimmers are doing laps in your real pool, with wakes and splashes. Press POOL again to hide them and search again.',true);
+ return true;
 }
 function togglePool(){
- if(poolOn){poolOn=false;poolGroup.visible=false;say('Pool swimmers off.',true);return}
- const head=new THREE.Vector3(),dir=new THREE.Vector3();
- camera.getWorldPosition(head);camera.getWorldDirection(dir);
- let center=head.clone().add(dir.clone().multiplyScalar(4.4));center.y=roomBounds.floorY+.02;
- if(arReticle.visible)center=arReticle.position.clone();
- placePool(center,Math.atan2(-dir.x,-dir.z),false);
+ if(poolOn){poolOn=false;poolGroup.visible=false;poolAutoCount=0;
+  say('Pool swimmers off.',true);return}
+ enterSceneApp('pool'); // searching only; detection places it, gaze never does
 }
 window.__poolScan=(ctx,W,H)=>{
- if(appMode!=='pool'||poolOn||performance.now()-poolPlacedAt<20000)return;
+ if(appMode!=='pool'||poolOn)return;
  try{
   const px=ctx.getImageData(0,0,W,H).data;let hit=0,total=0,sx=0,sy=0,minX=1,maxX=0,minY=1,maxY=0;
   for(let y=Math.floor(H*.28);y<H;y+=4)for(let x=0;x<W;x+=4){
@@ -2244,7 +2495,9 @@ window.__poolScan=(ctx,W,H)=>{
     center.y=roomBounds.floorY+.02;
     placePool(center,Math.atan2(-dir.x,-dir.z),true);
    }
-  }else poolAutoCount=0;
+  }else{poolAutoCount=0;
+   setSceneStatus('pool','Looking for your pool',
+    frac>.07?'turquoise water spotted — hold still':'point at the turquoise water',0x22d3ee)}
  }catch(e){}
 };
 function poolTick(dt,t){
@@ -2379,11 +2632,13 @@ function placeArPlayAtReticle(){
 
 // --- QA11 BED + KITCHEN true-AR scene apps ---
 // Separate apps, scene understanding anchors: BED dresses the detected bed
-// made up; KITCHEN accents detected fridge/oven/sink/table. Gaze placement
-// is the fallback when detection misses. Reality stays visible underneath.
+// made up; KITCHEN accents the detected kitchen fixture and runs up the real
+// wall behind it. QA12: there is NO gaze fallback. Without sustained
+// detection these apps place nothing and say what they are looking for.
+// Reality stays visible underneath.
 const bedGroup=new THREE.Group();bedGroup.visible=false;scene.add(bedGroup);
 const kitchenGroup=new THREE.Group();kitchenGroup.visible=false;scene.add(kitchenGroup);
-let bedOn=false,kitchenOn=false,bedPlacedAt=0,kitchenPlacedAt=0;
+let bedOn=false,kitchenOn=false,bedPlacedAt=0,kitchenPlacedAt=0,kitchenAnchor=null;
 const bedGlowMats=[],kitchenGlowMats=[],kitchenSteam=[];
 {
  const quilt=paintCanvas(512,512,(x,w,h)=>{
@@ -2440,14 +2695,19 @@ const bedGlowMats=[],kitchenGlowMats=[],kitchenSteam=[];
   transparent:true,opacity:.55,depthWrite:false}));
  dust.name='bedDust';bedGroup.add(dust);
 }
-function placeBed(center,yaw,scale=1,auto=false){
- if(auto&&bedOn&&performance.now()-bedPlacedAt<20000)return;
+function placeBed(center,yaw,scale=1,auto=false,demo=false){
+ if(!auto&&!demo){ // QA12 guard: gaze/manual placement does not exist
+  setSceneStatus('bed','Looking for your bed','point at your real bed',0x7dd3fc);
+  return false}
+ if(auto&&bedOn&&performance.now()-bedPlacedAt<20000)return true;
  bedGroup.position.set(center.x,roomBounds.floorY,center.z);
  bedGroup.rotation.y=yaw;bedGroup.scale.setScalar(scale);
  bedOn=true;bedPlacedAt=performance.now();
  if(appMode==='bed')bedGroup.visible=true;
- say(auto?'Bed detected. Your bed is made up with a fresh duvet, pillows, throw, and warm lamp glow.'
-         :'Made bed placed where you are looking. Look at your real bed with LIVE ID on and it anchors itself.',true);
+ clearSceneStatus('bed');
+ say(demo?'DEMO bed. Test preview only.'
+     :'Bed detected. Your bed is made up with a fresh duvet, pillows, throw, and warm lamp glow.',true);
+ return true;
 }
 {
  const tileTex=paintCanvas(512,256,(x,w,h)=>{
@@ -2463,90 +2723,121 @@ function placeBed(center,yaw,scale=1,auto=false){
   const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.20,
    side:THREE.DoubleSide,depthWrite:false});
   kitchenGlowMats.push(mat);
-  const panel=new THREE.Mesh(new THREE.PlaneGeometry(.92,1.85),mat);
-  panel.position.set((i-1)*1.0,1.45,-.55);panel.renderOrder=6;kitchenGroup.add(panel);
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(.92,2.55),mat);
+  panel.position.set((i-1)*1.0,1.32,-.16);panel.renderOrder=6;kitchenGroup.add(panel);
   const edgeMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95});
   kitchenGlowMats.push(edgeMat);
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,1.85,.035),edgeMat);
-  edge.position.set((i-1)*1.0-.47,1.45,-.53);kitchenGroup.add(edge);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,2.55,.035),edgeMat);
+  edge.position.set((i-1)*1.0-.47,1.32,-.14);kitchenGroup.add(edge);
  });
  const backsplash=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.72),
   new THREE.MeshPhysicalMaterial({map:tileTex,roughness:.25,clearcoat:.9,transparent:true,opacity:.88}));
- backsplash.position.set(0,1.02,-.50);kitchenGroup.add(backsplash);
+ backsplash.position.set(0,1.02,-.12);kitchenGroup.add(backsplash);
  const counterGlowMat=new THREE.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:.95});
  kitchenGlowMats.push(counterGlowMat);
  const underCab=new THREE.Mesh(new THREE.BoxGeometry(3.0,.035,.06),counterGlowMat);
- underCab.position.set(0,1.42,-.42);kitchenGroup.add(underCab);
+ underCab.position.set(0,1.42,-.08);kitchenGroup.add(underCab);
  const counterLight=new THREE.PointLight(0xffd9a0,1.1,3.4);
  counterLight.position.set(0,1.35,.15);kitchenGroup.add(counterLight);
  [-1.05,0,1.05].forEach((x,i)=>{
   const cord=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.75,6),
    new THREE.MeshStandardMaterial({color:0x1f2937}));
-  cord.position.set(x,2.35,-.05);kitchenGroup.add(cord);
+  cord.position.set(x,2.35,.38);kitchenGroup.add(cord);
   const shadeMat=new THREE.MeshPhysicalMaterial({color:accentCols[i],roughness:.3,
    clearcoat:.8,emissive:accentCols[i],emissiveIntensity:.35});
   const shade=new THREE.Mesh(new THREE.CylinderGeometry(.05,.17,.20,20,1,true),shadeMat);
-  shade.position.set(x,1.92,-.05);shade.name='pendant'+i;kitchenGroup.add(shade);
+  shade.position.set(x,1.92,.38);shade.name='pendant'+i;kitchenGroup.add(shade);
   const bulbMat=new THREE.MeshBasicMaterial({color:0xfff3d6,transparent:true,opacity:.95});
   kitchenGlowMats.push(bulbMat);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),bulbMat);
-  bulb.position.set(x,1.84,-.05);kitchenGroup.add(bulb);
+  bulb.position.set(x,1.84,.38);kitchenGroup.add(bulb);
  });
  // herb pots + fruit bowl on the counter line
  [-1.25,-1.02,1.18].forEach(x=>{
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.06,.13,14),
    new THREE.MeshPhysicalMaterial({color:0xb45309,roughness:.7}));
-  pot.position.set(x,.72,-.34);kitchenGroup.add(pot);
+  pot.position.set(x,.72,.02);kitchenGroup.add(pot);
   for(let i=0;i<7;i++){
    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.025,.20,6),
     new THREE.MeshPhysicalMaterial({color:0x22c55e,roughness:.6}));
-   leaf.position.set(x+(Math.random()-.5)*.07,.88,-.34+(Math.random()-.5)*.07);
+   leaf.position.set(x+(Math.random()-.5)*.07,.88,.02+(Math.random()-.5)*.07);
    leaf.rotation.z=(Math.random()-.5)*.7;kitchenGroup.add(leaf)}
  });
  const bowl=new THREE.Mesh(new THREE.SphereGeometry(.21,20,12,0,Math.PI*2,Math.PI*.45,Math.PI*.55),
   new THREE.MeshPhysicalMaterial({color:0xe2e8f0,roughness:.25,clearcoat:.9,side:THREE.DoubleSide}));
- bowl.position.set(.72,.72,-.30);kitchenGroup.add(bowl);
+ bowl.position.set(.72,.72,.08);kitchenGroup.add(bowl);
  [[.64,0xff8c1a],[.76,0xef4444],[.70,0xfacc15],[.82,0x84cc16]].forEach(([x,col])=>{
   const fruit=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),
    new THREE.MeshPhysicalMaterial({color:col,roughness:.35,clearcoat:.7}));
-  fruit.position.set(x,.80,-.30+(Math.random()-.5)*.08);kitchenGroup.add(fruit)});
+  fruit.position.set(x,.80,.08+(Math.random()-.5)*.08);kitchenGroup.add(fruit)});
  // steam wisps over sink / stove area
  for(let i=0;i<26;i++){
   const sm=new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:.16,depthWrite:false});
   const wisp=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),sm);
-  wisp.position.set(-.45+(Math.random()-.5)*.25,.78+Math.random()*.7,-.30);
+  wisp.position.set(-.45+(Math.random()-.5)*.25,.78+Math.random()*.7,.05);
   wisp.userData.phase=Math.random();kitchenGroup.add(wisp);kitchenSteam.push(wisp);
  }
  const lab=smallTag('🍳 Kitchen glow',0xf59e0b,'accent walls · pendants · steam');
- lab.position.set(0,2.62,-.5);lab.scale.setScalar(.8);kitchenGroup.add(lab);
+ lab.position.set(0,2.62,-.1);lab.scale.setScalar(.8);kitchenGroup.add(lab);
 }
-function placeKitchen(center,yaw,auto=false,what='kitchen'){
- if(auto&&kitchenOn&&performance.now()-kitchenPlacedAt<20000)return;
- kitchenGroup.position.set(center.x,roomBounds.floorY,center.z);
+function placeKitchen(center,yaw,auto=false,what='kitchen',width=2.2,demo=false){
+ if(!auto&&!demo){ // QA12 guard: gaze/manual placement does not exist.
+  // This is the bathroom fix: pressing KITCHEN places nothing, ever.
+  setSceneStatus('kitchen','Looking for your kitchen',
+   'point at the fridge, oven, or sink',0xf59e0b);return false}
+ if(auto&&kitchenOn&&performance.now()-kitchenPlacedAt<20000)return true;
+ // Anchor to the detected fixture, snapped toward the nearest detected wall
+ // plane so the accent run sits on the real wall behind the fixture and
+ // climbs it, instead of spawning a freestanding room where you look.
+ const anchor=center.clone();let wallSnapped=false,bestD=1.6;
+ for(const sf of roomBounds.surfaces){
+  if(sf.label!=='wall')continue;
+  const d=Math.hypot(sf.x-anchor.x,sf.z-anchor.z);
+  if(d<bestD){bestD=d;wallSnapped=true;
+   anchor.x+=(sf.x-anchor.x)*.65;anchor.z+=(sf.z-anchor.z)*.65}}
+ kitchenGroup.position.set(anchor.x,roomBounds.floorY,anchor.z);
  kitchenGroup.rotation.y=yaw;
+ const runWidth=THREE.MathUtils.clamp((width||2.2)*1.8,1.6,3.4);
+ kitchenGroup.scale.set(runWidth/3,1,1);
+ kitchenAnchor={what,wallSnapped,x:anchor.x,z:anchor.z,yaw,runWidth};
  kitchenOn=true;kitchenPlacedAt=performance.now();
  if(appMode==='kitchen')kitchenGroup.visible=true;
- say(auto?('Kitchen detected at the '+what+'. Accent walls, backsplash shimmer, pendant lights, and steam are on your real kitchen.')
-         :'Kitchen glow placed where you are looking. Look at your fridge, oven, or sink with LIVE ID on and it anchors itself.',true);
+ clearSceneStatus('kitchen');
+ say(demo?'DEMO kitchen. Test preview only.'
+     :('Kitchen detected at the '+what+'. Accent light runs up your real kitchen wall, with backsplash shimmer, pendant lights, and steam.'),true);
+ return true;
 }
-function gazePlace(kind){
- const head=new THREE.Vector3(),dir=new THREE.Vector3();
- camera.getWorldPosition(head);camera.getWorldDirection(dir);
- let center=head.clone().add(dir.clone().multiplyScalar(3.1));
- if(arReticle.visible)center=arReticle.position.clone();
- const yaw=Math.atan2(-dir.x,-dir.z);
- if(kind==='bed')placeBed(center,yaw,1,false);
- else placeKitchen(center,yaw,false);
+function clearSceneApp(mode){
+ if(mode==='pool'){poolOn=false;poolGroup.visible=false;poolAutoCount=0}
+ if(mode==='bed'){bedOn=false;bedGroup.visible=false;clearSceneEvidence('bed')}
+ if(mode==='kitchen'){kitchenOn=false;kitchenGroup.visible=false;
+  kitchenAnchor=null;clearSceneEvidence('kitchen')}
 }
+const SCENE_SEARCH={
+ pool:['Looking for your pool','point at the turquoise water',0x22d3ee,
+  'Looking for your pool. Point at the turquoise water and hold still. Nothing is placed until I actually see pool water.'],
+ bed:['Looking for your bed','point at your real bed',0x7dd3fc,
+  'Looking for your bed. Point at your real bed and hold still. Nothing is placed until I actually see it.'],
+ kitchen:['Looking for your kitchen','point at the fridge, oven, or sink',0xf59e0b,
+  'Looking for your kitchen. Point at the fridge, oven, or sink and hold still. Nothing is placed until I actually see your kitchen, so a bathroom stays a bathroom.']};
 async function enterSceneApp(mode){
- menuOpen=false;setMode(mode);
- if(mode==='pool'&&!poolOn)togglePool();
- if(mode==='bed'&&!bedOn)gazePlace('bed');
- if(mode==='kitchen'&&!kitchenOn)gazePlace('kitchen');
+ menuOpen=false;
+ const isOn=mode==='pool'?poolOn:mode==='bed'?bedOn:kitchenOn;
+ // Pressing the app again while in it turns it off and searches fresh,
+ // so a wrong anchor can always be cleared. It never gaze-places.
+ if(appMode===mode&&isOn)clearSceneApp(mode);
+ setMode(mode);
+ const nowOn=mode==='pool'?poolOn:mode==='bed'?bedOn:kitchenOn;
+ if(!nowOn){
+  const [text,sub,col,spoken]=SCENE_SEARCH[mode];
+  setSceneStatus(mode,text,sub,col);say(spoken,true);
+ }
  if(!liveOn)await startLiveIdentify();
  setMode(mode);
+ evaluateSceneEvidence();
 }
 function sceneAppsTick(dt,t){
+ sceneStatusTick();
  if(bedGroup.visible){
   const duvet=bedGroup.getObjectByName('duvet');
   if(duvet)duvet.scale.y=1+Math.sin(t*1.1)*.025;
@@ -2618,6 +2909,7 @@ cockpitButton('✈ FLIGHT',0xf59e0b,()=>{menuOpen=false;setMode('flight');say('F
 cockpitButton('📺 TV',0x38bdf8,()=>{menuOpen=false;setMode('tv');menuHideAt=performance.now()+12000;
  say('TV wall. Point at a channel and pull trigger. Only that channel has audio. FLIGHT in the menu goes back to flying.',true)},'Channels',['menu']);
 cockpitButton('✈ PLANES',0x38bdf8,()=>{menuOpen=false;setMode('planes');startSky(true)},'Real sky',['menu']);
+cockpitButton('🧭 NORTH',0xfacc15,()=>calibrateNorth(),'Look north, tap once',['menu','planes']);
 cockpitButton('👁 LIVE ID',0x22c55e,async()=>{
  if(appMode!=='ar'){menuOpen=false;setMode('ar');if(!liveOn)await startLiveIdentify();setMode('ar')}
  else identifyFlow()},'Labels only app',['menu','ar','pool','bed','kitchen']);
@@ -2913,9 +3205,11 @@ renderer.setAnimationLoop((time,frame)=>{const dt=Math.min(clock.getDelta(),.05)
  } else if(previewFish&&!renderer.xr.isPresenting){
    camera.position.set(0,1.65,1.9);camera.lookAt(0,1.15,-2.5);
  } else if(appMode==='bed'&&!renderer.xr.isPresenting){
-   camera.position.set(1.6,1.95,.7);camera.lookAt(0,.55,-3.4);
+   if(bedOn){camera.position.set(1.6,1.95,.7);camera.lookAt(0,.55,-3.4)}
+   else{camera.position.set(0,1.6,2.5);camera.lookAt(0,1.2,-3)}
  } else if(appMode==='kitchen'&&!renderer.xr.isPresenting){
-   camera.position.set(1.25,1.75,.9);camera.lookAt(0,1.2,-2.6);
+   if(kitchenOn){camera.position.set(1.25,1.75,.9);camera.lookAt(0,1.2,-2.6)}
+   else{camera.position.set(0,1.6,2.5);camera.lookAt(0,1.2,-3)}
  } else if(appMode==='planes'&&!renderer.xr.isPresenting){
    camera.position.set(0,1.6,4);camera.lookAt(-6,9,-24);
  } else if(appMode==='tv'){
@@ -3100,6 +3394,8 @@ async function updateTraffic(){
    return{g,gs:(a.gs||120),track:(a.track||0)*Math.PI/180,vs:(a.baro_rate||0)}});
   qa5.trafficAt=performance.now();return;
  }catch(e){}}
+ // feed failed or empty: clear stale traffic instead of leaving ghosts
+ for(const t of qa5.traffic)trafficGroup.remove(t.g);qa5.traffic=[];
 }
 updateTraffic();setInterval(updateTraffic,45000);
 // Perf governor: tier down detail/shadows/clouds before frame rate dies
@@ -3135,30 +3431,50 @@ function qa5Tick(dt,t){
   tr.g.position.y+=tr.vs/60*dt/55;}
 }
 
-if(previewPool){world.visible=false;sky.visible=false;ground.visible=false;scene.background=new THREE.Color(0x0a2436);['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});placePool(new THREE.Vector3(0,0,-4.6),0,false);setMode('pool');camera.position.set(0,2.0,1.2);camera.lookAt(0,0,-4.6)}
+if(previewPool){world.visible=false;sky.visible=false;ground.visible=false;scene.background=new THREE.Color(0x0a2436);['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});placePool(new THREE.Vector3(0,0,-4.6),0,false,true);setMode('pool');
+ setSceneStatus('pool','DEMO pool','test preview only',0xff6b6b);
+ camera.position.set(0,2.0,1.2);camera.lookAt(0,0,-4.6)}
 if(previewFish){setMode('fish');world.visible=false;sky.visible=false;ground.visible=false;scene.background=new THREE.Color(0x07304a);['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});dropFood(new THREE.Vector3(0,1.0,-2.2))}
 
 const _qp=new URLSearchParams(location.search);
-if(_qp.has('bed')||_qp.has('kitchen')||_qp.has('planes')){
+if(_qp.has('bed')||_qp.has('kitchen')||_qp.has('planes')||_qp.has('pool')){
  world.visible=false;sky.visible=false;ground.visible=false;
  scene.background=new THREE.Color(0x10202f);
  ['hud','side','flightHud'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
- if(_qp.has('bed')){placeBed(new THREE.Vector3(0,0,-3.4),0,1,false);setMode('bed');
-  camera.position.set(1.5,1.9,.6);camera.lookAt(0,.6,-3.4)}
- if(_qp.has('kitchen')){placeKitchen(new THREE.Vector3(0,0,-2.6),0,false);setMode('kitchen');
-  camera.position.set(1.2,1.7,.8);camera.lookAt(0,1.2,-2.6)}
+ if(_qp.has('pool')&&!previewPool){setMode('pool');
+  setSceneStatus('pool','Looking for your pool','point at the turquoise water',0x22d3ee);
+  camera.position.set(0,1.6,2.5);camera.lookAt(0,1.2,-3)}
+ if(_qp.has('bed')){
+  if(_qp.get('bed')==='1'){placeBed(new THREE.Vector3(0,0,-3.4),0,1,false,true);setMode('bed');
+   setSceneStatus('bed','DEMO bed','test preview only',0xff6b6b);
+   camera.position.set(1.5,1.9,.6);camera.lookAt(0,.6,-3.4)}
+  else{setMode('bed');
+   setSceneStatus('bed','Looking for your bed','point at your real bed',0x7dd3fc);
+   camera.position.set(0,1.6,2.5);camera.lookAt(0,1.2,-3)}}
+ if(_qp.has('kitchen')){
+  if(_qp.get('kitchen')==='1'){placeKitchen(new THREE.Vector3(0,0,-2.6),0,false,'fridge',1.6,true);setMode('kitchen');
+   setSceneStatus('kitchen','DEMO kitchen','test preview only',0xff6b6b);
+   camera.position.set(1.2,1.7,.8);camera.lookAt(0,1.2,-2.6)}
+  else{setMode('kitchen');
+   setSceneStatus('kitchen','Looking for your kitchen','point at the fridge, oven, or sink',0xf59e0b);
+   camera.position.set(0,1.6,2.5);camera.lookAt(0,1.2,-3)}}
  if(_qp.has('planes')){
   scene.background=new THREE.Color(0x87b5d9);sky.visible=true;
-  const demo=[
-   {hex:'a1',flight:'SWA1234',r:'N8328A',t:'B738',desc:'Boeing 737-800',lat:28.20,lon:-82.80,alt:4200,gs:248,track:95,dist:6,bearing:320,baro_rate:0},
-   {hex:'a2',flight:'DAL987',r:'N375DA',t:'A321',desc:'Airbus A321',lat:28.10,lon:-82.70,alt:9800,gs:330,track:210,dist:11,bearing:55,baro_rate:-640},
-   {hex:'a3',flight:'N7236P',r:'N7236P',t:'PA24',desc:'Piper PA-24 Comanche',lat:28.16,lon:-82.77,alt:1800,gs:142,track:20,dist:3,bearing:180,baro_rate:0},
-   {hex:'a4',flight:'FDX55',r:'N901FD',t:'B77W',desc:'Boeing 777-300ER',lat:28.30,lon:-82.90,alt:24000,gs:455,track:140,dist:22,bearing:285,baro_rate:0},
-   {hex:'a5',flight:'LIFEGUARD',r:'N407MB',t:'B407',desc:'Bell 407 helicopter',lat:28.13,lon:-82.74,alt:900,gs:95,track:330,dist:4,bearing:95,baro_rate:0}];
-  renderSky(demo);setMode('planes');
-  camera.position.set(0,1.6,4);camera.lookAt(0,7,-20);
+  if(_qp.get('planes')==='1'){
+   // Explicit test data only. Live mode never touches this array.
+   const demo=[
+    {hex:'demo1',flight:'DEMO1234',r:'N000DEMO',t:'B738',desc:'Boeing 737-800',lat:28.20,lon:-82.80,alt:4200,gs:248,track:95,baro_rate:0},
+    {hex:'demo2',flight:'DEMO987',r:'N000DEMO',t:'A321',desc:'Airbus A321',lat:28.10,lon:-82.70,alt:9800,gs:330,track:210,baro_rate:-640},
+    {hex:'demo3',flight:'DEMO36P',r:'N000DEMO',t:'PA24',desc:'Piper PA-24 Comanche',lat:28.16,lon:-82.77,alt:1800,gs:142,track:20,baro_rate:0},
+    {hex:'demo4',flight:'DEMO55',r:'N000DEMO',t:'B77W',desc:'Boeing 777-300ER',lat:28.30,lon:-82.90,alt:24000,gs:455,track:140,baro_rate:0},
+    {hex:'demo5',flight:'DEMOGUARD',r:'N000DEMO',t:'B407',desc:'Bell 407 helicopter',lat:28.13,lon:-82.74,alt:900,gs:95,track:330,baro_rate:0}];
+   renderSky(demo,{demo:true});setMode('planes');
+  }else{
+   setMode('planes');startSky(true); // live ADS-B, honest empty on failure
+  }
+  camera.position.set(0,1.6,4);camera.lookAt(-6,9,-24);
  }
 }
-window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,physicsOrbs,spawnPhysicsOrb,physicsTick,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},get liveOn(){return liveOn},get liveScans(){return liveScans},get liveCount(){return liveTracks.size},startLiveIdentify,stopLiveIdentify,debugLive:(items)=>{liveOn=true;liveWanted=true;liveGroup.visible=true;roomPlanes.visible=true;return updateLiveDetections(items,416,312)},liveGroup,liveTracks,CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,fishes,aquariumGroup,toggleFish,dropFood,foodPellets,get fishOn(){return fishOn},poolGroup,swimmers,togglePool,placePool,poolTick,get poolOn(){return poolOn},roomBounds,get depthSensingOn(){return depthSensingOn},get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory,smallTag,skyEntries:()=>skyEntries,skyTick,renderSky,bedGroup,kitchenGroup,placeBed,placeKitchen,enterSceneApp,get bedOn(){return bedOn},get kitchenOn(){return kitchenOn},TYPE_SPECS,typeSpec};
+window.__quest={scene,camera,world,renderer,flight,plane,pad,toggleGear,exitFlight,stormCells,pickTargets,pressObject,controllerRay,gazeHits,cockpitUi,uiButtons,hudButtons,layoutHud,setMode,startSky,layoutChannels,identifyFlow,setColorize,clouds,cloudShadows,blobShadow,dynRes,arPlayGroup,arPick,toggleJazz,physicsOrbs,spawnPhysicsOrb,physicsTick,get jazzOn(){return jazzOn},tvGroup,playChannel,stopTv,BUILD,get appMode(){return appMode},get menuOpen(){return menuOpen},get tvOffset(){return tvOffset},get currentChannel(){return currentChannel},get colorizeOn(){return colorizeOn},get planesSeen(){return planesSeen},get liveOn(){return liveOn},get liveScans(){return liveScans},get liveCount(){return liveTracks.size},startLiveIdentify,stopLiveIdentify,debugLive:(items)=>{liveOn=true;liveWanted=true;liveGroup.visible=true;roomPlanes.visible=true;return updateLiveDetections(items,416,312)},liveGroup,liveTracks,CHANNELS,satState,updateDetailTiles,geo2world,world2geo,RUNWAYS,vizGroup,get vizMode(){return VIZ_MODES[vizMode]},setMusic,arReticle,qa5,cockpit3d,drawGauges,updateTraffic,updateQa5Weather,fishes,aquariumGroup,toggleFish,dropFood,foodPellets,get fishOn(){return fishOn},poolGroup,swimmers,togglePool,placePool,poolTick,get poolOn(){return poolOn},roomBounds,get depthSensingOn(){return depthSensingOn},get hudOpacity(){return hudOpacity},get hudDist(){return hudDist},hudDir,hudAnchor,miniPlane,planeCategory,smallTag,skyEntries:()=>skyEntries,skyTick,renderSky,clearSky,refreshSky,fetchPlanes,projectAircraft,skyTrueAngles,skyCompressedRange,advanceLatLon,calibrateNorth,get northCalibrated(){return northCalibrated},get skyDemoMode(){return skyDemoMode},sceneEvidence,evaluateSceneEvidence,clearSceneEvidence,sceneStatus:()=>sceneStatus,setSceneStatus,bedGroup,kitchenGroup,placeBed,placeKitchen,enterSceneApp,clearSceneApp,get bedOn(){return bedOn},get kitchenOn(){return kitchenOn},kitchenAnchor:()=>kitchenAnchor,TYPE_SPECS,typeSpec};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
